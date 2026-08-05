@@ -104,6 +104,7 @@ theme: butterfly
 markdown:
   plugins:
     - "@neilsustc/markdown-it-katex"
+    - "markdown-it-emoji"
   anchors:
     level: [1, 2, 3, 4, 5, 6]
     collisionSuffix: 'v'
@@ -118,3 +119,19 @@ search:
   path: search.xml
   field: post
   content: true
+
+# RSS (hexo-generator-feed)
+feed:
+  type: atom
+  path: atom.xml
+  limit: 20
+  hub:
+  content: true
+
+# Post encryption (hexo-blog-encrypt)
+encrypt:
+  enable: true
+  default_abstract: 这篇文章已加密，请输入密码查看。
+  default_message: 输入密码，查看文章内容。
+  wrong_pass_message: 密码错误，请重新输入。
+  theme: default

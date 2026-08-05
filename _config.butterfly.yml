@@ -26,7 +26,13 @@ menu:
   归档: /archives/ || fas fa-archive
   标签: /tags/ || fas fa-tags
   分类: /categories/ || fas fa-folder-open
+  友链: /link/ || fas fa-link
+  留言板: /messageboard/ || fas fa-comment-dots
   关于: /about/ || fas fa-heart
+  传送门||fas fa-paper-plane||hide:
+    洛谷: https://www.luogu.com.cn/ || fas fa-code
+    OI Wiki: https://oi-wiki.org/ || fas fa-book-open
+    GitHub: https://github.com/pigeon160 || fab fa-github
 
 # --------------------------------------
 # Code Blocks Settings
@@ -455,7 +461,7 @@ copy:
 
 # Need to install the hexo-wordcount plugin
 wordcount:
-  enable: false
+  enable: true
   # Display the word count of the article in post meta
   post_wordcount: true
   # Display the time to read the article in post meta
@@ -850,10 +856,10 @@ beautify:
 # Global font settings
 # Don't modify the following settings unless you know how they work
 font:
-  global_font_size:
-  code_font_size:
-  font_family:
-  code_font_family:
+  global_font_size: 15px
+  code_font_size: 14px
+  font_family: "'LXGW WenKai', 'Microsoft YaHei', 'PingFang SC', -apple-system, 'Segoe UI', sans-serif"
+  code_font_family: "'JetBrains Mono', 'Fira Code', Consolas, Menlo, monospace"
 
 # Font settings for the site title and site subtitle
 blog_title_font:
@@ -947,11 +953,11 @@ lightbox:
 
 # Series
 series:
-  enable: false
+  enable: true
   # Order by title or date
-  orderBy: 'title'
+  orderBy: 'date'
   # Sort of order. 1, asc for ascending; -1, desc for descending
-  order: 1
+  order: -1
   number: true
 
 # ABCJS - The ABC Music Notation Plugin
@@ -963,9 +969,9 @@ abcjs:
 # Mermaid
 # https://github.com/mermaid-js/mermaid
 mermaid:
-  enable: false
+  enable: true
   # Write Mermaid diagrams using code blocks
-  code_write: false
+  code_write: true
   # built-in themes: default / forest / dark / neutral
   theme:
     light: default
@@ -1105,9 +1111,18 @@ inject:
       #post a, #page a, .post-content a { color: #1E90FF; }
       blockquote { border-left: 3px solid #1E90FF; }
       #recent-posts .recent-post-item .recent-post-info { padding: 1.5rem 1.8rem; }
+      /* 字体优化 */
+      body { font-family: 'LXGW WenKai', 'Microsoft YaHei', 'PingFang SC', -apple-system, 'Segoe UI', sans-serif; }
+      code, #code-block, .highlight, .article-content pre, #article-container code {
+        font-family: 'JetBrains Mono', 'Fira Code', Consolas, Menlo, monospace;
+      }
+      .site-title { letter-spacing: 2px; font-weight: 700; }
+      /* 代码块视觉优化 */
+      #article-container .highlight { border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08); }
       </style>
+    - <script color="88,144,255" opacity="0.5" zIndex="-1" count="99" src="/js/canvas-nest.min.js"></script>
   bottom:
-    # - <script src="xxxx"></script>
+    - <script src="/live2d-widget/autoload.js"></script>
 
 # CDN Settings
 # Don't modify the following settings unless you know how they work

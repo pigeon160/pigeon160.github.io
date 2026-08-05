@@ -1,0 +1,7 @@
+- class_name: 友情链接
+  class_desc: 交换友链，欢迎互访
+  link_list:
+    - name: Pigeon's Blog
+      link: https://pigeon160.github.io/
+      avatar: /images/avatar.jpg
+      descr: OI 与二次元的笔记本
