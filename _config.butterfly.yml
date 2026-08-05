@@ -61,7 +61,7 @@ social:
 favicon: /img/favicon.png
 
 avatar:
-  img: /img/butterfly-icon.png
+  img: /images/avatar.jpg
   effect: false
 
 # Disable all banner images
@@ -98,7 +98,26 @@ footer_img: false
 # Website Background
 # Can set it to color, image URL or an array containing colors and/or image URLs
 # If an array is provided, a random background will be selected from the array on each load
-background:
+background: '#FFFFFF'
+
+# --------------------------------------
+# Theme Color (Customized)
+# --------------------------------------
+theme_color:
+  enable: true
+  main: '#1E90FF'
+  paginator: '#1E90FF'
+  text_selection: '#1E90FF'
+  link_color: '#1E90FF'
+  hr_color: '#1E90FF'
+  code_foreground: '#E0653C'
+  code_background: 'rgba(30, 144, 255, 0.05)'
+  toc_color: '#1E90FF'
+  meta_color: '#A0A0A0'
+  blockquote_padding_color: '#1E90FF'
+  blockquote_background_color: '#1E90FF'
+  button_hover: '#0068D6'
+  scrollbar_color: '#1E90FF'
 
 cover:
   # Disable the cover or not
@@ -1064,7 +1083,29 @@ css_prefix: true
 # Insert the code to head (before '</head>' tag) and the bottom (before '</body>' tag)
 inject:
   head:
-    # - <link rel="stylesheet" href="/xxx.css">
+    - |
+      <style>
+      :root {
+        --global-bg: #FFFFFF;
+        --font-color: #2B2B2B;
+      }
+      #web_bg { background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFD 100%); }
+      body { background: #FFFFFF; }
+      .card-widget, #recent-posts .recent-post-item, #post, #page .layout_post, #page,
+      .layout_post, #archive, #recent-posts, #pagination .page-number, #pagination .extend {
+        background: #FFFFFF !important;
+        border: 1px solid #E8EDF2;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(16, 42, 67, 0.06);
+      }
+      #recent-posts .recent-post-item:hover { border-color: #1E90FF; }
+      .card-widget:hover { border-color: #1E90FF; }
+      #recent-posts .recent-post-info .article-title:hover { color: #1E90FF; }
+      .site-name { color: #1E90FF; font-weight: 600; }
+      #post a, #page a, .post-content a { color: #1E90FF; }
+      blockquote { border-left: 3px solid #1E90FF; }
+      #recent-posts .recent-post-item .recent-post-info { padding: 1.5rem 1.8rem; }
+      </style>
   bottom:
     # - <script src="xxxx"></script>
 
