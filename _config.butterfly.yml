@@ -637,10 +637,9 @@ twikoo:
 # Giscus
 # https://giscus.app/
 giscus:
-  # TODO: after creating the repository, fill in repo_id and category_id from https://giscus.app
   repo: pigeon160/pigeon160.github.io
-  repo_id:
-  category_id:
+  repo_id: R_kgDOTuimcg
+  category_id: DIC_kwDOTuimcs4DCtmu
   light_theme: light
   dark_theme: dark
   js:
