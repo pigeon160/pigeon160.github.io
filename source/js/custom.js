@@ -115,7 +115,16 @@
     initScrollAnim();
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  // 点击粒子：全局只初始化一次（避免 pjax 重复监听）
+  var particlesInitialized = false;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    init();
+    if (!particlesInitialized) {
+      particlesInitialized = true;
+      initClickParticles();
+    }
+  });
 
   document.addEventListener('pjax:complete', function () {
     var oldHero = document.querySelector('#custom-hero');
@@ -129,7 +138,94 @@
   });
 
   /* ----------------------------------------------------------
-     4. Service Worker 注册（PWA）
+     4. 点击粒子火花（Canvas）
+     在点击位置迸发蓝色科技感粒子，约 0.6s 渐隐消失
+     ---------------------------------------------------------- */
+  function initClickParticles() {
+    var canvas, ctx, particles;
+    var raf = null;
+
+    function getThemeColor() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return dark ? '#4DA3FF' : '#1E90FF';
+    }
+
+    function createCanvas() {
+      if (canvas) return;
+      canvas = document.createElement('canvas');
+      canvas.id = 'click-particles';
+      canvas.style.cssText =
+        'position:fixed;top:0;left:0;width:100%;height:100%;' +
+        'pointer-events:none;z-index:99999;';
+      document.body.appendChild(canvas);
+      ctx = canvas.getContext('2d');
+      particles = [];
+      resize();
+      window.addEventListener('resize', resize);
+    }
+
+    function resize() {
+      if (!canvas) return;
+      canvas.width = window.innerWidth * window.devicePixelRatio;
+      canvas.height = window.innerHeight * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function burst(x, y) {
+      var count = 10 + Math.floor(Math.random() * 4);
+      var baseColor = getThemeColor();
+      for (var i = 0; i < count; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var speed = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 1.5 + Math.random() * 2.5,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.02,
+          color: Math.random() < 0.75 ? baseColor : (Math.random() < 0.5 ? '#FFFFFF' : '#7EBFFF')
+        });
+      }
+      if (!raf) loop();
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var alive = false;
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.vy += 0.06; // 轻微重力
+        p.x += p.vx;
+        p.y += p.vy;
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        alive = true;
+      }
+      if (alive) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        raf = null;
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      createCanvas();
+      burst(e.clientX, e.clientY);
+    });
+  }
+
+  /* ----------------------------------------------------------
+     5. Service Worker 注册（PWA）
      ---------------------------------------------------------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
