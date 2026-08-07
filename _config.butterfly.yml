@@ -297,6 +297,12 @@ footer:
     enable: true
     version: true
   custom_text:
+    - |
+      <p style="color: #8A97AC; font-size: 0.9em; margin-top: 6px;">
+        <i class="fas fa-code" style="color: #1E90FF;"></i>
+        Write the code, fall in love with ACGN.
+        <i class="fas fa-heart" style="color: #FF6B81;"></i>
+      </p>
 
 # --------------------------------------
 # Aside Settings
@@ -425,7 +431,7 @@ darkmode:
   end:
 
 # Show scroll percent in scroll-to-top button
-rightside_scroll_percent: false
+rightside_scroll_percent: true
 
 # Don't modify the following settings unless you know how they work
 # Choose: readmode,translate,darkmode,hideAside,toc,chat,comment
@@ -446,11 +452,11 @@ rightside_config_animation: true
 
 anchor:
   # When you scroll, the URL will update according to header id.
-  auto_update: false
+  auto_update: true
   # Click the headline to scroll and update the anchor
-  click_to_scroll: false
+  click_to_scroll: true
 
-photofigcaption: false
+photofigcaption: true
 
 copy:
   enable: true
@@ -923,7 +929,7 @@ fireworks:
 
 # Mouse click effects: Heart symbol
 click_heart:
-  enable: false
+  enable: true
   mobile: false
 
 # Mouse click effects: words
@@ -945,7 +951,7 @@ clickShowText:
 # https://github.com/francoischalifour/medium-zoom
 # https://fancyapps.com/fancybox/
 # Leave it empty if you don't need lightbox
-lightbox:
+lightbox: medium_zoom
 
 # --------------------------------------
 # Tag Plugins settings
@@ -1037,14 +1043,14 @@ snackbar:
 
 # Instant.page
 # https://instant.page/
-instantpage: false
+instantpage: true
 
 # Lazyload
 # https://github.com/verlok/vanilla-lazyload
 lazyload:
-  enable: false
+  enable: true
   # Use browser's native lazyload instead of vanilla-lazyload
-  native: false
+  native: true
   # Specify the field to use lazyload (site or post)
   field: site
   placeholder:
@@ -1089,39 +1095,19 @@ css_prefix: true
 # Insert the code to head (before '</head>' tag) and the bottom (before '</body>' tag)
 inject:
   head:
-    - |
-      <style>
-      :root {
-        --global-bg: #FFFFFF;
-        --font-color: #2B2B2B;
-      }
-      #web_bg { background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFD 100%); }
-      body { background: #FFFFFF; }
-      .card-widget, #recent-posts .recent-post-item, #post, #page .layout_post, #page,
-      .layout_post, #archive, #recent-posts, #pagination .page-number, #pagination .extend {
-        background: #FFFFFF !important;
-        border: 1px solid #E8EDF2;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(16, 42, 67, 0.06);
-      }
-      #recent-posts .recent-post-item:hover { border-color: #1E90FF; }
-      .card-widget:hover { border-color: #1E90FF; }
-      #recent-posts .recent-post-info .article-title:hover { color: #1E90FF; }
-      .site-name { color: #1E90FF; font-weight: 600; }
-      #post a, #page a, .post-content a { color: #1E90FF; }
-      blockquote { border-left: 3px solid #1E90FF; }
-      #recent-posts .recent-post-item .recent-post-info { padding: 1.5rem 1.8rem; }
-      /* 字体优化 */
-      body { font-family: 'LXGW WenKai', 'Microsoft YaHei', 'PingFang SC', -apple-system, 'Segoe UI', sans-serif; }
-      code, #code-block, .highlight, .article-content pre, #article-container code {
-        font-family: 'JetBrains Mono', 'Fira Code', Consolas, Menlo, monospace;
-      }
-      .site-title { letter-spacing: 2px; font-weight: 700; }
-      /* 代码块视觉优化 */
-      #article-container .highlight { border-radius: 8px; box-shadow: 0 2px 8px rgba(16, 42, 67, 0.08); }
-      </style>
+    # PWA manifest
+    - <link rel="manifest" href="/manifest.json">
+    # 字体：LXGW WenKai（中文正文）+ JetBrains Mono（代码）
+    - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+    - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.1.1/index.css">
+    # 自定义样式
+    - <link rel="stylesheet" href="/css/custom.css">
+    # 粒子背景
     - <script color="88,144,255" opacity="0.5" zIndex="-1" count="99" src="/js/canvas-nest.min.js"></script>
   bottom:
+    # 自定义脚本
+    - <script src="/js/custom.js"></script>
+    # 看板娘
     - <script src="/live2d-widget/autoload.js"></script>
 
 # CDN Settings

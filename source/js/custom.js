@@ -1,0 +1,141 @@
+/* ============================================================
+   Pigeon's Blog — 清爽科技感自定义脚本
+   Butterfly 5.7.0 深度魔改 · 由 inject.bottom 加载
+   版本：1.0.0
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var SITE = {
+    avatar: '/images/avatar.jpg'
+  };
+
+  /* ----------------------------------------------------------
+     1. 首页 Hero 增强
+     策略：
+       a. 已有 full_page hero（#site-info）→ 注入头像 + 快捷入口
+       b. 没有 hero → 在内容区上方创建完整 hero 块
+     ---------------------------------------------------------- */
+  function injectHero() {
+    var isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
+    if (!isHome) return;
+
+    var avatarHtml = '<div id="hero-avatar"><img src="' + SITE.avatar + '" alt="avatar"></div>';
+    var quickLinksHtml =
+      '<div id="hero-quick-links">' +
+      '  <a class="hero-link-card" href="/archives/"><i class="fas fa-book-open"></i> OI 笔记</a>' +
+      '  <a class="hero-link-card" href="/categories/"><i class="fas fa-heart"></i> 二次元杂谈</a>' +
+      '  <a class="hero-link-card" href="/about/"><i class="fas fa-user-astronaut"></i> 关于我</a>' +
+      '</div>';
+
+    var siteInfo = document.querySelector('#page-header.full_page #site-info');
+
+    if (siteInfo) {
+      // 情况 a：已有 hero 结构，注入头像和快捷入口
+      var titleEl = siteInfo.querySelector('#site-title');
+      if (titleEl) titleEl.insertAdjacentHTML('beforebegin', avatarHtml);
+
+      var socialEl = siteInfo.querySelector('#site_social_icons');
+      var insertTarget = socialEl || siteInfo.querySelector('#scroll-down');
+      if (insertTarget) {
+        insertTarget.insertAdjacentHTML('beforebegin', quickLinksHtml);
+      } else {
+        siteInfo.insertAdjacentHTML('beforeend', quickLinksHtml);
+      }
+      return;
+    }
+
+    // 情况 b：创建完整 hero 块
+    var bodyWrap = document.querySelector('#body-wrap');
+    if (!bodyWrap) return;
+
+    var hero = document.createElement('div');
+    hero.id = 'custom-hero';
+    hero.innerHTML =
+      '<div class="custom-hero-inner">' +
+      '  <div id="hero-avatar"><img src="' + SITE.avatar + '" alt="avatar"></div>' +
+      '  <h1 class="custom-hero-title">' + (window.BLOG_CONFIG ? window.BLOG_CONFIG.title : 'Pigeon\'s Blog') + '</h1>' +
+      '  <p class="custom-hero-subtitle">写写 OI，聊聊二次元</p>' +
+      quickLinksHtml +
+      '  <div class="custom-hero-scroll"><i class="fas fa-angle-double-down"></i></div>' +
+      '</div>';
+
+    bodyWrap.insertBefore(hero, bodyWrap.querySelector('#content-inner'));
+
+    var sub = hero.querySelector('.custom-hero-subtitle');
+    if (sub) typeWriter(sub);
+  }
+
+  /* 打字机效果 */
+  function typeWriter(el) {
+    var text = el.textContent;
+    var i = 0;
+    el.textContent = '';
+    el.classList.add('typing');
+    (function next() {
+      if (i <= text.length) {
+        el.textContent = text.slice(0, i++);
+        setTimeout(next, 90 + Math.random() * 40);
+      }
+    })();
+  }
+
+  /* ----------------------------------------------------------
+     2. 滚动渐入动画
+     ---------------------------------------------------------- */
+  function initScrollAnim() {
+    var items = document.querySelectorAll('#recent-posts .recent-post-item, #aside-content .card-widget');
+
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(items, function (el) { el.classList.add('anim-in'); });
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('anim-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    Array.prototype.forEach.call(items, function (el, idx) {
+      el.classList.add('anim-item');
+      el.style.transitionDelay = (idx % 4) * 60 + 'ms';
+      io.observe(el);
+    });
+  }
+
+  /* ----------------------------------------------------------
+     3. 页面切换后重新初始化
+     ---------------------------------------------------------- */
+  function init() {
+    injectHero();
+    initScrollAnim();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  document.addEventListener('pjax:complete', function () {
+    var oldHero = document.querySelector('#custom-hero');
+    if (oldHero) oldHero.remove();
+    // 若 full_page hero 被替换过，重新清理注入元素（pjax 后 DOM 已刷新）
+    var injectedAvatar = document.querySelector('#page-header.full_page #site-info #hero-avatar');
+    var injectedLinks = document.querySelector('#page-header.full_page #site-info #hero-quick-links');
+    if (injectedAvatar) injectedAvatar.remove();
+    if (injectedLinks) injectedLinks.remove();
+    init();
+  });
+
+  /* ----------------------------------------------------------
+     4. Service Worker 注册（PWA）
+     ---------------------------------------------------------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {
+        /* 注册失败不影响正常浏览 */
+      });
+    });
+  }
+})();
