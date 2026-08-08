@@ -1102,13 +1102,9 @@ inject:
     - <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.1.1/index.css">
     # 自定义样式
     - <link rel="stylesheet" href="/css/custom.css">
-    # 粒子背景
-    - <script color="88,144,255" opacity="0.5" zIndex="-1" count="99" src="/js/canvas-nest.min.js"></script>
   bottom:
-    # 自定义脚本
+    # 自定义脚本（含桌面端粒子背景加载）
     - <script src="/js/custom.js"></script>
-    # 看板娘
-    - <script src="/live2d-widget/autoload.js"></script>
 
 # CDN Settings
 # Don't modify the following settings unless you know how they work

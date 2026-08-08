@@ -120,6 +120,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     init();
+    initParticleBackground();
     if (!particlesInitialized) {
       particlesInitialized = true;
       initClickParticles();
@@ -138,12 +139,34 @@
   });
 
   /* ----------------------------------------------------------
-     4. 点击粒子火花（Canvas）
+     4. 粒子背景（canvas-nest）· 仅桌面端动态加载
+     移动端不加载以减少卡顿；PC 端降低粒子数提升流畅度
+     ---------------------------------------------------------- */
+  function initParticleBackground() {
+    // 移动端（<768px）或已设置 prefers-reduced-motion 则跳过
+    var isMobile = window.innerWidth < 768;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isMobile || reduced) return;
+
+    var script = document.createElement('script');
+    script.src = '/js/canvas-nest.min.js';
+    script.setAttribute('color', '88,144,255');
+    script.setAttribute('opacity', '0.4');
+    script.setAttribute('zIndex', '-1');
+    script.setAttribute('count', '70');
+    script.setAttribute('defer', '');
+    document.head.appendChild(script);
+  }
+
+  /* ----------------------------------------------------------
+     5. 点击粒子火花（Canvas）
      在点击位置迸发蓝色科技感粒子，约 0.6s 渐隐消失
      ---------------------------------------------------------- */
   function initClickParticles() {
     var canvas, ctx, particles;
     var raf = null;
+    // 移动端降低粒子数量，提升流畅度
+    var isMobile = window.innerWidth < 768;
 
     function getThemeColor() {
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -172,17 +195,17 @@
     }
 
     function burst(x, y) {
-      var count = 10 + Math.floor(Math.random() * 4);
+      var count = isMobile ? 6 + Math.floor(Math.random() * 3) : 10 + Math.floor(Math.random() * 4);
       var baseColor = getThemeColor();
       for (var i = 0; i < count; i++) {
         var angle = Math.random() * Math.PI * 2;
-        var speed = 1.5 + Math.random() * 3.5;
+        var speed = isMobile ? 1.2 + Math.random() * 2.5 : 1.5 + Math.random() * 3.5;
         particles.push({
           x: x,
           y: y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 1.5,
-          size: 1.5 + Math.random() * 2.5,
+          size: isMobile ? 1.2 + Math.random() * 1.8 : 1.5 + Math.random() * 2.5,
           life: 1,
           decay: 0.015 + Math.random() * 0.02,
           color: Math.random() < 0.75 ? baseColor : (Math.random() < 0.5 ? '#FFFFFF' : '#7EBFFF')
@@ -225,7 +248,7 @@
   }
 
   /* ----------------------------------------------------------
-     5. Service Worker 注册（PWA）
+     6. Service Worker 注册（PWA）
      ---------------------------------------------------------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

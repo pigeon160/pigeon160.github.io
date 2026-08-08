@@ -27,7 +27,9 @@
 
   --custom-radius: 12px;
   --custom-radius-sm: 8px;
-  --custom-blur: blur(14px) saturate(150%);
+  /* 性能优化：平时轻量模糊，hover 时才加强 */
+  --custom-blur: blur(8px);
+  --custom-blur-strong: blur(14px) saturate(150%);
 
   --custom-transition: all 0.3s ease;
 }
@@ -119,6 +121,8 @@ body,
   border-color: var(--custom-primary-border) !important;
   box-shadow: var(--custom-card-shadow-hover);
   transform: translateY(-4px);
+  backdrop-filter: var(--custom-blur-strong);
+  -webkit-backdrop-filter: var(--custom-blur-strong);
 }
 
 /* 侧边栏卡片 */
@@ -135,6 +139,8 @@ body,
 #aside-content .card-widget:hover {
   border-color: var(--custom-primary-border);
   box-shadow: var(--custom-card-shadow-hover);
+  backdrop-filter: var(--custom-blur-strong);
+  -webkit-backdrop-filter: var(--custom-blur-strong);
 }
 
 /* 文章页 / 独立页面 / 归档 / 标签 / 分类 */
@@ -317,6 +323,7 @@ body,
 
 /* 首页 Hero 头像（由 custom.js 注入 #hero-avatar） */
 #hero-avatar {
+  position: relative;
   display: block;
   width: 110px;
   height: 110px;
@@ -325,9 +332,19 @@ body,
   overflow: hidden;
   border: 3px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 0 0 5px rgba(30, 144, 255, 0.15), 0 10px 30px rgba(30, 144, 255, 0.22);
-  animation: heroAvatarPulse 3s ease-in-out infinite;
   backdrop-filter: var(--custom-blur);
   -webkit-backdrop-filter: var(--custom-blur);
+}
+
+/* 呼吸光晕：用伪元素 opacity/transform（GPU 合成，性能友好） */
+#hero-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(30, 144, 255, 0.4);
+  animation: heroAvatarPulse 3s ease-in-out infinite;
+  pointer-events: none;
 }
 
 #hero-avatar img {
@@ -338,8 +355,8 @@ body,
 }
 
 @keyframes heroAvatarPulse {
-  0%, 100% { box-shadow: 0 0 0 5px rgba(30, 144, 255, 0.15), 0 10px 30px rgba(30, 144, 255, 0.22); }
-  50% { box-shadow: 0 0 0 8px rgba(30, 144, 255, 0.28), 0 10px 36px rgba(30, 144, 255, 0.32); }
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.12); }
 }
 
 /* 首页 Hero 快捷入口卡片（由 custom.js 注入 #hero-quick-links） */
