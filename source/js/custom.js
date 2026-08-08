@@ -120,7 +120,6 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     init();
-    initParticleBackground();
     if (!particlesInitialized) {
       particlesInitialized = true;
       initClickParticles();
@@ -139,27 +138,7 @@
   });
 
   /* ----------------------------------------------------------
-     4. 粒子背景（canvas-nest）· 仅桌面端动态加载
-     移动端不加载以减少卡顿；PC 端降低粒子数提升流畅度
-     ---------------------------------------------------------- */
-  function initParticleBackground() {
-    // 移动端（<768px）或已设置 prefers-reduced-motion 则跳过
-    var isMobile = window.innerWidth < 768;
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isMobile || reduced) return;
-
-    var script = document.createElement('script');
-    script.src = '/js/canvas-nest.min.js';
-    script.setAttribute('color', '88,144,255');
-    script.setAttribute('opacity', '0.4');
-    script.setAttribute('zIndex', '-1');
-    script.setAttribute('count', '70');
-    script.setAttribute('defer', '');
-    document.head.appendChild(script);
-  }
-
-  /* ----------------------------------------------------------
-     5. 点击粒子火花（Canvas）
+     4. 点击粒子火花（Canvas）
      在点击位置迸发蓝色科技感粒子，约 0.6s 渐隐消失
      ---------------------------------------------------------- */
   function initClickParticles() {
@@ -248,7 +227,7 @@
   }
 
   /* ----------------------------------------------------------
-     6. Service Worker 注册（PWA）
+     5. Service Worker 注册（PWA）
      ---------------------------------------------------------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {

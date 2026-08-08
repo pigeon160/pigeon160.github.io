@@ -27,11 +27,8 @@
 
   --custom-radius: 12px;
   --custom-radius-sm: 8px;
-  /* 性能优化：平时轻量模糊，hover 时才加强 */
-  --custom-blur: blur(8px);
-  --custom-blur-strong: blur(14px) saturate(150%);
 
-  --custom-transition: all 0.3s ease;
+  --custom-transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
 }
 
 [data-theme="dark"] {
@@ -54,33 +51,21 @@
 }
 
 /* ------------------------------------------------------------
-   2. 全局背景 · 科技感（渐变 + 网格 + 光斑）
+   2. 全局背景 · 简洁渐变（性能优化：无 fixed、无网格、单光斑）
    说明：如需换成背景图，复制图片到 source/images/ 后，
-   修改下方 body 的 background 为：
-     url('/images/你的图片.jpg') center / cover fixed;
+   修改下方 background 为：
+     url('/images/你的图片.jpg') center / cover;
    并移除其余 background-image 层即可。
    ------------------------------------------------------------ */
 body,
 #web_bg {
   background-color: var(--custom-bg-end);
   background-image:
-    /* 柔和光斑 */
-    radial-gradient(900px 600px at 15% 10%, rgba(30, 144, 255, 0.10), transparent 60%),
-    radial-gradient(800px 500px at 85% 25%, rgba(0, 104, 214, 0.08), transparent 60%),
-    radial-gradient(1000px 700px at 60% 90%, rgba(30, 144, 255, 0.07), transparent 60%),
-    /* 细微网格线 */
-    linear-gradient(rgba(30, 144, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(30, 144, 255, 0.05) 1px, transparent 1px),
+    /* 单一柔和光斑 */
+    radial-gradient(900px 600px at 18% 12%, rgba(30, 144, 255, 0.09), transparent 60%),
     /* 基础渐变 */
     linear-gradient(180deg, var(--custom-bg-start) 0%, var(--custom-bg-end) 100%);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    32px 32px,
-    32px 32px,
-    100% 100%;
-  background-attachment: fixed;
+  background-size: 100% 100%, 100% 100%;
   background-repeat: no-repeat;
 }
 
@@ -90,15 +75,11 @@ body,
   z-index: -1;
 }
 
-/* 深色模式背景：网格/光斑调深，蓝色更亮 */
+/* 深色模式背景：光斑调深，蓝色更亮 */
 [data-theme="dark"] body,
 [data-theme="dark"] #web_bg {
   background-image:
-    radial-gradient(900px 600px at 15% 10%, rgba(77, 163, 255, 0.12), transparent 60%),
-    radial-gradient(800px 500px at 85% 25%, rgba(77, 163, 255, 0.10), transparent 60%),
-    radial-gradient(1000px 700px at 60% 90%, rgba(77, 163, 255, 0.08), transparent 60%),
-    linear-gradient(rgba(77, 163, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(77, 163, 255, 0.06) 1px, transparent 1px),
+    radial-gradient(900px 600px at 18% 12%, rgba(77, 163, 255, 0.12), transparent 60%),
     linear-gradient(180deg, var(--custom-bg-start) 0%, var(--custom-bg-end) 100%);
 }
 
@@ -111,8 +92,6 @@ body,
   border: var(--custom-card-border) !important;
   border-radius: var(--custom-radius) !important;
   box-shadow: var(--custom-card-shadow);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
   transition: var(--custom-transition);
   overflow: hidden;
 }
@@ -121,8 +100,6 @@ body,
   border-color: var(--custom-primary-border) !important;
   box-shadow: var(--custom-card-shadow-hover);
   transform: translateY(-4px);
-  backdrop-filter: var(--custom-blur-strong);
-  -webkit-backdrop-filter: var(--custom-blur-strong);
 }
 
 /* 侧边栏卡片 */
@@ -131,16 +108,12 @@ body,
   border: var(--custom-card-border) !important;
   border-radius: var(--custom-radius) !important;
   box-shadow: var(--custom-card-shadow);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
   transition: var(--custom-transition);
 }
 
 #aside-content .card-widget:hover {
   border-color: var(--custom-primary-border);
   box-shadow: var(--custom-card-shadow-hover);
-  backdrop-filter: var(--custom-blur-strong);
-  -webkit-backdrop-filter: var(--custom-blur-strong);
 }
 
 /* 文章页 / 独立页面 / 归档 / 标签 / 分类 */
@@ -153,8 +126,6 @@ body,
   border: var(--custom-card-border) !important;
   border-radius: var(--custom-radius) !important;
   box-shadow: var(--custom-card-shadow);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
   transition: var(--custom-transition);
 }
 
@@ -177,16 +148,14 @@ body,
 #page-header #nav,
 #page-header.nav-fixed #nav,
 .nav-fixed #nav {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
+  background: rgba(255, 255, 255, 0.9) !important;
   border-bottom: 1px solid rgba(30, 144, 255, 0.08);
   transition: background 0.3s ease;
 }
 
 [data-theme="dark"] #page-header #nav,
 [data-theme="dark"] #page-header.nav-fixed #nav {
-  background: rgba(13, 27, 42, 0.72) !important;
+  background: rgba(13, 27, 42, 0.92) !important;
 }
 
 /* 深色模式导航文字 */
@@ -225,8 +194,6 @@ body,
 #page-header #nav .menus_item_child,
 #nav .menus_item_child {
   background: var(--custom-card-bg);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
   border: var(--custom-card-border);
   border-radius: var(--custom-radius-sm);
   box-shadow: var(--custom-card-shadow);
@@ -332,8 +299,6 @@ body,
   overflow: hidden;
   border: 3px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 0 0 5px rgba(30, 144, 255, 0.15), 0 10px 30px rgba(30, 144, 255, 0.22);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
 }
 
 /* 呼吸光晕：用伪元素 opacity/transform（GPU 合成，性能友好） */
@@ -376,8 +341,6 @@ body,
   border: var(--custom-card-border);
   border-radius: 10px;
   box-shadow: var(--custom-card-shadow);
-  backdrop-filter: var(--custom-blur);
-  -webkit-backdrop-filter: var(--custom-blur);
   color: var(--custom-text-main);
   font-size: 0.95em;
   text-decoration: none;
