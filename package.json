@@ -1,37 +1,16 @@
 {
-  "name": "hexo-site",
-  "version": "0.0.0",
+  "name": "pigeon-blog",
+  "version": "1.0.0",
   "private": true,
+  "description": "最简洁的博客：在线写文章、看文章、上传 Markdown",
   "scripts": {
-    "build": "hexo generate",
-    "clean": "hexo clean",
-    "deploy": "hexo deploy",
-    "server": "hexo server"
-  },
-  "hexo": {
-    "version": "8.1.2"
+    "start": "node server.js",
+    "build": "node build.js",
+    "deploy": "npm run build && git add public && git commit -m \"build: 更新静态站点\" && git push"
   },
   "dependencies": {
-    "@neilsustc/markdown-it-katex": "^1.0.0",
-    "hexo": "^8.0.0",
-    "hexo-blog-encrypt": "^4.0.2",
-    "hexo-generator-archive": "^2.0.0",
-    "hexo-generator-category": "^2.0.0",
-    "hexo-generator-feed": "^4.0.0",
-    "hexo-generator-index": "^4.0.0",
-    "hexo-generator-search": "^2.4.3",
-    "hexo-generator-tag": "^2.0.0",
-    "hexo-renderer-ejs": "^2.0.0",
-    "hexo-renderer-markdown-it": "^7.1.1",
-    "hexo-renderer-pug": "^3.0.0",
-    "hexo-renderer-stylus": "^3.0.1",
-    "hexo-server": "^3.0.0",
-    "hexo-theme-landscape": "^1.0.0",
-    "hexo-wordcount": "^6.0.1",
-    "markdown-it-emoji": "^3.1.0"
-  },
-  "allowScripts": {
-    "hexo-util@3.3.0": true,
-    "hexo-util@4.0.0": true
+    "express": "^4.19.2",
+    "front-matter": "^4.0.2",
+    "markdown-it": "^15.0.0"
   }
 }
