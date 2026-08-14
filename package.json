@@ -3,14 +3,32 @@
   "version": "1.0.0",
   "private": true,
   "description": "最简洁的博客：在线写文章、看文章、上传 Markdown",
+  "bin": {
+    "pigeon-blog": "server.js"
+  },
   "scripts": {
     "start": "node server.js",
     "build": "node build.js",
-    "deploy": "npm run build && git add public && git commit -m \"build: 更新静态站点\" && git push"
+    "deploy": "npm run build && git add public && git commit -m \"build: 更新静态站点\" && git push",
+    "build-exe": "powershell -ExecutionPolicy Bypass -File build-exe.ps1"
+  },
+  "pkg": {
+    "assets": [
+      "index.html",
+      "app.js",
+      "style.css"
+    ],
+    "targets": [
+      "node22-win-x64"
+    ],
+    "outputPath": "dist"
   },
   "dependencies": {
     "express": "^4.19.2",
     "front-matter": "^4.0.2",
     "markdown-it": "^15.0.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.22.0"
   }
 }
