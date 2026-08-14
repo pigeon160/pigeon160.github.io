@@ -63,14 +63,14 @@ function tagChips(tags, href) {
     : ''
 }
 
-function page(title, content) {
+function page(title, content, cssPrefix = '') {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="${cssPrefix}style.css">
 </head>
 <body>
 ${content}
@@ -135,7 +135,7 @@ for (const p of posts) {
           ${tagChips(p.tags, '../tags/')}
           <div class="markdown">${md.render(p.body || '')}</div>
         </div>
-      </div>`),
+      </div>`, '../'),
     'utf8'
   )
 }
@@ -157,7 +157,7 @@ if (tagList.length) {
             ${tagList.map(([t, c]) => `<a class="post" href="${encodeURIComponent(t)}.html"><div class="card"><div class="title">${esc(t)}</div><div class="meta">${c} 篇文章</div></div></a>`).join('')}
           </div>
         </div>
-      </div>`),
+      </div>`, '../'),
     'utf8'
   )
 
@@ -175,7 +175,7 @@ if (tagList.length) {
           <div class="list">
             ${tagPosts.map((p) => `<a class="post" href="../posts/${esc(p.id)}.html"><div class="card"><div class="title">${esc(p.title)}</div><div class="meta">${esc(fmtDate(p.date))}</div></div></a>`).join('')}
           </div>
-        </div>`),
+        </div>`, '../'),
       'utf8'
     )
   }
