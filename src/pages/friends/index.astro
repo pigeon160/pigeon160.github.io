@@ -15,19 +15,6 @@ const displayHost = (url: string): string => {
 
 const issueNewBaseUrl = `${SITE.repoUrl}/issues/new?template=friend-link.yml`;
 const issueQueueUrl = `${SITE.repoUrl}/issues?q=is%3Aissue+label%3Afriend-link`;
-
-const siteCardJson = JSON.stringify(
-  {
-    id: 'pigeon-blog',
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.description,
-    rss: `${SITE.url}/rss.xml`,
-    tags: ['算法竞赛', '数论', 'OI'],
-  },
-  null,
-  2
-);
 ---
 
 <BaseLayout
@@ -334,73 +321,47 @@ const siteCardJson = JSON.stringify(
       </form>
     </section>
 
-    <!-- Site Card & Exchange Guide -->
+    <!-- Site Card -->
     <section class="surface-card p-6 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
-          <span>Site Card · 本站名片</span>
-        </div>
-        <button
-          type="button"
-          data-copy-friend-json
-          class="kinetic-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
-        >
-          一键复制 JSON
-        </button>
+      <div class="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-4 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
+        <span>Site Card · 本站名片</span>
       </div>
 
-      <div class="mt-6 grid gap-6 lg:grid-cols-2">
-        <dl class="space-y-3 text-sm">
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
-            <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点名称</dt>
-            <dd class="mt-1 font-medium text-[var(--text-primary)]">{SITE.name}</dd>
-          </div>
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
-            <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点地址</dt>
-            <dd class="mt-1 font-mono text-xs text-[var(--accent)]">
-              <a href={SITE.url} target="_blank" rel="noreferrer" class="hover:underline">
-                {SITE.url}
-              </a>
-            </dd>
-          </div>
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
-            <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点简介</dt>
-            <dd class="mt-1 text-[var(--text-secondary)]">{SITE.description}</dd>
-          </div>
-          <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
-            <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">RSS 订阅</dt>
-            <dd class="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-              <a href="/rss.xml" class="hover:text-[var(--accent)] transition-colors">
-                {SITE.url}/rss.xml
-              </a>
-            </dd>
-          </div>
-        </dl>
-
-        <div class="flex flex-col">
-          <div class="mb-2 flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
-            <span>src/content/friends.json 条目格式</span>
-          </div>
-          <pre
-            data-friend-json-source
-            class="flex-1 overflow-x-auto rounded-xl border border-[var(--code-border)] bg-[var(--code-bg)] p-4 font-mono text-xs leading-relaxed text-[var(--text-primary)]"
-          ><code>{siteCardJson}</code></pre>
+      <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点名称</dt>
+          <dd class="mt-1 font-medium text-[var(--text-primary)]">{SITE.name}</dd>
         </div>
-      </div>
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点地址</dt>
+          <dd class="mt-1 truncate font-mono text-xs text-[var(--accent)]">
+            <a href={SITE.url} target="_blank" rel="noreferrer" class="hover:underline">
+              {SITE.url}
+            </a>
+          </dd>
+        </div>
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点简介</dt>
+          <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{SITE.description}</dd>
+        </div>
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">RSS 订阅</dt>
+          <dd class="mt-1 truncate font-mono text-xs text-[var(--text-secondary)]">
+            <a href="/rss.xml" class="hover:text-[var(--accent)] transition-colors">
+              {SITE.url}/rss.xml
+            </a>
+          </dd>
+        </div>
+      </dl>
     </section>
   </div>
 
   <script is:inline>
     (function () {
-      let siteCopyTimer = null;
       let applyFeedbackTimer = null;
 
       function clearTimers() {
-        if (siteCopyTimer !== null) {
-          window.clearTimeout(siteCopyTimer);
-          siteCopyTimer = null;
-        }
         if (applyFeedbackTimer !== null) {
           window.clearTimeout(applyFeedbackTimer);
           applyFeedbackTimer = null;
@@ -497,29 +458,7 @@ const siteCardJson = JSON.stringify(
       }
 
       function bindFriendsPage() {
-        // 1. Copy site card JSON
-        const copySiteBtn = document.querySelector('[data-copy-friend-json]');
-        const pre = document.querySelector('[data-friend-json-source]');
-        if (copySiteBtn && pre && copySiteBtn.dataset.copyBound !== 'true') {
-          copySiteBtn.dataset.copyBound = 'true';
-          copySiteBtn.addEventListener('click', async () => {
-            const text = pre.textContent || '';
-            const original = '一键复制 JSON';
-            try {
-              await navigator.clipboard.writeText(text);
-              copySiteBtn.textContent = '已复制 ✓';
-            } catch (_) {
-              copySiteBtn.textContent = '复制失败，请手动选取';
-            }
-            if (siteCopyTimer !== null) window.clearTimeout(siteCopyTimer);
-            siteCopyTimer = window.setTimeout(() => {
-              copySiteBtn.textContent = original;
-              siteCopyTimer = null;
-            }, 1800);
-          });
-        }
-
-        // 2. Application form (submit -> GitHub Issue prefilled, or copy JSON)
+        // Application form (submit -> GitHub Issue prefilled, or copy JSON)
         const form = document.getElementById('friend-apply-form');
         const feedbackEl = document.getElementById('friend-apply-feedback');
         const copyApplyBtn = document.querySelector('[data-copy-apply-json]');
