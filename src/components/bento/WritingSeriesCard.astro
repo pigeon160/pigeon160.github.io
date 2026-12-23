@@ -1,0 +1,64 @@
+---
+interface WritingSummary {
+  id: string;
+  title: string;
+  kind: string;
+  series?: string;
+  order?: number;
+}
+
+interface Props {
+  entries: WritingSummary[];
+}
+
+const { entries } = Astro.props;
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-6 lg:col-span-6">
+  <div class="flex h-full flex-col">
+    <div class="bento-index">
+      <span>05 // WRITING</span>
+      <a
+        href="/writing"
+        class="kinetic-btn text-[var(--accent)] hover:text-[var(--accent-hover)]"
+      >
+        阅读连载 →
+      </a>
+    </div>
+
+    {entries.length > 0 ? (
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        {entries.map((item) => (
+          <a
+            href={`/writing/${item.id}`}
+            class="kinetic-btn group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-4 hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)]"
+          >
+            <div class="flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
+              <span class="truncate">
+                {item.series ? `${item.series} #${item.order ?? ''}` : item.kind}
+              </span>
+              <span class="ml-2 shrink-0 text-[var(--accent-secondary)] opacity-70 group-hover:opacity-100">
+                ↗
+              </span>
+            </div>
+            <h3 class="mt-2.5 font-serif text-[16px] font-semibold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+              {item.title}
+            </h3>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/50 px-5 py-7 text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY
+        </span>
+        <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
+          内容整理中 · 即将发布
+        </p>
+        <p class="mt-1 max-w-[38ch] text-xs text-[var(--text-muted)]">
+          随笔、连载与世界观设定正在归档中，发布后将自动在此显示。
+        </p>
+      </div>
+    )}
+  </div>
+</section>

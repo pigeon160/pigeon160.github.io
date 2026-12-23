@@ -1,0 +1,101 @@
+---
+title: "Lights Out 谜题与 GF(2) 线性代数求解"
+description: "将经典的熄灯网格谜题建模为二元有限域上的线性方程组，利用高斯消元法在多项式时间内求出可行解与渐进提示。"
+pubDate: 2026-12-20
+updatedDate: 2026-12-22
+tags: ["线性代数", "GF(2)", "解谜算法", "TypeScript"]
+category: "algorithm"
+math: true
+---
+
+import LightsOutGame from '@/components/interactive/lights-out/LightsOutGame';
+
+## 问题定义与状态建模
+
+在 $n \times n$ 的 **Lights Out（熄灯）** 网格中，每个格子只有两种状态：$0$（熄灭）或 $1$（点亮）。点击格子 $(r, c)$ 会同时翻转自身及其上下左右相邻格子的状态。
+
+由于翻转操作满足**交换律**与**对合性**（同一格连续点击两次等价于未点击），我们可以把整个操作空间自然地映射到二元有限域 $\mathbb{F}_2 = \{0, 1\}$ 上，其中加法对应异或运算 $\oplus$。
+
+### 线性方程组表示
+
+设棋盘共有 $N = n^2$ 个格子。令初始状态向量为 $\mathbf{b} \in \mathbb{F}_2^N$，待求点击向量为 $\mathbf{x} \in \mathbb{F}_2^N$（$x_i = 1$ 表示点击第 $i$ 格）。目标是让所有灯光归零，即：
+
+$$
+A \mathbf{x} = \mathbf{b} \pmod{2}
+$$
+
+对于 $2 \times 2$ 的极简网格，其邻接翻转矩阵 $A$ 可写为：
+
+$$
+A = \begin{bmatrix}
+1 & 1 & 1 & 0 \\
+1 & 1 & 0 & 1 \\
+1 & 0 & 1 & 1 \\
+0 & 1 & 1 & 1
+\end{bmatrix}, \quad
+\mathbf{b} = \begin{bmatrix}
+b_0 \\ b_1 \\ b_2 \\ b_3
+\end{bmatrix}
+$$
+
+## 在线试玩（嵌入式 Compact 模式）
+
+下方直接嵌入了独立解谜引擎的 `compact` 模式。尝试用最少步数熄灭全部格子，或者点击右上角进入全屏实验室体验更多关卡与提示功能：
+
+<div class="my-6">
+  <LightsOutGame client:visible mode="compact" storageKey="lab:lights-out:v1" />
+</div>
+
+## GF(2) 高斯消元实现
+
+在 $\mathbb{F}_2$ 上，消元不需要除法，只需按位异或即可完成行变换。下面的核心代码与本站 `/lab/lights-out` 共享同一套数学思路：
+
+```ts
+export function solveGF2(matrix: number[][], rhs: number[]): number[] | null {
+  const n = rhs.length;
+  const aug = matrix.map((row, i) => [...row, rhs[i]]);
+
+  let pivotRow = 0;
+  const pivotCols: number[] = [];
+
+  for (let col = 0; col < n && pivotRow < n; col++) {
+    let found = -1;
+    for (let r = pivotRow; r < n; r++) {
+      if (aug[r][col] === 1) {
+        found = r;
+        break;
+      }
+    }
+    if (found === -1) continue;
+
+    [aug[pivotRow], aug[found]] = [aug[found], aug[pivotRow]];
+    pivotCols.push(col);
+
+    for (let r = 0; r < n; r++) {
+      if (r !== pivotRow && aug[r][col] === 1) {
+        for (let c = col; c <= n; c++) {
+          aug[r][c] ^= aug[pivotRow][c];
+        }
+      }
+    }
+    pivotRow++;
+  }
+
+  for (let r = pivotRow; r < n; r++) {
+    if (aug[r][n] === 1) return null;
+  }
+
+  const solution = new Array<number>(n).fill(0);
+  pivotCols.forEach((col, r) => {
+    solution[col] = aug[r][n];
+  });
+  return solution;
+}
+```
+
+### 复杂度与解空间讨论
+
+- **时间复杂度**：对 $N = n^2$ 个变量做朴素消元需要 $O(N^3) = O(n^6)$，在 $n \le 6$ 的前端交互谜题中耗时不足 $1\text{ ms}$。
+- **零空间与最短解**：当 $A$ 不满秩（例如 $4 \times 4$ 棋盘存在维度为 $4$ 的零空间）时，可以在特解上叠加零空间基向量，枚举汉明重量最小的点击方案。
+
+> 如果想体验带关卡进度存档与实时提示的完整交互版本，请前往 [Lights Out 实验室](/lab/lights-out)。

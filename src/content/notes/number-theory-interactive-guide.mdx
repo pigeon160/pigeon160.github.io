@@ -1,0 +1,340 @@
+---
+title: "OI / ICPC 数论实战笔记：从同余、线性筛、莫反推柿子到亚线性筛法"
+description: "系统梳理 exGCD 与 exCRT、欧拉线性筛三分支、数论分块、莫比乌斯反演四步法与 6 道经典推柿子题型，并深入剖析杜教筛、PN 筛与 Min_25 筛的核心思想与选型。"
+pubDate: 2026-12-23
+updatedDate: 2026-12-23
+tags: ["数论", "OI", "莫比乌斯反演", "杜教筛", "PN筛", "Min_25筛"]
+category: "algorithm"
+math: true
+---
+
+import MobiusGame from '@/components/interactive/nt/mobius/MobiusGame';
+
+> 本文聚焦竞赛中高频且环环相扣的数论主线：**同余求解 → 积性函数预处理 → 整除分块 → 莫比乌斯反演推柿子 → 亚线性筛法求和**。其中「推柿子」部分内置了交互式 AST 推演器，可边读边练。
+
+---
+
+## 一、同余工具箱：exGCD 与 exCRT
+
+### 1.1 扩展欧几里得（exGCD）与线性不定方程
+
+给定整数 $a, b, c$，求解 $ax + by = c$ 的整数解 $(x, y)$：
+
+- **有解充要条件（裴蜀定理）**：$g = \gcd(a, b)$ 必须整除 $c$。否则左边恒为 $g$ 的倍数，永远凑不出 $c$。
+- **递归与回代**：已知 $b x' + (a \bmod b) y' = g$，展开 $a \bmod b = a - \lfloor a / b \rfloor b$ 得：
+
+$$
+a y' + b \bigl(x' - \lfloor a / b \rfloor y'\bigr) = g
+\implies x = y', \quad y = x' - \lfloor a / b \rfloor y'
+$$
+
+- **通解与步长向量**：先缩放得到一组特解 $(x_0, y_0) = \left(x \cdot \frac{c}{g},\; y \cdot \frac{c}{g}\right)$，所有整数解在平面上等距排成一条直线：
+
+$$
+x = x_0 + k \cdot \frac{b}{g}, \quad y = y_0 - k \cdot \frac{a}{g} \quad (k \in \mathbb{Z})
+$$
+
+- **常用变形**：
+  - 最小非负 $x$：令 $s = |b / g|$，则 $x_{\min} = (x_0 \bmod s + s) \bmod s$；
+  - 第一象限正整数解个数（$x \ge 1, y \ge 1$）：联立不等式求出 $k$ 的上下界 $[k_L, k_R]$，个数为 $\max(0, k_R - k_L + 1)$。
+
+### 1.2 扩展中国剩余定理（exCRT）
+
+对于**模数不一定两两互质**的同余方程组 $x \equiv a_i \pmod{m_i}$，采用两两合并策略。设前若干条已合并为 $x \equiv r_1 \pmod{m_1}$，当前需并入 $x \equiv r_2 \pmod{m_2}$：
+
+$$
+r_1 + k_1 m_1 = r_2 + k_2 m_2 \iff m_1 k_1 - m_2 k_2 = r_2 - r_1
+$$
+
+令 $g = \gcd(m_1, m_2)$：
+- 若 $g \nmid (r_2 - r_1)$，方程组**无解**（这也是最常见的冲突见证）；
+- 否则用 `exGCD` 求出 $k_1$ 对 $\frac{m_2}{g}$ 取模的最小非负解，合并为：
+
+$$
+r_{\text{new}} = r_1 + k_1 m_1, \qquad m_{\text{new}} = \mathrm{lcm}(m_1, m_2) = \frac{m_1}{g} \cdot m_2
+$$
+
+> **赛场防挂提示**：当模数达 $10^9$ 量级时，`lcm * coeff` 极易突破 `int64` 上限（$2^{63}-1$），务必使用 `__int128` 或慢速乘做中间取模。
+
+```cpp
+using i64 = long long;
+using i128 = __int128_t;
+
+i64 exgcd(i64 a, i64 b, i64& x, i64& y) {
+    if (!b) { x = 1; y = 0; return a; }
+    i64 x1, y1, g = exgcd(b, a % b, x1, y1);
+    x = y1;
+    y = x1 - (a / b) * y1;
+    return g;
+}
+
+bool excrt(const std::vector<std::pair<i64, i64>>& eqs, i64& ans, i64& mod) {
+    i64 r1 = 0, m1 = 1;
+    for (auto [r2, m2] : eqs) {
+        i64 x, y, g = exgcd(m1, m2, x, y);
+        i64 diff = r2 - r1;
+        if (diff % g != 0) return false;
+        i64 step = m2 / g;
+        i64 k = (i128)(diff / g) * x % step;
+        k = (k % step + step) % step;
+        r1 = (i64)((i128)r1 + (i128)k * m1);
+        m1 = (i64)((i128)m1 / g * m2);
+        r1 = (r1 % m1 + m1) % m1;
+    }
+    ans = r1; mod = m1;
+    return true;
+}
+```
+
+---
+
+## 二、积性函数与欧拉线性筛
+
+若数论函数 $f$ 满足 $f(1) = 1$，且对任意互质正整数 $\gcd(a, b) = 1$ 有 $f(ab) = f(a)f(b)$，则称 $f$ 为**积性函数**；若去掉互质条件仍成立，则称**完全积性函数**（如 $\mathrm{id}(n)=n$、$\mathbf{1}(n)=1$、$\varepsilon(n)=[n=1]$）。
+
+### 为什么欧拉筛严格是 $O(N)$？
+
+核心不变量：**每个合数 $x = i \cdot p$ 只会被其最小质因子 $p = \mathrm{lpf}(x)$ 筛掉一次**。
+
+- 当 $i \bmod p \neq 0$ 时，$p < \mathrm{lpf}(i)$，此时 $p$ 是 $i \cdot p$ 的最小质因子且 $\gcd(i, p) = 1$，可以直接按积性转移；
+- 当 $i \bmod p = 0$ 时，$p$ 已经是 $\mathrm{lpf}(i)$。如果继续枚举更大的质数 $p' > p$，那么 $i \cdot p'$ 的最小质因子仍是 $p$ 而不是 $p'$，后续会在 $i' = (i / p) \cdot p'$ 时被 $p$ 筛到，因此这里必须立刻 `break`。
+
+### 常见积性函数三分支转移表
+
+| 函数 | 质数 $p$ | $i \bmod p \neq 0$（互质） | $i \bmod p = 0$（含平方因子） |
+| :--- | :--- | :--- | :--- |
+| $\varphi(n)$ 欧拉函数 | $p - 1$ | $\varphi(i)\cdot(p-1)$ | $\varphi(i)\cdot p$ |
+| $\mu(n)$ 莫比乌斯函数 | $-1$ | $-\mu(i)$ | $0$ |
+| $d(n)$ 约数个数（维护最小质因子幂次 $e[i]$） | $2,\; e=1$ | $d(i)\cdot 2,\; e=1$ | $\frac{d(i)}{e[i]+1}\cdot(e[i]+2),\; e[i]+1$ |
+| $\sigma_1(n)$ 约数和（维护 $\mathrm{pSum}[i] = \sum_{j=0}^{e} p^j$） | $p+1$ | $\sigma_1(i)\cdot(p+1)$ | $\frac{\sigma_1(i)}{\mathrm{pSum}[i]}\cdot(\mathrm{pSum}[i]\cdot p + 1)$ |
+
+```cpp
+void linear_sieve(int n, std::vector<int>& primes, std::vector<int>& phi, std::vector<int>& mu) {
+    std::vector<int> lpf(n + 1, 0);
+    phi.assign(n + 1, 0);
+    mu.assign(n + 1, 0);
+    phi[1] = 1; mu[1] = 1;
+    for (int i = 2; i <= n; ++i) {
+        if (!lpf[i]) {
+            lpf[i] = i;
+            primes.push_back(i);
+            phi[i] = i - 1;
+            mu[i] = -1;
+        }
+        for (int p : primes) {
+            if (1LL * i * p > n) break;
+            lpf[i * p] = p;
+            if (i % p == 0) {
+                phi[i * p] = phi[i] * p;
+                mu[i * p] = 0;
+                break;
+            }
+            phi[i * p] = phi[i] * (p - 1);
+            mu[i * p] = -mu[i];
+        }
+    }
+}
+```
+
+---
+
+## 三、数论分块（整除分块）
+
+计算 $\sum_{i=1}^{N} f(i) \lfloor N / i \rfloor$ 时，只要预处理出 $f$ 的前缀和，就可以按 $\lfloor N / i \rfloor$ 取值相同的区间成段跳跃。
+
+- **右端点公式**：令 $q = \lfloor N / l \rfloor$，满足 $\lfloor N / r \rfloor = q$ 的最大整数为：
+
+$$
+r = \left\lfloor \frac{N}{q} \right\rfloor = \left\lfloor \frac{N}{\lfloor N / l \rfloor} \right\rfloor
+$$
+
+  **证明**：若 $r$ 满足 $\lfloor N / r \rfloor \ge q$，即 $q \cdot r \le N$，故 $r \le \lfloor N / q \rfloor$；同时由 $l \le \lfloor N / q \rfloor$ 可知 $\lfloor N / r \rfloor \le \lfloor N / l \rfloor = q$，两头夹逼得证。
+
+- **复杂度证明（$\le 2\sqrt{N}$ 块）**：
+  - 当 $i \le \sqrt{N}$ 时，$i$ 最多取 $\lfloor \sqrt{N} \rfloor$ 种值；
+  - 当 $i > \sqrt{N}$ 时，$\lfloor N / i \rfloor < \sqrt{N}$，商最多取 $\lfloor \sqrt{N} \rfloor$ 种值；
+  - 合并上界严格不超过 $2\sqrt{N}$。
+
+- **双参数防除零**：求 $\sum_{i=1}^{\min(N, M)} f(i) \lfloor N/i \rfloor \lfloor M/i \rfloor$ 时，循环上界必须截断在 `lim = min(N, M)`，否则 `N / l == 0` 会直接触发除零崩溃；单块贡献乘积较大时记得先取模或转 `__int128`。
+
+```cpp
+long long divisor_blocks_dual(long long n, long long m, long long mod,
+                              const std::vector<long long>& pref) {
+    long long ans = 0, lim = std::min(n, m);
+    for (long long l = 1, r; l <= lim; l = r + 1) {
+        long long qn = n / l, qm = m / l;
+        r = std::min({n / qn, m / qm, lim});
+        long long seg = (pref[r] - pref[l - 1] + mod) % mod;
+        long long c = (long long)((__int128)seg * (qn % mod) % mod * (qm % mod) % mod);
+        ans = (ans + c) % mod;
+    }
+    return ans;
+}
+```
+
+---
+
+## 四、莫比乌斯反演与「推柿子」四步法
+
+定义**狄利克雷卷积**：
+
+$$
+(f * g)(n) = \sum_{d \mid n} f(d)\,g\!\left(\frac{n}{d}\right)
+$$
+
+三条最常用的恒等式：
+1. $\mu * \mathbf{1} = \varepsilon$，即 $[\gcd(i, j) = 1] = \sum_{d \mid \gcd(i, j)} \mu(d)$；
+2. $\varphi * \mathbf{1} = \mathrm{id}$，即 $\gcd(i, j) = \sum_{d \mid \gcd(i, j)} \varphi(d)$；
+3. $\mathrm{id} * \mu = \varphi$（莫比乌斯反演的直接推论）。
+
+### 通用四步法
+
+1. **展开 / 固定**：把 $[\gcd(i,j)=1]$ 用 $\sum_{d\mid\gcd}\mu(d)$ 展开，或按 $k=\gcd(i,j)$ 分类并缩放 $i=ki', j=kj'$；
+2. **拆条件换序**：把 $d \mid \gcd(i, j)$ 拆成 $[d \mid i][d \mid j]$，将求和变量 $d$ 交换到最外层；
+3. **倍数代换折叠**：将 $i = d i'$、$j = d j'$，上界变为 $\lfloor N/d\rfloor, \lfloor M/d\rfloor$，内层立即折叠成闭式 $S_0(U)=U$、$S_1(U)=\frac{U(U+1)}{2}$ 或 $D(U)=\sum_{x=1}^U \lfloor U/x\rfloor$；
+4. **换元合并卷积**：若外层出现两重变量乘积（如 $k \cdot d$），令 $T = k \cdot d$，把仅依赖 $T$ 的内层和打包成可预处理函数 $h(T)$，外层即可直接数论分块降至 $O(\sqrt{N})$。
+
+### 6 道经典题型最终形态速查
+
+| 题目 | 初始式 | 关键变形 | 最终复杂度 `(预处理, 查询)` |
+| :--- | :--- | :--- | :--- |
+| Coprime Pairs | $\sum_{i,j}[\gcd(i,j)=1]$ | $\mu$ 展开 → 换序 → $S_0$ | `(O(N), O(√N))` |
+| Fixed GCD | $\sum_{i,j}[\gcd(i,j)=K]$ | 缩放 $\lfloor N/K\rfloor, \lfloor M/K\rfloor$ | `(O(N), O(√N))` |
+| GCD Sum（双路径） | $\sum_{i,j}\gcd(i,j)$ | 路径 A：$\varphi$ 展开直通；路径 B：莫反 + $T=kd$ 折出 $\varphi(T)$ | `(O(N), O(√N))` |
+| YY's GCD | $\sum_{i,j}[\gcd(i,j)\in\mathbb{P}]$ | 枚举 $p\in\mathbb{P}$ → $T=pd$ → $g(T)=\sum_{p\mid T, p\in\mathbb{P}}\mu(T/p)$ | `(O(N log log N), O(√N))` |
+| Crash's Digital Table | $\sum_{i,j}\mathrm{lcm}(i,j)$ | $\frac{ij}{\gcd(i,j)}$ → 枚举 $k$ → $T=kd$ → $S_1$ | `(O(N), O(√N))` |
+| SDOI 2015 | $\sum_{i,j} d(ij)$ | $d(ij)=\sum_{x\mid i}\sum_{y\mid j}[\gcd(x,y)=1]$ → 折出 $D(\lfloor N/d\rfloor)$ | `(O(N), O(√N))` |
+
+### 在线推柿子练习（Compact 模式）
+
+点击下方公式中的任意 $\sum$ 求和号、因子或指示括号，只会显示当前项合法的战术卡片与 KaTeX 变换式；完整 6 关阶梯与进度存档见 [Mobius Tactics 全屏实验室](/lab/mobius-tactics)。
+
+<div class="my-6">
+  <MobiusGame client:visible mode="compact" initialLevel="coprime-pairs" />
+</div>
+
+---
+
+## 五、进阶亚线性筛法专题（$N \le 10^{11}$）
+
+当 $N$ 达到 $10^{9} \sim 10^{11}$ 时，线性筛在时间与空间上都会直接爆炸。竞赛里通常使用三大亚线性筛法：**杜教筛**、**PN 筛（Powerful Number Sieve）** 与 **Min_25 筛**。
+
+### 5.1 杜教筛（Dujiao Sieve）
+
+**目标**：求积性函数 $f$ 的前缀和 $S(n) = \sum_{i=1}^n f(i)$。
+
+**核心思路**：构造一个容易算前缀和的辅助函数 $g$，使得卷积 $h = f * g$ 的前缀和也能在 $O(1)$（或极快时间）内求出：
+
+$$
+\sum_{i=1}^n (f * g)(i)
+= \sum_{d=1}^n g(d) \sum_{j=1}^{\lfloor n/d \rfloor} f(j)
+= \sum_{d=1}^n g(d) S\!\left(\left\lfloor \frac{n}{d} \right\rfloor\right)
+$$
+
+把 $d = 1$ 一项单独抽离出来，即得杜教筛递推式：
+
+$$
+g(1)\,S(n) = \sum_{i=1}^n h(i) - \sum_{l=2}^n \bigl(G(r) - G(l - 1)\bigr)\,S\!\left(\left\lfloor \frac{n}{l} \right\rfloor\right)
+$$
+
+**复杂度与阈值推导**：
+- 先用线性筛预处理前 $B$ 项的 $S(1..B)$，超过 $B$ 的部分用数论分块递归 + 记忆化（`unordered_map` 或按 $\lfloor n/x \rfloor$ 编号数组）；
+- 对每个 $k = \lfloor n / i \rfloor > B$ 的递归耗时约 $O(\sqrt{k})$，总时间为：
+
+$$
+T(n) = O(B) + \sum_{i=1}^{n/B} O\!\left(\sqrt{\frac{n}{i}}\right) = O(B) + O\!\left(\frac{n}{\sqrt{B}}\right)
+$$
+
+- 令 $B = n / \sqrt{B}$ 解得最优预处理阈值 **$B = n^{2/3}$**，总时间复杂度 **$O(n^{2/3})$**。
+
+**高频杜教筛配对速查表**：
+
+| 目标函数 $f(n)$ | 配对函数 $g(n)$ | 卷积 $h = f * g$ | $h$ 的前缀和公式 |
+| :--- | :--- | :--- | :--- |
+| $\mu(n)$ | $\mathbf{1}(n)$ | $\varepsilon(n)$ | $1$ |
+| $\varphi(n)$ | $\mathbf{1}(n)$ | $\mathrm{id}(n)$ | $\frac{n(n+1)}{2}$ |
+| $n \cdot \varphi(n)$ | $\mathrm{id}(n)$ | $\mathrm{id}_2(n)$ | $\frac{n(n+1)(2n+1)}{6}$ |
+| $n^2 \cdot \mu(n)$ | $\mathrm{id}_2(n)$ | $\varepsilon(n)$ | $1$ |
+| $n \cdot \mu(n)$ | $\mathrm{id}(n)$ | $\varepsilon(n)$ | $1$ |
+
+```cpp
+// 杜教筛求 M(n) = sum_{i=1}^n mu(i) 与 Phi(n) = sum_{i=1}^n phi(i)
+std::unordered_map<long long, long long> mp_mu;
+long long S_mu(long long n, const std::vector<long long>& pref_mu, int B) {
+    if (n <= B) return pref_mu[n];
+    if (auto it = mp_mu.find(n); it != mp_mu.end()) return it->second;
+    long long ans = 1; // sum_{i=1}^n eps(i) = 1
+    for (long long l = 2, r; l <= n; l = r + 1) {
+        r = n / (n / l);
+        ans -= (r - l + 1) * S_mu(n / l, pref_mu, B);
+    }
+    return mp_mu[n] = ans;
+}
+```
+
+### 5.2 PN 筛（Powerful Number Sieve）
+
+当找不到容易配对的杜教筛函数 $g$，但目标积性函数 $f$ 在**质数处**比较简单（例如 $f(p) = p - 1$ 或 $f(p) = p^k$）时，可以考虑 PN 筛。
+
+**核心定义**：称正整数 $n$ 为 **Powerful Number（PN）**，若其标准分解中**每个质因子的幂次都 $\ge 2$**。关键结论：每个 PN 都能写成 $a^2 b^3$ 的形式，因此 $1 \sim n$ 中 PN 的个数只有：
+
+$$
+O\!\left(\int_1^{\sqrt{n}} \left(\frac{n}{x^2}\right)^{1/3} dx\right) = O(\sqrt{n})
+$$
+
+**三步构造法**：
+1. 构造一个**容易求前缀和**的积性函数 $g$（例如杜教筛就能求的 $\varphi$、$\mathrm{id}$ 等），强制让它在所有质数处拟合 $f$：**$g(p) = f(p)$**；
+2. 构造狄利克雷商 $h = f / g$（即 $f = g * h$）。在质数处有 $f(p) = g(1)h(p) + g(p)h(1) \implies h(p) = 0$，又因为 $h$ 也是积性函数，所以 **$h(x)$ 只在 Powerful Number 上可能非零**；
+3. 展开前缀和，只需爆搜所有 $O(\sqrt{n})$ 个 Powerful Number：
+
+$$
+\sum_{i=1}^n f(i) = \sum_{d=1}^n h(d)\,G\!\left(\left\lfloor \frac{n}{d} \right\rfloor\right)
+= \sum_{d \in \mathrm{PN},\; d \le n} h(d)\,G\!\left(\left\lfloor \frac{n}{d} \right\rfloor\right)
+$$
+
+其中 $h(p^k)$ 可以直接按定义递推求出：$h(p^k) = f(p^k) - \sum_{i=1}^k g(p^i) h(p^{k-i})$。
+
+### 5.3 Min_25 筛
+
+当连拟合函数 $g$ 的前缀和都不好构造，但积性函数 $f$ 满足：
+1. **$f(p)$ 可以写成关于 $p$ 的低次多项式**（如 $p^2 - p$）；
+2. **$f(p^k)$ 可以 $O(1)$ 快速计算**。
+
+那么 **Min_25 筛** 能在 $O\!\left(\frac{n^{3/4}}{\log n}\right)$ 时间内通杀。
+
+**两阶段核心思想**：
+- **阶段一（只求质数处的贡献和）**：
+  对于每个形如 $\lfloor n / x \rfloor$ 的关键点（仅 $O(\sqrt{n})$ 个），设 $P_j$ 为第 $j$ 个质数，定义 $g(v, j)$ 为 $2 \sim v$ 中所有**质数或最小质因子 $> P_j$ 的合数**按完全积性拆解后的多项式和（例如 $f'(x) = x^k$）。每引入一个质数 $P_j$，剔除掉最小质因子恰好为 $P_j$ 的合数贡献：
+
+$$
+g(v, j) = \begin{cases}
+g(v, j-1), & P_j^2 > v \\
+g(v, j-1) - f'(P_j)\Bigl(g(\lfloor v / P_j \rfloor, j-1) - \mathrm{sp}_{j-1}\Bigr), & P_j^2 \le v
+\end{cases}
+$$
+
+  （其中 $\mathrm{sp}_{j-1} = \sum_{i=1}^{j-1} f'(P_i)$。）结束后 $g(v, |\mathbb{P}|)$ 就是 $2 \sim v$ 内所有质数处的 $f(p)$ 之和。
+
+- **阶段二（拼回所有合数）**：
+  定义 $S(v, j)$ 为 $2 \sim v$ 中所有最小质因子 $\ge P_j$ 的数的 $f(x)$ 之和。拆分「质数直接查阶段一结果」+「合数枚举最小质因子 $P_k$ 与其幂次 $e$」：
+
+$$
+S(v, j) = \bigl(g(v) - \mathrm{sp}_{j-1}\bigr)
++ \sum_{\substack{k \ge j \\ P_k^2 \le v}} \sum_{e \ge 1,\; P_k^{e+1} \le v}
+\Bigl(f(P_k^e)\,S\!\left(\left\lfloor \frac{v}{P_k^e} \right\rfloor, k + 1\right) + f(P_k^{e+1})\Bigr)
+$$
+
+  最终答案即为 $S(n, 1) + f(1)$（注意把 $1$ 的贡献补回来）。
+
+### 5.4 四种筛法横向选型对比
+
+| 筛法 | 时间复杂度 | 空间复杂度 | 前置条件 | 典型适用场景 & 常见坑点 |
+| :--- | :--- | :--- | :--- | :--- |
+| **欧拉线性筛** | $O(N)$ | $O(N)$ | 积性函数，能推出 $f(p^k)$ 与三分支 | $N \le 10^7$ 预处理全部点值；别忘初始化 $f(1)=1$ 与 `i % p == 0` 处 `break` |
+| **杜教筛** | $O(n^{2/3})$ | $O(n^{2/3})$ | 能找到 $g$ 使 $G$ 与 $(f*g)$ 前缀和易求 | $\sum \mu$、$\sum \varphi$、$\sum i\varphi(i)$；注意阈值设为 $n^{2/3}$ 并处理负数取模 |
+| **PN 筛** | $O(n^{2/3})$ 或更优 | 取决于 $G$ | 易构造 $g(p)=f(p)$ 且 $G$ 可亚线性求和 | 质数处与经典函数重合、高次幂不同的函数；搜 PN 时防 `d * p > n` 乘法溢出 |
+| **Min_25 筛** | $O\!\left(\frac{n^{3/4}}{\log n}\right)$ | $O(\sqrt{n})$ | $f(p)$ 为低次多项式，$f(p^k)$ 可 $O(1)$ 算 | 通用最强，如 $\sum \varphi(n)$、$\sum \sigma_0(n^k)$；注意阶段二结束补回 $+f(1)$，以及 `id1/id2` 数组映射下标 |
+
+### 动手演练杜教筛推柿子
+
+想把杜教筛真正套进完整题目里推一遍？前往 [Mobius Tactics 全屏实验室](/lab/mobius-tactics) 挑战 **L13–L18（杜教筛 10¹⁰ 全配对专题）**，完整覆盖 `μ`、`φ`、`dμ`、`dφ`、`d²μ`、`d²φ`，包含 **洛谷 P4213** 与压轴名题 **洛谷 P3768 简单的数学题**。

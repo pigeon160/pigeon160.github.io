@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import WritingLayout from '@/layouts/WritingLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('writing', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allWriting = await getCollection('writing', ({ data }) => !data.draft);
+
+// Resolve prev/next within same series
+let prevEntry: { id: string; title: string } | undefined;
+let nextEntry: { id: string; title: string } | undefined;
+
+if (entry.data.series) {
+  const seriesItems = allWriting
+    .filter((w) => w.data.series === entry.data.series)
+    .sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+  const idx = seriesItems.findIndex((w) => w.id === entry.id);
+  if (idx > 0) {
+    prevEntry = { id: seriesItems[idx - 1].id, title: seriesItems[idx - 1].data.title };
+  }
+  if (idx >= 0 && idx < seriesItems.length - 1) {
+    nextEntry = { id: seriesItems[idx + 1].id, title: seriesItems[idx + 1].data.title };
+  }
+}
+
+// Resolve relatedLore references
+const relatedIds = new Set((entry.data.relatedLore ?? []).map((ref) => ref.id));
+const relatedLore = allWriting
+  .filter((w) => relatedIds.has(w.id))
+  .map((w) => ({
+    id: w.id,
+    title: w.data.title,
+    kind: w.data.kind,
+    order: w.data.order,
+  }));
+---
+
+<WritingLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  pubDate={entry.data.pubDate}
+  kind={entry.data.kind}
+  series={entry.data.series}
+  order={entry.data.order}
+  prevEntry={prevEntry}
+  nextEntry={nextEntry}
+  relatedLore={relatedLore}
+>
+  <Content />
+</WritingLayout>

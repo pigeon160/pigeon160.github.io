@@ -1,0 +1,153 @@
+/* Precision Kinetic Lab — Semantic Design Tokens (Dark-First + Cool Swiss Light) */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces (Silver Lab Light) */
+  --bg-canvas: #e6ecf4;
+  --bg-surface: rgba(255, 255, 255, 0.88);
+  --bg-surface-elevated: #dce5f0;
+  --bg-surface-hover: #f2f6fb;
+  --bg-accent-surface: #0b192c;
+  --bg-subtle: #e0e8f2;
+
+  /* Borders */
+  --border-subtle: rgba(15, 39, 74, 0.13);
+  --border-strong: rgba(15, 39, 74, 0.24);
+  --border-hover: rgba(2, 132, 199, 0.55);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  /* Text Hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-on-accent: #f8fafc;
+
+  /* Brand, Secondary & Signal Accents (Mirrored Electric Cyan + Deep Cobalt) */
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-secondary: #1d4ed8;
+  --accent-soft: rgba(2, 132, 199, 0.11);
+  --accent-secondary-soft: rgba(29, 78, 216, 0.1);
+  --signal: #ea580c;
+  --signal-soft: rgba(234, 88, 12, 0.12);
+  --success: #15803d;
+  --success-soft: rgba(21, 128, 61, 0.1);
+  --warning: #d97706;
+
+  /* Kinetic Light & Texture */
+  --spotlight-glow: rgba(2, 132, 199, 0.11);
+  --spotlight-border: rgba(2, 132, 199, 0.58);
+  --dot-grid-color: rgba(15, 52, 96, 0.16);
+  --canvas-ambient: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(14, 165, 233, 0.11), transparent 68%);
+  --featured-bg: linear-gradient(140deg, #0b192c 0%, #102a54 55%, #0b4a6f 100%);
+  --featured-border: rgba(14, 165, 233, 0.45);
+  --featured-glow: rgba(56, 189, 248, 0.18);
+
+  /* Header / Glass */
+  --header-bg: rgba(230, 236, 244, 0.82);
+  --dialog-backdrop: rgba(15, 23, 42, 0.42);
+
+  /* Code Blocks */
+  --code-border: rgba(15, 39, 74, 0.14);
+  --code-bg: #f8fbff;
+  --code-header-bg: #e3ebf5;
+
+  /* Interactive Lab / Lights Out Precision Metallic Keypad */
+  --lab-board-bg: #d4dfec;
+  --lab-board-border: rgba(15, 39, 74, 0.18);
+  --lab-cell-off: #f8fbff;
+  --lab-cell-off-stroke: #94a8c2;
+  --lab-cell-off-inner: #e2ebf5;
+  --lab-cell-on: #0ea5e9;
+  --lab-cell-on-stroke: #0369a1;
+  --lab-cell-on-inner: #1d4ed8;
+  --lab-cell-glow: rgba(2, 132, 199, 0.42);
+  --lab-cell-core: rgba(255, 255, 255, 0.95);
+  --lab-cell-hint: #ea580c;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(15, 39, 74, 0.08), 0 8px 24px -4px rgba(15, 39, 74, 0.08);
+  --shadow-card-hover: 0 2px 6px rgba(2, 132, 199, 0.14), 0 14px 32px -6px rgba(15, 39, 74, 0.14);
+  --shadow-dialog: 0 24px 64px rgba(15, 23, 42, 0.2);
+
+  /* Motion */
+  --ease-kinetic: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Newsreader", "Source Serif 4", "Noto Serif SC", "Songti SC", "STSong", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces (Precision Dark Lab) */
+  --bg-canvas: #090b10;
+  --bg-surface: #10131c;
+  --bg-surface-elevated: #161b28;
+  --bg-surface-hover: #181e2c;
+  --bg-accent-surface: #121a2d;
+  --bg-subtle: #141926;
+
+  /* Borders */
+  --border-subtle: rgba(226, 232, 240, 0.09);
+  --border-strong: rgba(226, 232, 240, 0.2);
+  --border-hover: rgba(56, 189, 248, 0.35);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* Text Hierarchy */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7b8ba3;
+  --text-on-accent: #f8fafc;
+
+  /* Brand, Secondary & Signal Accents */
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-secondary: #6366f1;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-secondary-soft: rgba(99, 102, 241, 0.14);
+  --signal: #f97316;
+  --signal-soft: rgba(249, 115, 22, 0.15);
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24;
+
+  /* Kinetic Light & Texture */
+  --spotlight-glow: rgba(56, 189, 248, 0.085);
+  --spotlight-border: rgba(56, 189, 248, 0.45);
+  --dot-grid-color: rgba(148, 163, 184, 0.13);
+  --canvas-ambient: none;
+  --featured-bg: linear-gradient(145deg, #11162b 0%, #171f3f 52%, #0c233a 100%);
+  --featured-border: rgba(99, 102, 241, 0.42);
+  --featured-glow: rgba(56, 189, 248, 0.22);
+
+  /* Header / Glass */
+  --header-bg: rgba(9, 11, 16, 0.78);
+  --dialog-backdrop: rgba(3, 6, 14, 0.72);
+
+  /* Code Blocks */
+  --code-border: rgba(226, 232, 240, 0.1);
+  --code-bg: #0c1018;
+  --code-header-bg: #131826;
+
+  /* Interactive Lab / Lights Out Precision Keypad */
+  --lab-board-bg: #0b0e16;
+  --lab-board-border: rgba(226, 232, 240, 0.11);
+  --lab-cell-off: #141925;
+  --lab-cell-off-stroke: rgba(148, 163, 184, 0.22);
+  --lab-cell-off-inner: #0d111a;
+  --lab-cell-on: #38bdf8;
+  --lab-cell-on-stroke: #7dd3fc;
+  --lab-cell-on-inner: #0284c7;
+  --lab-cell-glow: rgba(56, 189, 248, 0.46);
+  --lab-cell-core: rgba(240, 249, 255, 0.92);
+  --lab-cell-hint: #f97316;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-dialog: 0 28px 80px rgba(0, 0, 0, 0.7);
+}

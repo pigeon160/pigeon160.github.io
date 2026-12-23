@@ -1,0 +1,484 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.65;
+    overflow-x: clip;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Homepage restrained dot-grid texture + optional Silver Lab ambient sheen */
+.bg-dot-grid {
+  position: relative;
+  background-image:
+    var(--canvas-ambient),
+    radial-gradient(var(--dot-grid-color) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  background-position: 0 0, -1px -1px;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Precision Kinetic Card Surfaces */
+.surface-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card), var(--card-inner-highlight);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 240ms var(--ease-kinetic),
+    border-color 240ms var(--ease-kinetic),
+    box-shadow 240ms var(--ease-kinetic),
+    background-color 200ms ease;
+}
+
+.surface-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-card-hover), var(--card-inner-highlight);
+}
+
+.surface-card-interactive:active {
+  transform: translateY(0) scale(0.992);
+}
+
+/* Editorial / Accent Featured Focal Card */
+.surface-featured {
+  position: relative;
+  background: var(--featured-bg);
+  color: var(--text-on-accent);
+  border: 1px solid var(--featured-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 260ms var(--ease-kinetic),
+    border-color 260ms var(--ease-kinetic),
+    box-shadow 260ms var(--ease-kinetic);
+}
+
+.surface-featured:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: var(--shadow-card-hover), 0 0 0 1px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.surface-featured:active {
+  transform: translateY(0) scale(0.992);
+}
+
+.surface-accent {
+  background: var(--featured-bg);
+  color: var(--text-on-accent);
+  border: 1px solid var(--featured-border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+/* Mouse-tracking Spotlight Card (CSS custom props updated by lightweight native script) */
+.spotlight-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-kinetic);
+}
+
+/* Surface radial glow */
+.spotlight-card::before {
+  z-index: 0;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-glow),
+    transparent 62%
+  );
+}
+
+/* Border highlight ring */
+.spotlight-card::after {
+  z-index: 2;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-border),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.spotlight-card.surface-featured::before {
+  background: radial-gradient(
+    460px circle at var(--mouse-x) var(--mouse-y),
+    var(--featured-glow),
+    transparent 60%
+  );
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Instrument index bar inside Bento cards */
+.bento-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bento-crosshair {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  opacity: 0.55;
+  transition: opacity 220ms var(--ease-kinetic), transform 260ms var(--ease-kinetic);
+}
+
+.spotlight-card:hover .bento-crosshair {
+  opacity: 1;
+  transform: rotate(90deg);
+}
+
+/* Tactile button feedback */
+.kinetic-btn {
+  transition:
+    transform 160ms var(--ease-kinetic),
+    border-color 180ms var(--ease-kinetic),
+    background-color 180ms var(--ease-kinetic),
+    color 180ms var(--ease-kinetic),
+    opacity 180ms ease;
+}
+
+.kinetic-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Expressive Code frame polish */
+.expressive-code {
+  margin: 1.5rem 0;
+}
+
+.expressive-code .frame {
+  border-color: var(--code-border) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+/* Prose typography isolation — Technical Notes */
+.prose-tech {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  line-height: 1.78;
+}
+
+.prose-tech > :first-child {
+  margin-top: 0;
+}
+
+.prose-tech h2 {
+  font-size: 1.38rem;
+  font-weight: 700;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+  letter-spacing: -0.02em;
+  scroll-margin-top: 5.5rem;
+  color: var(--text-primary);
+}
+
+.prose-tech h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  margin-bottom: 0.55rem;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5.5rem;
+  color: var(--text-primary);
+}
+
+.prose-tech p {
+  margin-top: 0.95rem;
+  margin-bottom: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.prose-tech strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.prose-tech ul,
+.prose-tech ol {
+  margin: 0.95rem 0;
+  padding-left: 1.45rem;
+  color: var(--text-secondary);
+}
+
+.prose-tech ul {
+  list-style-type: disc;
+}
+
+.prose-tech ol {
+  list-style-type: decimal;
+}
+
+.prose-tech li {
+  margin: 0.4rem 0;
+}
+
+.prose-tech blockquote {
+  margin: 1.4rem 0;
+  padding: 0.85rem 1.15rem;
+  border-left: 2px solid var(--accent);
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0 0.65rem 0.65rem 0;
+  color: var(--text-secondary);
+}
+
+.prose-tech blockquote p {
+  margin: 0;
+}
+
+.prose-tech :not(pre) > code {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.35rem;
+  padding: 0.14rem 0.38rem;
+  font-size: 0.85em;
+  color: var(--text-primary);
+}
+
+.prose-tech a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 180ms ease;
+}
+
+.prose-tech a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose-tech table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.88rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+}
+
+.prose-tech thead {
+  background-color: var(--bg-surface-elevated);
+}
+
+.prose-tech th,
+.prose-tech td {
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-tech th {
+  white-space: nowrap;
+}
+
+.prose-tech tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.prose-tech tbody tr:nth-child(even) {
+  background-color: var(--bg-subtle);
+}
+
+.prose-tech .katex-display {
+  margin: 1.35rem 0;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose-tech .katex-display > .katex {
+  white-space: nowrap;
+}
+
+/* Creative Writing prose (Publishing-grade Reading Isolation) */
+.prose-writing {
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-size: 1.08rem;
+  line-height: 1.85;
+  letter-spacing: 0.012em;
+}
+
+.prose-writing[data-font="sans"] {
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.prose-writing > :first-child {
+  margin-top: 0;
+}
+
+.prose-writing p {
+  margin-top: 1.35rem;
+  margin-bottom: 1.35rem;
+  color: var(--text-secondary);
+}
+
+.prose-writing strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.prose-writing h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-top: 2.8rem;
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.prose-writing ul,
+.prose-writing ol {
+  margin: 1.2rem 0;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+}
+
+.prose-writing ul {
+  list-style-type: disc;
+}
+
+.prose-writing li {
+  margin: 0.5rem 0;
+}
+
+.prose-writing blockquote {
+  margin: 1.8rem 0;
+  padding: 0.25rem 0 0.25rem 1.35rem;
+  border-left: 2px solid var(--border-strong);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* TOC active state */
+[data-toc-link].is-active {
+  color: var(--accent);
+  font-weight: 500;
+  border-left-color: var(--accent);
+}
+
+/* Graceful degradation on touch devices & reduced motion */
+@media (hover: none), (pointer: coarse) {
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+
+  .spotlight-card:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+
+  .surface-card-interactive:hover,
+  .surface-featured:hover,
+  .spotlight-card:hover .bento-crosshair {
+    transform: none;
+  }
+}

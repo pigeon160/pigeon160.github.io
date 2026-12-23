@@ -1,0 +1,160 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProfileCard from '@/components/bento/ProfileCard.astro';
+import FeaturedProjectCard from '@/components/bento/FeaturedProjectCard.astro';
+import LatestNotesCard from '@/components/bento/LatestNotesCard.astro';
+import LiveToyCard from '@/components/bento/LiveToyCard.astro';
+import ControlCard from '@/components/bento/ControlCard.astro';
+import WritingSeriesCard from '@/components/bento/WritingSeriesCard.astro';
+import MediaWidgetCard from '@/components/bento/MediaWidgetCard.astro';
+
+const [notes, writing, garden, media, projects, lab] = await Promise.all([
+  getCollection('notes', ({ data }) => !data.draft),
+  getCollection('writing', ({ data }) => !data.draft),
+  getCollection('garden', ({ data }) => !data.draft),
+  getCollection('media'),
+  getCollection('projects', ({ data }) => !data.draft),
+  getCollection('lab'),
+]);
+
+const sortedNotes = [...notes].sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const sortedWriting = [...writing].sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const featuredProject = projects.find((p) => p.data.featured) ?? projects[0];
+---
+
+<BaseLayout title={`${SITE.name} · 个人博客与交互实验室`}>
+  <div class="bg-dot-grid overflow-x-clip">
+    <div class="mx-auto max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 sm:py-9">
+      <!-- 12-column Precision Kinetic Bento Grid -->
+      <div
+        data-spotlight-grid
+        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5"
+      >
+        <!-- Row 1: Profile (5) + Featured Project / Lab Anchor Card (7) -->
+        <ProfileCard />
+        {featuredProject ? (
+          <FeaturedProjectCard
+            id={featuredProject.id}
+            title={featuredProject.data.title}
+            summary={featuredProject.data.summary}
+            stack={featuredProject.data.stack}
+          />
+        ) : (
+          <FeaturedProjectCard
+            href="/lab/mobius-tactics"
+            indexLabel="01 // FEATURED LAB"
+            ctaLabel="开始推演"
+            title="Mobius Tactics · 莫反推柿子"
+            summary="覆盖 24 道 OI / 省选经典推柿子与杜教筛好题，内置 15 张 AST 战术卡、双模数值 Oracle 校验与赛场 C++20 蓝图生成。"
+            stack={['SPNF v2', '24 关 OI 题单', '15 战术卡', '双模 Oracle', 'C++20 蓝图']}
+          />
+        )}
+
+        <!-- Row 2: Latest Notes (5) + Live Toy Lab (4) + Control Dashboard (3) -->
+        <LatestNotesCard
+          notes={sortedNotes.slice(0, 3).map((n) => ({
+            id: n.id,
+            title: n.data.title,
+            description: n.data.description,
+            category: n.data.category,
+            pubDate: n.data.pubDate,
+          }))}
+        />
+        <LiveToyCard />
+        <ControlCard
+          counts={{
+            notes: notes.length,
+            writing: writing.length,
+            garden: garden.length,
+            projects: projects.length,
+            lab: lab.length,
+          }}
+        />
+
+        <!-- Row 3: Writing Series (6) + Media Widget (6) -->
+        <WritingSeriesCard
+          entries={sortedWriting.slice(0, 2).map((w) => ({
+            id: w.id,
+            title: w.data.title,
+            kind: w.data.kind,
+            series: w.data.series,
+            order: w.data.order,
+          }))}
+        />
+        <MediaWidgetCard items={media.map((m) => m.data)} />
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightweight native mouse-tracking Spotlight (respects fine pointer & reduced motion) -->
+  <script is:inline>
+    (function () {
+      let cleanup = null;
+
+      function mountSpotlight() {
+        if (cleanup) {
+          cleanup();
+          cleanup = null;
+        }
+
+        const grid = document.querySelector('[data-spotlight-grid]');
+        if (!grid) return;
+
+        const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!supportsFinePointer || prefersReduced) return;
+
+        const cards = Array.from(grid.querySelectorAll('.spotlight-card'));
+        if (!cards.length) return;
+
+        let rafId = 0;
+        let lastX = 0;
+        let lastY = 0;
+
+        const update = () => {
+          rafId = 0;
+          for (let i = 0; i < cards.length; i++) {
+            const card = cards[i];
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${lastX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${lastY - rect.top}px`);
+          }
+        };
+
+        const onPointerMove = (e) => {
+          lastX = e.clientX;
+          lastY = e.clientY;
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(update);
+          }
+        };
+
+        grid.addEventListener('pointermove', onPointerMove, { passive: true });
+        cleanup = () => {
+          grid.removeEventListener('pointermove', onPointerMove);
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
+      }
+
+      if (!window.__spotlightLifecycleBound) {
+        window.__spotlightLifecycleBound = true;
+        document.addEventListener('astro:page-load', mountSpotlight);
+        document.addEventListener('astro:before-swap', () => {
+          if (cleanup) {
+            cleanup();
+            cleanup = null;
+          }
+        });
+      }
+
+      mountSpotlight();
+    })();
+  </script>
+</BaseLayout>

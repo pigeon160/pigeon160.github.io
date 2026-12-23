@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import CanvasLayout from '@/layouts/CanvasLayout.astro';
+import LightsOutGame from '@/components/interactive/lights-out/LightsOutGame';
+import MobiusGame from '@/components/interactive/nt/mobius/MobiusGame';
+
+export async function getStaticPaths() {
+  const labs = await getCollection('lab');
+  return labs.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<CanvasLayout
+  title={entry.data.title}
+  summary={entry.data.summary}
+  difficulty={entry.data.difficulty}
+  kind={entry.data.kind}
+  relatedNoteId={entry.data.relatedNote?.id}
+>
+  <div class="flex w-full flex-col items-center gap-6">
+    {entry.id === 'lights-out' && (
+      <LightsOutGame client:load mode="full" storageKey={entry.data.storageKey} />
+    )}
+    {entry.id === 'mobius-tactics' && (
+      <MobiusGame client:load mode="full" storageKey={entry.data.storageKey} />
+    )}
+
+    <div class="prose-tech w-full max-w-2xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 text-sm">
+      <Content />
+    </div>
+  </div>
+</CanvasLayout>

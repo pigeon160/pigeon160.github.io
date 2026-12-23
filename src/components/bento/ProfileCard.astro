@@ -1,0 +1,77 @@
+---
+import { SITE } from '@/config/site';
+
+const githubUrl = SITE.social.github.trim();
+const emailAddr = SITE.social.email.trim();
+const hasSocial = Boolean(githubUrl || emailAddr);
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-6 lg:col-span-5">
+  <div>
+    <div class="bento-index">
+      <div class="flex items-center gap-2">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+        <span>00 // IDENT</span>
+      </div>
+      <span class="bento-crosshair" aria-hidden="true">+</span>
+    </div>
+
+    <div class="mt-5 flex items-center gap-3.5">
+      <div
+        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-mono text-lg font-semibold text-[var(--accent)]"
+      >
+        λ
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">{SITE.name}</h1>
+        <p class="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
+          {SITE.tagline}
+        </p>
+      </div>
+    </div>
+
+    <p class="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+      {SITE.description}
+    </p>
+  </div>
+
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 font-mono text-[11px]">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+        {SITE.author}
+      </span>
+      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+        Astro v6 Static
+      </span>
+      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
+        Interactive Lab
+      </span>
+    </div>
+
+    {hasSocial && (
+      <div class="flex items-center gap-2">
+        {githubUrl && (
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="kinetic-btn inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            aria-label="GitHub"
+          >
+            <span>GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {emailAddr && (
+          <a
+            href={`mailto:${emailAddr}`}
+            class="kinetic-btn inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            aria-label="Email"
+          >
+            <span>Email</span>
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</section>

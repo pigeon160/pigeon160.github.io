@@ -1,0 +1,109 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import katexCssUrl from 'katex/dist/katex.min.css?url';
+import '@/styles/global.css';
+import { SITE } from '@/config/site';
+import Header from '@/components/common/Header.astro';
+import SearchModal from '@/components/common/SearchModal.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  math?: boolean;
+  minimalHeader?: boolean;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  math = false,
+  minimalHeader = false,
+  hideFooter = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+const year = new Date().getFullYear();
+const githubUrl = SITE.social.github.trim();
+const emailAddr = SITE.social.email.trim();
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+    <title>{title}</title>
+
+    <!-- Blocking inline dark-first theme init to prevent FOUC on reload & View Transitions -->
+    <script is:inline>
+      (function () {
+        function resolveTheme() {
+          try {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light' || saved === 'dark') return saved;
+          } catch (_) {}
+          return 'dark';
+        }
+        function applyTheme(doc) {
+          doc.documentElement.dataset.theme = resolveTheme();
+        }
+        applyTheme(document);
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:before-swap', (e) => {
+            if (e && e.newDocument) applyTheme(e.newDocument);
+          });
+        }
+      })();
+    </script>
+
+    {math && <link rel="stylesheet" href={katexCssUrl} />}
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header minimal={minimalHeader} />
+
+    <main class="flex-1" data-pagefind-body>
+      <slot />
+    </main>
+
+    {!hideFooter && (
+      <footer class="mt-16 border-t border-[var(--border-subtle)] py-6 text-xs text-[var(--text-muted)]">
+        <div class="mx-auto flex max-w-[90rem] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
+          <div class="flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+            <span>© {year} {SITE.author} · {SITE.name}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 font-mono tabular-nums">
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                class="hover:text-[var(--text-primary)] transition-colors"
+              >
+                GitHub
+              </a>
+            )}
+            {emailAddr && (
+              <a
+                href={`mailto:${emailAddr}`}
+                class="hover:text-[var(--text-primary)] transition-colors"
+              >
+                Email
+              </a>
+            )}
+            <a href="/rss.xml" class="hover:text-[var(--text-primary)] transition-colors">RSS</a>
+            <a href="/sitemap.xml" class="hover:text-[var(--text-primary)] transition-colors">Sitemap</a>
+          </div>
+        </div>
+      </footer>
+    )}
+
+    <SearchModal />
+  </body>
+</html>

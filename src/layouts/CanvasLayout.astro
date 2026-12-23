@@ -1,0 +1,67 @@
+---
+import { SITE } from '@/config/site';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  difficulty: number;
+  kind: string;
+  relatedNoteId?: string;
+}
+
+const { title, summary, difficulty, kind, relatedNoteId } = Astro.props;
+---
+
+<BaseLayout title={`${title} · Lab · ${SITE.name}`} description={summary} minimalHeader={true} hideFooter={true}>
+  <div class="flex min-h-[calc(100vh-3.5rem)] flex-col">
+    <!-- Instrument Control Bar -->
+    <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+      <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <a
+            href="/lab"
+            class="kinetic-btn shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+          >
+            ← Lab
+          </a>
+          <div class="min-w-0">
+            <h1 class="truncate text-sm font-semibold leading-tight text-[var(--text-primary)] sm:text-base">
+              {title}
+            </h1>
+            <p class="truncate text-xs text-[var(--text-muted)]">{summary}</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <span class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[var(--text-secondary)]">
+            <span class="uppercase">{kind}</span>
+            <span class="inline-flex items-center gap-0.5" aria-label={`难度 ${difficulty} / 5`}>
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <span
+                  class:list={[
+                    'h-1.5 w-1.5 rounded-full',
+                    idx < difficulty ? 'bg-[var(--warning)]' : 'bg-[var(--border-strong)]',
+                  ]}
+                />
+              ))}
+            </span>
+          </span>
+          {relatedNoteId && (
+            <a
+              href={`/notes/${relatedNoteId}`}
+              class="kinetic-btn rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+            >
+              原理笔记 →
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Viewport Focused Canvas Area -->
+    <div class="mx-auto flex w-full max-w-[90rem] flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6 lg:px-8 sm:py-8">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

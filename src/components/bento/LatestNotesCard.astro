@@ -1,0 +1,70 @@
+---
+interface NoteSummary {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  pubDate: Date;
+}
+
+interface Props {
+  notes: NoteSummary[];
+}
+
+const { notes } = Astro.props;
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-6 lg:col-span-5">
+  <div class="flex flex-1 flex-col">
+    <div class="bento-index">
+      <span>02 // NOTES</span>
+      <a
+        href="/notes"
+        class="kinetic-btn text-[var(--accent)] hover:text-[var(--accent-hover)]"
+      >
+        全部笔记 →
+      </a>
+    </div>
+
+    {notes.length > 0 ? (
+      <div class="mt-4 space-y-2.5">
+        {notes.map((note) => (
+          <a
+            href={`/notes/${note.id}`}
+            class="kinetic-btn group block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-4 hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)]"
+          >
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+              <span class="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--accent)]">
+                {note.category}
+              </span>
+              <span class="tabular-nums">{note.pubDate.toISOString().slice(0, 10)}</span>
+            </div>
+            <h3 class="mt-2.5 text-[15px] font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+              {note.title}
+            </h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)] line-clamp-2">
+              {note.description}
+            </p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/50 px-5 py-8 text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY
+        </span>
+        <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
+          内容整理中 · 即将发布
+        </p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          算法推导与技术笔记正在归档中。
+        </p>
+      </div>
+    )}
+  </div>
+
+  <div class="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px] text-[var(--text-muted)]">
+    <span>KaTeX · Expressive Code · TOC</span>
+    <span class="bento-crosshair" aria-hidden="true">+</span>
+  </div>
+</section>

@@ -1,0 +1,7 @@
+# Cloudflare Pages 静态重定向规则模板
+# 参考文档：https://developers.cloudflare.com/pages/configuration/redirects/
+#
+# 若后续迁移旧博客并需要保留旧文章固定链接，可取消注释并按实际路径规则调整：
+# /posts/:slug /notes/:slug 301
+# /archives/:slug /notes/:slug 301
+# /old-path /new-path 301

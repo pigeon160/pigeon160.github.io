@@ -1,0 +1,25 @@
+---
+import LightsOutGame from '@/components/interactive/lights-out/LightsOutGame';
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-5 lg:col-span-4">
+  <div class="bento-index mb-3">
+    <div class="flex items-center gap-2">
+      <span class="relative flex h-2 w-2" aria-hidden="true">
+        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-50" />
+        <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+      </span>
+      <span>03 // LAB</span>
+    </div>
+    <a
+      href="/lab"
+      class="kinetic-btn text-[var(--accent)] hover:text-[var(--accent-hover)]"
+    >
+      进入实验室 →
+    </a>
+  </div>
+
+  <div class="flex flex-1 items-center justify-center">
+    <LightsOutGame client:load mode="compact" storageKey="lab:lights-out:v1" />
+  </div>
+</section>

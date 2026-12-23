@@ -1,0 +1,180 @@
+---
+import { SITE } from '@/config/site';
+import BaseLayout from './BaseLayout.astro';
+
+interface LinkedEntry {
+  id: string;
+  title: string;
+  kind?: string;
+  order?: number;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  kind: string;
+  series?: string;
+  order?: number;
+  prevEntry?: LinkedEntry;
+  nextEntry?: LinkedEntry;
+  relatedLore?: LinkedEntry[];
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  kind,
+  series,
+  order,
+  prevEntry,
+  nextEntry,
+  relatedLore = [],
+} = Astro.props;
+
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={`${title} · Writing · ${SITE.name}`} description={description}>
+  <article class="mx-auto max-w-[64ch] px-5 py-12 sm:py-16">
+    <!-- Quiet Reading Controls -->
+    <div class="mb-10 flex items-center justify-between gap-3">
+      <a
+        href="/writing"
+        class="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+      >
+        ← 返回写作列表
+      </a>
+      <button
+        type="button"
+        data-font-toggle
+        class="kinetic-btn rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+      >
+        切换无衬线
+      </button>
+    </div>
+
+    <!-- Editorial Title Block -->
+    <header class="mb-12 border-b border-[var(--border-subtle)] pb-10 text-center">
+      <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+        <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5">
+          {kind}
+        </span>
+        {series && (
+          <span>
+            {series}
+            {typeof order === 'number' ? ` · 第 ${order} 篇` : ''}
+          </span>
+        )}
+        <span class="tabular-nums">· {formatDate(pubDate)}</span>
+      </div>
+      <h1 class="font-serif text-3xl font-semibold leading-snug tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        {title}
+      </h1>
+      <p class="mx-auto mt-4 max-w-[48ch] text-sm leading-relaxed text-[var(--text-muted)]">
+        {description}
+      </p>
+    </header>
+
+    <!-- Calm Single-Column Prose -->
+    <div id="writing-prose" class="prose-writing" data-font="serif">
+      <slot />
+    </div>
+
+    <!-- Related Lore References -->
+    {relatedLore.length > 0 && (
+      <section class="mt-14 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h2 class="mb-3.5 text-xs font-medium tracking-wide text-[var(--text-muted)]">
+          关联设定 · Related Lore
+        </h2>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          {relatedLore.map((lore) => (
+            <a
+              href={`/writing/${lore.id}`}
+              class="kinetic-btn group rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 hover:border-[var(--border-hover)]"
+            >
+              <div class="font-serif text-sm font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+                {lore.title}
+              </div>
+              {lore.kind && (
+                <div class="mt-1 text-xs text-[var(--text-muted)]">{lore.kind}</div>
+              )}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Series Prev / Next Navigation -->
+    {(prevEntry || nextEntry) && (
+      <nav
+        aria-label="上下章导航"
+        class="mt-14 grid gap-3 border-t border-[var(--border-subtle)] pt-8 sm:grid-cols-2"
+      >
+        {prevEntry ? (
+          <a
+            href={`/writing/${prevEntry.id}`}
+            class="surface-card surface-card-interactive p-5 text-left"
+          >
+            <div class="text-xs text-[var(--text-muted)]">← 上一章</div>
+            <div class="mt-1.5 font-serif text-base font-medium text-[var(--text-primary)]">
+              {prevEntry.title}
+            </div>
+          </a>
+        ) : (
+          <div class="hidden sm:block" />
+        )}
+        {nextEntry && (
+          <a
+            href={`/writing/${nextEntry.id}`}
+            class="surface-card surface-card-interactive p-5 text-right"
+          >
+            <div class="text-xs text-[var(--text-muted)]">下一章 →</div>
+            <div class="mt-1.5 font-serif text-base font-medium text-[var(--text-primary)]">
+              {nextEntry.title}
+            </div>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+
+  <script is:inline>
+    (function () {
+      function bindFontToggle() {
+        const btn = document.querySelector('[data-font-toggle]');
+        const prose = document.getElementById('writing-prose');
+        if (!btn || !prose) return;
+
+        const apply = (font) => {
+          prose.dataset.font = font;
+          btn.textContent = font === 'serif' ? '切换无衬线' : '切换衬线体';
+        };
+
+        try {
+          const saved = localStorage.getItem('writing-font');
+          if (saved === 'sans' || saved === 'serif') apply(saved);
+        } catch (_) {}
+
+        if (btn.dataset.fontBound === 'true') return;
+        btn.dataset.fontBound = 'true';
+
+        btn.addEventListener('click', () => {
+          const next = prose.dataset.font === 'serif' ? 'sans' : 'serif';
+          apply(next);
+          try {
+            localStorage.setItem('writing-font', next);
+          } catch (_) {}
+        });
+      }
+
+      if (!window.__writingFontLifecycleBound) {
+        window.__writingFontLifecycleBound = true;
+        document.addEventListener('astro:page-load', bindFontToggle);
+      }
+
+      bindFontToggle();
+    })();
+  </script>
+</BaseLayout>

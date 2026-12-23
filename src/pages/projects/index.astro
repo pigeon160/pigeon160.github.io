@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title={`作品集 · ${SITE.name}`} description="开源项目与架构复盘">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
+    <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
+      <div class="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+        Selected Projects
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">作品集</h1>
+      <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+        代表性工程项目、技术选型与架构复盘。
+      </p>
+    </header>
+
+    {projects.length > 0 ? (
+      <div class="grid gap-5 md:grid-cols-2">
+        {projects.map((project) => (
+          <a
+            href={`/projects/${project.id}`}
+            class:list={[
+              'group flex flex-col justify-between p-6',
+              project.data.featured ? 'surface-featured' : 'surface-card surface-card-interactive',
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] opacity-80">
+                <span>{project.data.featured ? 'FEATURED' : 'PROJECT'}</span>
+                <span class="tabular-nums">{project.data.pubDate.toISOString().slice(0, 10)}</span>
+              </div>
+              <h2 class="mt-3 text-xl font-bold tracking-tight">{project.data.title}</h2>
+              <p class="mt-2 text-sm leading-relaxed opacity-85">{project.data.summary}</p>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-1.5">
+              {project.data.stack.map((tech) => (
+                <span
+                  class:list={[
+                    'rounded-md px-2 py-0.5 font-mono text-[11px]',
+                    project.data.featured
+                      ? 'border border-white/15 bg-white/[0.08] text-slate-100'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]',
+                  ]}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <section class="surface-card flex flex-col items-center justify-center border-dashed border-[var(--border-strong)] px-6 py-16 text-center">
+        <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY · 内容整理中
+        </span>
+        <h2 class="mt-4 text-lg font-semibold text-[var(--text-primary)]">项目案例整理中，即将发布</h2>
+        <p class="mt-2 max-w-[48ch] text-sm leading-relaxed text-[var(--text-muted)]">
+          代表性工程复盘与开源项目说明正在撰写中。你可以先在交互实验室体验已上线的 Mobius Tactics 与 Lights Out。
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3 font-mono text-xs">
+          <a
+            href="/lab"
+            class="kinetic-btn rounded-lg bg-[var(--accent)] px-4 py-2 font-semibold text-[var(--bg-canvas)] hover:opacity-90"
+          >
+            体验交互实验室 →
+          </a>
+          <a
+            href="/notes"
+            class="kinetic-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-[var(--text-primary)] hover:border-[var(--border-hover)]"
+          >
+            浏览技术笔记 →
+          </a>
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

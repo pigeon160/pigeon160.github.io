@@ -1,0 +1,20 @@
+# Build outputs
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs & caches
+npm-debug.log*
+*.tsbuildinfo
+coverage/
+
+# OS & Editor
+.DS_Store
+.vscode/

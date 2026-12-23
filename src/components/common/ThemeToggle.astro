@@ -1,0 +1,94 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="切换明暗主题"
+  title="切换明暗主题"
+  class:list={[
+    'kinetic-btn inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)] cursor-pointer',
+    compact ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
+  ]}
+>
+  <svg
+    data-theme-icon-sun
+    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--warning)]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2" />
+    <path d="M12 20v2" />
+    <path d="m4.93 4.93 1.41 1.41" />
+    <path d="m17.66 17.66 1.41 1.41" />
+    <path d="M2 12h2" />
+    <path d="M20 12h2" />
+    <path d="m6.34 17.66-1.41 1.41" />
+    <path d="m19.07 4.93-1.41 1.41" />
+  </svg>
+  <svg
+    data-theme-icon-moon
+    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+  </svg>
+  <span data-theme-label class="hidden sm:inline font-medium">深色</span>
+</button>
+
+<script is:inline>
+  (function () {
+    function syncThemeButtons() {
+      const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        const sun = btn.querySelector('[data-theme-icon-sun]');
+        const moon = btn.querySelector('[data-theme-icon-moon]');
+        const label = btn.querySelector('[data-theme-label]');
+        if (sun) sun.classList.toggle('hidden', theme !== 'dark');
+        if (moon) moon.classList.toggle('hidden', theme === 'dark');
+        if (label) label.textContent = theme === 'dark' ? '浅色' : '深色';
+      });
+    }
+
+    function bindThemeToggles() {
+      syncThemeButtons();
+      document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+        if (btn.dataset.themeBound === 'true') return;
+        btn.dataset.themeBound = 'true';
+        btn.addEventListener('click', () => {
+          const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (_) {}
+          syncThemeButtons();
+        });
+      });
+    }
+
+    if (!window.__themeToggleLifecycleBound) {
+      window.__themeToggleLifecycleBound = true;
+      document.addEventListener('astro:page-load', bindThemeToggles);
+      document.addEventListener('astro:after-swap', syncThemeButtons);
+    }
+
+    bindThemeToggles();
+  })();
+</script>

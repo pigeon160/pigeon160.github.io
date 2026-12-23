@@ -1,0 +1,20 @@
+---
+title: "Spatial Lab 个人站点引擎"
+summary: "基于 Astro v6 + Tailwind v4 + React Islands 的静态优先个人博客与交互实验室，实践空间调度与阅读隔离架构。"
+stack: ["Astro 6", "TypeScript", "Tailwind v4", "React 19", "Pagefind", "Vitest"]
+featured: true
+repoUrl: "https://github.com/example/spatial-lab"
+demoUrl: "https://example.com"
+pubDate: 2026-12-22
+draft: true
+---
+
+## 架构目标
+
+本项目旨在用一套轻量、零后端的静态工程，同时承载高密度仪表盘首页、严谨的技术笔记、沉浸式文学连载以及可交互的规则解谜实验室。
+
+### 核心设计决策
+
+1. **内容层强类型**：使用 Astro v6 Content Layer 的 `glob()` 与 `file()` 加载器配合 `astro/zod` 统一校验六个内容域。
+2. **阅读隔离布局**：每种内容类型拥有独立布局与排版参数，互不污染视觉注意力。
+3. **岛屿按需水合**：静态文档页保持 0 KB 客户端 JS，仅在交互谜题区域使用 `client:visible` 或 `client:load`。

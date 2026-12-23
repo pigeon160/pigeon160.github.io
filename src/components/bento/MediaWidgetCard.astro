@@ -1,0 +1,95 @@
+---
+interface MediaItem {
+  id: string;
+  title: string;
+  type: 'book' | 'anime' | 'film' | 'game';
+  status: 'watching' | 'completed' | 'recommended';
+  rating: number;
+  date: string;
+  note: string;
+}
+
+interface Props {
+  items: MediaItem[];
+}
+
+const { items } = Astro.props;
+
+const typeLabel: Record<MediaItem['type'], string> = {
+  book: '书',
+  anime: '番',
+  film: '影',
+  game: '游',
+};
+
+const statusLabel: Record<MediaItem['status'], string> = {
+  watching: '在看',
+  completed: '已看',
+  recommended: '推荐',
+};
+
+const statusDotClass: Record<MediaItem['status'], string> = {
+  watching: 'bg-[var(--accent)]',
+  completed: 'bg-[var(--success)]',
+  recommended: 'bg-[var(--signal)]',
+};
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-6 lg:col-span-6">
+  <div class="flex h-full flex-col">
+    <div class="bento-index">
+      <span>06 // MEDIA</span>
+      <a
+        href="/garden"
+        class="kinetic-btn text-[var(--accent)] hover:text-[var(--accent-hover)]"
+      >
+        前往花园 →
+      </a>
+    </div>
+
+    {items.length > 0 ? (
+      <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
+        {items.slice(0, 4).map((item) => (
+          <li class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-3.5 transition-colors hover:border-[var(--border-strong)]">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 font-mono">
+                <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                  {typeLabel[item.type]}
+                </span>
+                <span class="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
+                  <span class:list={['h-1.5 w-1.5 rounded-full', statusDotClass[item.status]]} aria-hidden="true" />
+                  {statusLabel[item.status]}
+                </span>
+              </div>
+              <!-- 5-dot precision rating indicator -->
+              <span class="inline-flex items-center gap-0.5" aria-label={`评分 ${item.rating} / 5`}>
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <span
+                    class:list={[
+                      'h-1.5 w-1.5 rounded-full',
+                      idx < item.rating ? 'bg-[var(--warning)]' : 'bg-[var(--border-strong)]',
+                    ]}
+                  />
+                ))}
+              </span>
+            </div>
+            <div class="mt-2 truncate text-sm font-medium text-[var(--text-primary)]">{item.title}</div>
+            <p class="mt-0.5 text-xs text-[var(--text-muted)] line-clamp-1">{item.note}</p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="mt-4 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)]/50 px-5 py-7 text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY
+        </span>
+        <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
+          内容整理中 · 即将发布
+        </p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          书影音游记录正在整理中。
+        </p>
+      </div>
+    )}
+  </div>
+</section>

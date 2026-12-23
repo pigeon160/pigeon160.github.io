@@ -1,0 +1,285 @@
+---
+---
+
+<dialog
+  id="search-modal"
+  aria-label="全站命令面板"
+  class="m-auto w-[min(92vw,38rem)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-[var(--shadow-dialog)] backdrop:bg-[var(--dialog-backdrop)] backdrop:backdrop-blur-sm"
+>
+  <!-- Input Header -->
+  <div class="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
+    <svg
+      class="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+    <input
+      id="search-input"
+      type="search"
+      autocomplete="off"
+      placeholder="检索笔记、连载、作品、碎片或实验..."
+      class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
+    />
+    <span class="hidden sm:inline shrink-0 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+      Pagefind
+    </span>
+    <button
+      type="button"
+      data-search-close
+      class="kinetic-btn shrink-0 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-1 font-mono text-[10px] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+    >
+      ESC
+    </button>
+  </div>
+
+  <!-- Results Area -->
+  <div id="search-results" class="max-h-[min(60vh,22rem)] space-y-1.5 overflow-y-auto p-3 text-sm">
+    <!-- Populated dynamically with quick links or Pagefind results -->
+  </div>
+
+  <!-- Keyboard Hints Footer -->
+  <div class="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/80 px-4 py-2 font-mono text-[10px] text-[var(--text-muted)]">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1">
+        <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 py-0.5">↑</kbd>
+        <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 py-0.5">↓</kbd>
+        <span>切换</span>
+      </span>
+      <span class="inline-flex items-center gap-1">
+        <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 py-0.5">↵</kbd>
+        <span>打开</span>
+      </span>
+      <span class="hidden sm:inline-flex items-center gap-1">
+        <kbd class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1 py-0.5">ESC</kbd>
+        <span>关闭</span>
+      </span>
+    </div>
+    <span>⌘K / Ctrl+K</span>
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    const QUICK_LINKS = [
+      { url: '/notes', badge: 'NOTES', title: '技术笔记', excerpt: '算法推导、KaTeX 公式与代码实现' },
+      { url: '/lab/mobius-tactics', badge: 'LAB', title: 'Mobius Tactics · 莫反推柿子', excerpt: '24 道 OI 数论推柿子交互推演与 C++20 蓝图' },
+      { url: '/lab/lights-out', badge: 'LAB', title: 'Lights Out 熄灯矩阵', excerpt: '进入全视口交互解谜实验室' },
+      { url: '/writing', badge: 'WRITING', title: '写作与设定', excerpt: '小说连载、随笔与世界观卷宗' },
+      { url: '/projects', badge: 'PROJECTS', title: '作品集', excerpt: '代表性工程项目与架构复盘' },
+      { url: '/garden', badge: 'GARDEN', title: '数字花园 & 书影音', excerpt: '碎片思考与书影音游日志' },
+    ];
+
+    let pagefindModule = null;
+    let activeIndex = 0;
+
+    function detectBadge(url) {
+      if (url.startsWith('/notes')) return { label: 'NOTES', cls: 'text-[var(--accent)] bg-[var(--accent-soft)]' };
+      if (url.startsWith('/writing')) return { label: 'WRITING', cls: 'text-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)]' };
+      if (url.startsWith('/lab')) return { label: 'LAB', cls: 'text-[var(--signal)] bg-[var(--signal-soft)]' };
+      if (url.startsWith('/projects')) return { label: 'PROJECTS', cls: 'text-[var(--success)] bg-[var(--success-soft)]' };
+      if (url.startsWith('/garden')) return { label: 'GARDEN', cls: 'text-[var(--warning)] bg-[var(--bg-surface-elevated)]' };
+      return { label: 'PAGE', cls: 'text-[var(--text-muted)] bg-[var(--bg-surface-elevated)]' };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadPagefind() {
+      if (pagefindModule) return pagefindModule;
+      try {
+        pagefindModule = await import('/pagefind/pagefind.js');
+        if (pagefindModule && typeof pagefindModule.init === 'function') {
+          await pagefindModule.init();
+        }
+        return pagefindModule;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function setActiveItem(resultsEl, nextIndex) {
+      const items = Array.from(resultsEl.querySelectorAll('[data-palette-item]'));
+      if (!items.length) {
+        activeIndex = 0;
+        return;
+      }
+      activeIndex = (nextIndex + items.length) % items.length;
+      items.forEach((el, idx) => {
+        const isActive = idx === activeIndex;
+        el.dataset.active = isActive ? 'true' : 'false';
+        el.classList.toggle('border-[var(--accent)]', isActive);
+        el.classList.toggle('bg-[var(--accent-soft)]', isActive);
+        el.classList.toggle('border-[var(--border-subtle)]', !isActive);
+        if (isActive) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderItems(resultsEl, items, headerText) {
+      const header = headerText
+        ? `<div class="px-2 pb-1 pt-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">${escapeHtml(headerText)}</div>`
+        : '';
+      resultsEl.innerHTML =
+        header +
+        items
+          .map((item, idx) => {
+            const badge = item.badge
+              ? detectBadge(item.url)
+              : detectBadge(item.url);
+            const titleHtml = escapeHtml(item.title || item.url);
+            const excerptHtml = item.rawExcerpt ? item.rawExcerpt : escapeHtml(item.excerpt || '');
+            return `<a
+              href="${escapeHtml(item.url)}"
+              data-palette-item
+              data-active="${idx === 0 ? 'true' : 'false'}"
+              class="flex items-start justify-between gap-3 rounded-xl border ${
+                idx === 0
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60'
+              } px-3.5 py-2.5 transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)]"
+            >
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-medium text-[var(--text-primary)]">${titleHtml}</div>
+                ${
+                  excerptHtml
+                    ? `<div class="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)] line-clamp-2">${excerptHtml}</div>`
+                    : ''
+                }
+              </div>
+              <span class="mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] ${badge.cls}">
+                ${escapeHtml(item.badge || badge.label)}
+              </span>
+            </a>`;
+          })
+          .join('');
+      activeIndex = 0;
+    }
+
+    function openDialog() {
+      const dialog = document.getElementById('search-modal');
+      const input = document.getElementById('search-input');
+      const resultsEl = document.getElementById('search-results');
+      if (!dialog || !input || !resultsEl) return;
+      if (!input.value.trim()) {
+        renderItems(resultsEl, QUICK_LINKS, '快捷跳转');
+      }
+      if (!dialog.open) dialog.showModal();
+      input.focus();
+    }
+
+    function bindSearchModal() {
+      const dialog = document.getElementById('search-modal');
+      const input = document.getElementById('search-input');
+      const resultsEl = document.getElementById('search-results');
+      if (!dialog || !input || !resultsEl) return;
+
+      if (!resultsEl.children.length) {
+        renderItems(resultsEl, QUICK_LINKS, '快捷跳转');
+      }
+
+      document.querySelectorAll('[data-search-open]').forEach((btn) => {
+        if (btn.dataset.searchBound === 'true') return;
+        btn.dataset.searchBound = 'true';
+        btn.addEventListener('click', openDialog);
+      });
+
+      const closeBtn = dialog.querySelector('[data-search-close]');
+      if (closeBtn && closeBtn.dataset.searchBound !== 'true') {
+        closeBtn.dataset.searchBound = 'true';
+        closeBtn.addEventListener('click', () => dialog.close());
+      }
+
+      if (dialog.dataset.backdropBound !== 'true') {
+        dialog.dataset.backdropBound = 'true';
+        dialog.addEventListener('click', (e) => {
+          if (e.target === dialog) dialog.close();
+        });
+      }
+
+      if (input.dataset.searchBound !== 'true') {
+        input.dataset.searchBound = 'true';
+        input.addEventListener('input', async () => {
+          const q = input.value.trim();
+          if (!q) {
+            renderItems(resultsEl, QUICK_LINKS, '快捷跳转');
+            return;
+          }
+          const pf = await loadPagefind();
+          if (!pf) {
+            resultsEl.innerHTML =
+              '<p class="py-6 text-center text-xs text-[var(--text-muted)]">开发模式下尚未加载 Pagefind 索引，请运行 <code class="rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5">npm run build && npm run preview</code> 体验全站检索。</p>';
+            return;
+          }
+          const res = await pf.search(q);
+          if (!res.results.length) {
+            resultsEl.innerHTML =
+              '<p class="py-6 text-center text-xs text-[var(--text-muted)]">未找到匹配内容，试试其他关键词。</p>';
+            return;
+          }
+          const loaded = await Promise.all(res.results.slice(0, 7).map((r) => r.data()));
+          renderItems(
+            resultsEl,
+            loaded.map((item) => ({
+              url: item.url,
+              title: item.meta?.title || item.url,
+              rawExcerpt: item.excerpt || '',
+            })),
+            `检索结果 · ${res.results.length}`
+          );
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActiveItem(resultsEl, activeIndex + 1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActiveItem(resultsEl, activeIndex - 1);
+          } else if (e.key === 'Enter') {
+            const activeEl = resultsEl.querySelector('[data-palette-item][data-active="true"]');
+            if (activeEl) {
+              e.preventDefault();
+              dialog.close();
+              activeEl.click();
+            }
+          }
+        });
+      }
+
+      if (resultsEl.dataset.clickBound !== 'true') {
+        resultsEl.dataset.clickBound = 'true';
+        resultsEl.addEventListener('click', (e) => {
+          const link = e.target && e.target.closest ? e.target.closest('a[data-palette-item]') : null;
+          if (link) dialog.close();
+        });
+      }
+    }
+
+    if (!window.__searchLifecycleBound) {
+      window.__searchLifecycleBound = true;
+      document.addEventListener('astro:page-load', bindSearchModal);
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openDialog();
+        }
+      });
+    }
+
+    bindSearchModal();
+  })();
+</script>

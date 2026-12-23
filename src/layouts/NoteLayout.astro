@@ -1,0 +1,204 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { SITE } from '@/config/site';
+import BaseLayout from './BaseLayout.astro';
+
+interface SidebarItem {
+  id: string;
+  title: string;
+  category: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  category: string;
+  tags: string[];
+  math?: boolean;
+  headings: MarkdownHeading[];
+  allNotes: SidebarItem[];
+  currentId: string;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  category,
+  tags,
+  math = false,
+  headings,
+  allNotes,
+  currentId,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const formatDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={`${title} · Notes · ${SITE.name}`} description={description} math={math}>
+  <div class="mx-auto max-w-[90rem] px-4 py-8 sm:px-6 lg:px-8 sm:py-10 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)_15.5rem] lg:gap-10">
+    <!-- Left Column: Series / Notes Sidebar -->
+    <aside class="mb-6 lg:mb-0">
+      <div class="lg:sticky lg:top-20 space-y-4">
+        <a
+          href="/notes"
+          class="kinetic-btn inline-flex items-center gap-1.5 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
+        >
+          <span>←</span>
+          <span>返回笔记列表</span>
+        </a>
+
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+          <div class="mb-2.5 px-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            技术笔记目录
+          </div>
+          <ul class="space-y-1 text-sm">
+            {allNotes.map((note) => (
+              <li>
+                <a
+                  href={`/notes/${note.id}`}
+                  class:list={[
+                    'kinetic-btn block rounded-lg px-2.5 py-2',
+                    note.id === currentId
+                      ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]',
+                  ]}
+                >
+                  <div class="truncate text-[13px] leading-snug">{note.title}</div>
+                  <div class="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">{note.category}</div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Column: Technical Sans Prose -->
+    <article class="min-w-0 mx-auto w-full max-w-[78ch]">
+      <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
+        <div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+          <span class="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--accent)]">
+            {category}
+          </span>
+          <span class="tabular-nums">发布于 {formatDate(pubDate)}</span>
+          {updatedDate && <span class="tabular-nums">· 更新于 {formatDate(updatedDate)}</span>}
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl sm:leading-tight">
+          {title}
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
+        {tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="prose-tech min-w-0" data-note-prose>
+        <slot />
+      </div>
+    </article>
+
+    <!-- Right Column: Sticky TOC with Scroll Highlight -->
+    <aside class="hidden lg:block">
+      <div class="sticky top-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <div class="mb-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          目录导航
+        </div>
+        {tocHeadings.length > 0 ? (
+          <ul class="space-y-0.5 border-l border-[var(--border-subtle)] text-xs" data-toc-list>
+            {tocHeadings.map((h, idx) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  class:list={[
+                    '-ml-px block truncate border-l border-transparent py-1.5 transition-colors hover:text-[var(--text-primary)]',
+                    h.depth === 3 ? 'pl-5' : 'pl-3',
+                    idx === 0 ? 'is-active' : 'text-[var(--text-muted)]',
+                  ]}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-xs text-[var(--text-muted)]">本文无多级小节</p>
+        )}
+      </div>
+    </aside>
+  </div>
+
+  <!-- Lightweight IntersectionObserver TOC Highlight (View Transitions safe) -->
+  <script is:inline>
+    (function () {
+      let observer = null;
+
+      function destroyTocObserver() {
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+      }
+
+      function initTocHighlight() {
+        destroyTocObserver();
+        const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+        const prose = document.querySelector('[data-note-prose]');
+        if (!links.length || !prose) return;
+
+        const headings = links
+          .map((link) => {
+            const id = link.dataset.tocLink;
+            return id ? document.getElementById(id) : null;
+          })
+          .filter(Boolean);
+
+        if (!headings.length) return;
+
+        const activate = (id) => {
+          links.forEach((link) => {
+            const match = link.dataset.tocLink === id;
+            link.classList.toggle('is-active', match);
+            link.classList.toggle('text-[var(--text-muted)]', !match);
+          });
+        };
+
+        observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0 && visible[0].target.id) {
+              activate(visible[0].target.id);
+            }
+          },
+          {
+            rootMargin: '-18% 0px -68% 0px',
+            threshold: [0, 1],
+          }
+        );
+
+        headings.forEach((h) => observer.observe(h));
+      }
+
+      if (!window.__tocLifecycleBound) {
+        window.__tocLifecycleBound = true;
+        document.addEventListener('astro:page-load', initTocHighlight);
+        document.addEventListener('astro:before-swap', destroyTocObserver);
+      }
+
+      initTocHighlight();
+    })();
+  </script>
+</BaseLayout>

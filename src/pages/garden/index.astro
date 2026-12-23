@@ -1,0 +1,162 @@
+---
+import { getCollection, render } from 'astro:content';
+import GardenLayout from '@/layouts/GardenLayout.astro';
+
+const gardenEntries = (await getCollection('garden', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const mediaEntries = await getCollection('media');
+
+const renderedGarden = await Promise.all(
+  gardenEntries.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+
+const allTags = Array.from(new Set(gardenEntries.flatMap((g) => g.data.tags)));
+
+const statusLabel: Record<string, string> = {
+  watching: '在看',
+  completed: '已看',
+  recommended: '推荐',
+};
+
+const statusBadgeClass: Record<string, string> = {
+  watching: 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/25',
+  completed: 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success)]/25',
+  recommended: 'bg-[var(--signal-soft)] text-[var(--signal)] border-[var(--signal)]/25',
+};
+
+const typeLabel: Record<string, string> = {
+  book: '书籍',
+  anime: '动画',
+  film: '电影',
+  game: '游戏',
+};
+---
+
+<GardenLayout title="数字花园 & 书影音" tags={allTags}>
+  <!-- Timeline Fragment Stream -->
+  <section class="mb-14">
+    <div class="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+      <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+      <span>Garden Fragments · 碎片笔记</span>
+    </div>
+
+    {renderedGarden.length > 0 ? (
+      <div class="relative space-y-4 border-l border-[var(--border-subtle)] pl-5 sm:pl-6">
+        {renderedGarden.map(({ entry, Content }) => (
+          <article
+            data-garden-card
+            data-tags={entry.data.tags.join(',')}
+            class="surface-card relative p-5 sm:p-6"
+          >
+            <span
+              aria-hidden="true"
+              class="absolute -left-[25px] sm:-left-[29px] top-6 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-canvas)] bg-[var(--accent)]"
+            />
+
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+              <span class="tabular-nums">{entry.data.pubDate.toISOString().slice(0, 10)}</span>
+              {entry.data.mood && (
+                <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 text-[var(--text-secondary)]">
+                  {entry.data.mood}
+                </span>
+              )}
+            </div>
+
+            {entry.data.title && (
+              <h2 class="mt-2.5 text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                {entry.data.title}
+              </h2>
+            )}
+
+            <div class="prose-tech mt-2 text-sm">
+              <Content />
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {entry.data.tags.map((tag) => (
+                <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <div class="surface-card flex flex-col items-center justify-center border-dashed border-[var(--border-strong)] px-6 py-12 text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY · 内容整理中
+        </span>
+        <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
+          碎片笔记正在整理，即将发布
+        </p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">
+          日常灵感与零散随想将按时间线在此归档。
+        </p>
+      </div>
+    )}
+  </section>
+
+  <!-- Media Log Wall -->
+  <section>
+    <div class="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+      <span class="h-1.5 w-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
+      <span>Media Log · 书影音游记录</span>
+    </div>
+
+    {mediaEntries.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2">
+        {mediaEntries.map(({ data }) => (
+          <div class="surface-card surface-card-interactive p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 font-mono">
+                <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                  {typeLabel[data.type] ?? data.type}
+                </span>
+                <span
+                  class:list={[
+                    'rounded-md border px-2 py-0.5 text-[11px]',
+                    statusBadgeClass[data.status] ?? 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border-subtle)]',
+                  ]}
+                >
+                  {statusLabel[data.status] ?? data.status}
+                </span>
+              </div>
+
+              <!-- 5-dot precision rating indicator -->
+              <span class="inline-flex items-center gap-1" aria-label={`评分 ${data.rating} / 5`}>
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <span
+                    class:list={[
+                      'h-2 w-2 rounded-full',
+                      idx < data.rating ? 'bg-[var(--warning)]' : 'bg-[var(--border-strong)]',
+                    ]}
+                  />
+                ))}
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-base font-semibold text-[var(--text-primary)]">{data.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">{data.note}</p>
+            <div class="mt-4 border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+              {data.date}
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="surface-card flex flex-col items-center justify-center border-dashed border-[var(--border-strong)] px-6 py-12 text-center">
+        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+          STANDBY · 内容整理中
+        </span>
+        <p class="mt-2 text-sm font-medium text-[var(--text-secondary)]">
+          书影音游记录即将更新
+        </p>
+      </div>
+    )}
+  </section>
+</GardenLayout>

@@ -1,0 +1,93 @@
+---
+import { SITE } from '@/config/site';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  tags: string[];
+}
+
+const { title, description = '碎片思考、短笔记与书影音记录', tags } = Astro.props;
+---
+
+<BaseLayout title={`${title} · ${SITE.name}`} description={description}>
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
+    <header class="mb-10 flex flex-col gap-5 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          Garden & Media Log
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">{description}</p>
+      </div>
+
+      {tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5" data-garden-filters>
+          <button
+            type="button"
+            data-filter-tag="all"
+            aria-pressed="true"
+            class="kinetic-btn rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent)] cursor-pointer"
+          >
+            全部
+          </button>
+          {tags.map((tag) => (
+            <button
+              type="button"
+              data-filter-tag={tag}
+              aria-pressed="false"
+              class="kinetic-btn rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              #{tag}
+            </button>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <slot />
+  </div>
+
+  <script is:inline>
+    (function () {
+      function bindGardenFilters() {
+        const container = document.querySelector('[data-garden-filters]');
+        if (!container || container.dataset.bound === 'true') return;
+        container.dataset.bound = 'true';
+
+        const buttons = Array.from(container.querySelectorAll('[data-filter-tag]'));
+        const cards = Array.from(document.querySelectorAll('[data-garden-card]'));
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.filterTag || 'all';
+            buttons.forEach((b) => {
+              const active = b === btn;
+              b.setAttribute('aria-pressed', active ? 'true' : 'false');
+              b.classList.toggle('border-[var(--accent)]', active);
+              b.classList.toggle('bg-[var(--accent-soft)]', active);
+              b.classList.toggle('text-[var(--accent)]', active);
+              b.classList.toggle('font-medium', active);
+              b.classList.toggle('border-[var(--border-subtle)]', !active);
+              b.classList.toggle('bg-[var(--bg-surface)]', !active);
+              b.classList.toggle('text-[var(--text-secondary)]', !active);
+            });
+            cards.forEach((card) => {
+              const cardTags = (card.dataset.tags || '').split(',');
+              const show = target === 'all' || cardTags.includes(target);
+              card.classList.toggle('hidden', !show);
+            });
+          });
+        });
+      }
+
+      if (!window.__gardenFilterLifecycleBound) {
+        window.__gardenFilterLifecycleBound = true;
+        document.addEventListener('astro:page-load', bindGardenFilters);
+      }
+
+      bindGardenFilters();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const labs = (await getCollection('lab')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout title={`交互实验室 · ${SITE.name}`} description="规则解谜与可交互解释实验">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
+    <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
+      <div class="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+        Interactive Lab
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">交互实验室</h1>
+      <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+        零后端、纯确定性状态机驱动的规则解谜与数学可视化实验。
+      </p>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      {labs.map((item) => (
+        <a
+          href={`/lab/${item.id}`}
+          class="surface-card surface-card-interactive group flex flex-col justify-between p-6"
+        >
+          <div>
+            <div class="flex items-center justify-between font-mono text-xs text-[var(--text-muted)]">
+              <span class="rounded-md bg-[var(--signal-soft)] px-2 py-0.5 text-[11px] text-[var(--signal)] uppercase">
+                {item.data.kind}
+              </span>
+              <span class="inline-flex items-center gap-1" aria-label={`难度 ${item.data.difficulty} / 5`}>
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <span
+                    class:list={[
+                      'h-1.5 w-1.5 rounded-full',
+                      idx < item.data.difficulty ? 'bg-[var(--warning)]' : 'bg-[var(--border-strong)]',
+                    ]}
+                  />
+                ))}
+              </span>
+            </div>
+            <h2 class="mt-3.5 text-xl font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+              {item.data.title}
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{item.data.summary}</p>
+          </div>
+
+          <div class="mt-6 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-muted)]">
+            <span class="font-mono text-[11px]">{item.data.storageKey}</span>
+            <span class="font-medium text-[var(--accent)]">开始实验 →</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
