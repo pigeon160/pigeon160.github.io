@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pigeon的拟态日常 · Local Studio</title>
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+  <script defer src="/vendor/katex/katex.min.js"></script>
+  <script defer src="/vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #090b10;
+      --bg-surface: #10131c;
+      --bg-elevated: #171b27;
+      --bg-hover: #1b2130;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --secondary: #6366f1;
+      --signal: #f97316;
+      --signal-soft: rgba(249, 115, 22, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #f4f6fa;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef2f7;
+      --bg-hover: #e6ecf5;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --secondary: #4f46e5;
+      --signal: #ea580c;
+      --signal-soft: rgba(234, 88, 12, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .badge-local {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: var(--signal);
+      background: var(--signal-soft);
+      border: 1px solid color-mix(in srgb, var(--signal) 30%, transparent);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+      font-weight: 600;
+    }
+    .pill-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .pill-count.hot {
+      background: var(--signal-soft);
+      color: var(--signal);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-hover); color: var(--text-primary); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-canvas);
+      border-color: transparent;
+      font-weight: 650;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); color: var(--bg-canvas); }
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+    }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel { display: none; flex: 1; min-height: 0; }
+    .panel.active { display: flex; flex-direction: column; }
+
+    /* Content Tab */
+    .content-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .col-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .col-pill {
+      padding: 5px 4px;
+      font-size: 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .col-pill.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sidebar-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 6px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .post-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .post-item {
+      text-align: left;
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .post-item:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+    .post-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .post-item-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .post-item-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .badge-draft {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--signal-soft);
+      color: var(--signal);
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .editor-area {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .meta-panel {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg-surface) 75%, var(--bg-canvas));
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.span-2 { grid-column: span 2; }
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .split-editor {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .pane {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .pane + .pane { border-left: 1px solid var(--border); }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    #editor-body {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      resize: none;
+      padding: 16px;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      outline: none;
+    }
+    #editor-preview {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px;
+      background: var(--bg-canvas);
+      line-height: 1.78;
+    }
+    #editor-preview h1, #editor-preview h2, #editor-preview h3 {
+      margin: 1.2em 0 0.5em;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    #editor-preview p { margin: 0.7em 0; color: var(--text-secondary); }
+    #editor-preview pre {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    #editor-preview code {
+      font-family: var(--font-mono);
+      background: var(--bg-elevated);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    #editor-preview pre code { background: transparent; padding: 0; }
+    #editor-preview blockquote {
+      margin: 0.8em 0;
+      padding: 6px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      border-radius: 0 8px 8px 0;
+    }
+    #editor-preview img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+    #editor-preview table { border-collapse: collapse; margin: 1em 0; }
+    #editor-preview th, #editor-preview td { border: 1px solid var(--border); padding: 6px 10px; font-size: 12.5px; }
+    #editor-preview .katex-display { overflow-x: auto; padding: 6px 0; }
+
+    /* Container tabs */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-weight: 650;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .index-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+    .subcard {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: cover;
+      background: var(--bg-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+    .tag-ok { color: var(--success); background: var(--success-soft); border-color: color-mix(in srgb, var(--success) 30%, transparent); }
+    .tag-warn { color: var(--signal); background: var(--signal-soft); border-color: color-mix(in srgb, var(--signal) 30%, transparent); }
+    .mono-log {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+      color: var(--text-secondary);
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .empty {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 26px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 60;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-color: var(--danger); color: var(--danger); }
+    .toast.ok { border-color: var(--success); color: var(--success); }
+
+    @media (max-width: 960px) {
+      .content-layout { grid-template-columns: 1fr; }
+      .sidebar { max-height: 280px; border-right: 0; border-bottom: 1px solid var(--border); }
+      .split-editor { grid-template-columns: 1fr; }
+      .pane + .pane { border-left: 0; border-top: 1px solid var(--border); }
+      .field.span-2 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">λ</span>
+      <span>pigeon的拟态日常</span>
+      <span class="badge-local">LOCAL STUDIO</span>
+    </div>
+
+    <nav class="tabs" aria-label="工作台频道">
+      <button class="tab-btn active" data-tab="content">内容管理</button>
+      <button class="tab-btn" data-tab="media">书影音</button>
+      <button class="tab-btn" data-tab="friends">
+        <span>友链审核</span>
+        <span class="pill-count" id="badge-apps">0</span>
+      </button>
+      <button class="tab-btn" data-tab="publish">
+        <span>校验与推送</span>
+        <span class="pill-count" id="badge-changes">0</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <a class="btn btn-sm" href="https://pigeon-blog-4es.pages.dev/" target="_blank" rel="noreferrer">线上站点 ↗</a>
+      <button class="btn btn-sm" id="theme-toggle" title="切换明暗主题">主题</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: CONTENT -->
+    <section class="panel active" id="tab-content">
+      <div class="content-layout">
+        <aside class="sidebar">
+          <div class="sidebar-head">
+            <div class="col-pills">
+              <button class="col-pill active" data-col="notes">笔记</button>
+              <button class="col-pill" data-col="writing">写作</button>
+              <button class="col-pill" data-col="garden">花园</button>
+              <button class="col-pill" data-col="projects">项目</button>
+            </div>
+            <div class="sidebar-actions">
+              <button class="btn btn-primary" style="flex:1" id="btn-new-post">+ 新建</button>
+              <button class="btn" id="btn-import-md" title="导入本地 .md 文件">导入</button>
+              <input type="file" id="input-import-md" accept=".md,.mdx" hidden />
+            </div>
+            <input class="input" id="post-search" placeholder="筛选标题或 ID..." />
+          </div>
+          <div class="post-list" id="post-list"></div>
+        </aside>
+
+        <div class="editor-area">
+          <div class="editor-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span class="index-tag" id="editor-status-label">READY</span>
+              <input class="input" id="field-id" placeholder="文章 slug（小写字母-数字）" style="width:240px;font-family:var(--font-mono);font-size:12px" />
+              <select class="select" id="field-ext" style="width:82px;font-family:var(--font-mono);font-size:12px">
+                <option value=".md">.md</option>
+                <option value=".mdx">.mdx</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" id="btn-upload-img">上传图片</button>
+              <input type="file" id="input-upload-img" accept="image/*" hidden />
+              <button class="btn btn-sm" id="btn-toggle-draft">切换草稿</button>
+              <button class="btn btn-danger btn-sm" id="btn-delete-post">删除</button>
+              <button class="btn btn-primary" id="btn-save-post">保存 (Ctrl+S)</button>
+            </div>
+          </div>
+
+          <div class="meta-panel" id="meta-panel"></div>
+
+          <div class="split-editor">
+            <div class="pane">
+              <div class="pane-head">
+                <span>MARKDOWN / SUPPORT PASTE &amp; DROP IMAGE</span>
+                <span id="word-count">0 chars</span>
+              </div>
+              <textarea id="editor-body" placeholder="在这里写 Markdown，支持 $行内公式$、$$块级公式$$，直接粘贴截图会自动上传到 public/images/uploads/ 并插入图片链接…"></textarea>
+            </div>
+            <div class="pane">
+              <div class="pane-head">
+                <span>LIVE PREVIEW · LOCAL KATEX</span>
+                <span id="preview-ext-hint">.md</span>
+              </div>
+              <div id="editor-preview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MEDIA -->
+    <section class="panel" id="tab-media">
+      <div class="container">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">MEDIA.JSON</span>
+              <span>书影音游记录管理</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="btn-add-media">+ 新增记录</button>
+              <button class="btn btn-primary" id="btn-save-media">保存 media.json</button>
+            </div>
+          </div>
+          <div id="media-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FRIENDS REVIEW -->
+    <section class="panel" id="tab-friends">
+      <div class="container">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">01 // REVIEW QUEUE</span>
+              <span>待审核友链申请（GitHub Issues）</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tag" id="token-status-tag">检测 Token 中…</span>
+              <a class="btn btn-sm" id="link-issue-queue" href="https://github.com/pigeon160/pigeon160.github.io/issues?q=is%3Aissue+label%3Afriend-link" target="_blank" rel="noreferrer">GitHub 队列 ↗</a>
+              <button class="btn btn-sm" id="btn-refresh-apps">刷新申请</button>
+            </div>
+          </div>
+          <div id="apps-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">02 // APPROVED</span>
+              <span>已收录友链（src/content/friends.json）</span>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="btn-add-friend">+ 手动添加</button>
+              <button class="btn btn-primary" id="btn-save-friends">保存 friends.json</button>
+            </div>
+          </div>
+          <div id="friends-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHECK & PUBLISH -->
+    <section class="panel" id="tab-publish">
+      <div class="container">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">GIT STATUS</span>
+              <span>工作区变更与分支状态</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="tag" id="git-branch-tag">main</span>
+              <span class="tag" id="git-sync-tag">ahead 0 / behind 0</span>
+              <button class="btn btn-sm" id="btn-refresh-git">刷新状态</button>
+            </div>
+          </div>
+          <div id="git-files" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div style="margin-top:16px">
+            <div class="index-tag" style="margin-bottom:8px">RECENT COMMITS</div>
+            <div id="git-commits" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">DEPLOY</span>
+              <span>构建自检 &amp; 一键推送上线（免 Token，复用本地 SSH）</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <button class="btn" id="btn-run-check">1. 本地构建自检（astro check + build）</button>
+              <input class="input" id="commit-msg" placeholder="输入提交信息，例如：feat: add new OI note" style="flex:1;min-width:260px" />
+              <button class="btn btn-primary" id="btn-publish">2. 一键提交并推送到 main</button>
+            </div>
+            <div class="mono-log" id="publish-log">准备就绪。建议先点击「本地构建自检」，确认 0 报错后再一键推送触发 Cloudflare Pages 自动部署。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      tab: 'content',
+      collection: 'notes',
+      posts: [],
+      currentId: null,
+      isNew: false,
+      currentMeta: {},
+      currentExt: '.md',
+      mediaItems: [],
+      friends: [],
+      applications: [],
+      hasGithubToken: false,
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    let toastTimer = null;
+    function toast(msg, type = 'ok') {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.className = `toast show ${type === 'err' ? 'err' : 'ok'}`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function today() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+      return data;
+    }
+
+    // Theme
+    $('#theme-toggle').addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('studio-theme', next); } catch (_) {}
+    });
+    try {
+      const savedTheme = localStorage.getItem('studio-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
+    } catch (_) {}
+
+    // Tabs
+    function switchTab(tab) {
+      state.tab = tab;
+      $$('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
+      if (tab === 'media') loadMedia();
+      if (tab === 'friends') { loadFriends(); loadApplications(); }
+      if (tab === 'publish') loadGitStatus();
+    }
+    $$('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Simple Markdown + KaTeX preview (escapes HTML outside math, preserves math blocks)
+    function renderMarkdownPreview(md) {
+      const raw = String(md || '');
+      const placeholders = [];
+      const stash = (html) => {
+        const key = `@@STASH_${placeholders.length}@@`;
+        placeholders.push(html);
+        return key;
+      };
+
+      // Stash fenced code blocks
+      let text = raw.replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) =>
+        stash(`<pre><code class="language-${esc(lang)}">${esc(code)}</code></pre>`)
+      );
+      // Stash display math
+      text = text.replace(/\$\$([\s\S]*?)\$\$/g, (m) => stash(`<div class="math-block">${esc(m)}</div>`));
+      // Stash inline math
+      text = text.replace(/\$([^\$\n]+?)\$/g, (m) => stash(esc(m)));
+      // Stash inline code
+      text = text.replace(/`([^`\n]+)`/g, (_, c) => stash(`<code>${esc(c)}</code>`));
+
+      // Escape rest
+      text = esc(text);
+
+      // Headings, hr, blockquote, lists, paragraphs
+      const lines = text.split('\n');
+      const out = [];
+      let inUl = false;
+      for (const line of lines) {
+        if (/^\s*---\s*$/.test(line)) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          out.push('<hr/>');
+          continue;
+        }
+        const hm = line.match(/^(#{1,6})\s+(.*)$/);
+        if (hm) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          const lv = hm[1].length;
+          out.push(`<h${lv}>${hm[2]}</h${lv}>`);
+          continue;
+        }
+        if (/^&gt;\s?/.test(line)) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          out.push(`<blockquote>${line.replace(/^&gt;\s?/, '')}</blockquote>`);
+          continue;
+        }
+        const lm = line.match(/^\s*[-*]\s+(.*)$/);
+        if (lm) {
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${lm[1]}</li>`);
+          continue;
+        }
+        if (inUl && line.trim() === '') {
+          out.push('</ul>');
+          inUl = false;
+          continue;
+        }
+        if (line.trim() === '') {
+          continue;
+        }
+        if (line.startsWith('@@STASH_') && line.trim().endsWith('@@')) {
+          out.push(line);
+        } else {
+          out.push(`<p>${line}</p>`);
+        }
+      }
+      if (inUl) out.push('</ul>');
+
+      let html = out.join('\n');
+      // Images and links & bold/italic
+      html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2" />');
+      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" style="color:var(--accent)">$1</a>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+      // Restore stashed
+      html = html.replace(/@@STASH_(\d+)@@/g, (_, idx) => placeholders[Number(idx)] ?? '');
+
+      const preview = $('#editor-preview');
+      preview.innerHTML = html || '<p style="color:var(--text-muted)">实时预览区（支持 KaTeX 公式与本地上传图片）</p>';
+      if (typeof window.renderMathInElement === 'function') {
+        try {
+          window.renderMathInElement(preview, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch (_) {}
+      }
+    }
+
+    // Dynamic meta form
+    function renderMetaFields() {
+      const col = state.collection;
+      const m = state.currentMeta || {};
+      const arrStr = (v) => (Array.isArray(v) ? v.join(', ') : String(v || ''));
+      const panel = $('#meta-panel');
+
+      if (col === 'notes') {
+        panel.innerHTML = `
+          <div class="field span-2"><label>TITLE *</label><input class="input" data-meta="title" value="${esc(m.title)}" placeholder="笔记标题" /></div>
+          <div class="field span-2"><label>DESCRIPTION *</label><input class="input" data-meta="description" value="${esc(m.description)}" placeholder="一句话摘要" /></div>
+          <div class="field"><label>PUB DATE</label><input class="input" type="date" data-meta="pubDate" value="${esc(m.pubDate || today())}" /></div>
+          <div class="field"><label>CATEGORY</label>
+            <select class="select" data-meta="category">
+              <option value="algorithm" ${m.category === 'algorithm' ? 'selected' : ''}>algorithm</option>
+              <option value="tech" ${m.category === 'tech' ? 'selected' : ''}>tech</option>
+              <option value="paper" ${m.category === 'paper' ? 'selected' : ''}>paper</option>
+            </select>
+          </div>
+          <div class="field span-2"><label>TAGS（逗号分隔）</label><input class="input" data-meta="tags" value="${esc(arrStr(m.tags))}" placeholder="数论, OI, 莫比乌斯反演" /></div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" data-meta="math" ${m.math ? 'checked' : ''} /> 启用 KaTeX</label>
+            <label><input type="checkbox" data-meta="draft" ${m.draft ? 'checked' : ''} /> 草稿</label>
+          </div>`;
+      } else if (col === 'writing') {
+        panel.innerHTML = `
+          <div class="field span-2"><label>TITLE *</label><input class="input" data-meta="title" value="${esc(m.title)}" placeholder="标题" /></div>
+          <div class="field span-2"><label>DESCRIPTION *</label><input class="input" data-meta="description" value="${esc(m.description)}" placeholder="简介" /></div>
+          <div class="field"><label>PUB DATE</label><input class="input" type="date" data-meta="pubDate" value="${esc(m.pubDate || today())}" /></div>
+          <div class="field"><label>KIND</label>
+            <select class="select" data-meta="kind">
+              <option value="essay" ${m.kind === 'essay' ? 'selected' : ''}>essay</option>
+              <option value="fiction" ${m.kind === 'fiction' ? 'selected' : ''}>fiction</option>
+              <option value="worldbuilding" ${m.kind === 'worldbuilding' ? 'selected' : ''}>worldbuilding</option>
+            </select>
+          </div>
+          <div class="field"><label>SERIES（可选）</label><input class="input" data-meta="series" value="${esc(m.series)}" placeholder="系列名" /></div>
+          <div class="field"><label>ORDER（可选）</label><input class="input" type="number" data-meta="order" value="${esc(m.order ?? '')}" placeholder="1" /></div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" data-meta="draft" ${m.draft ? 'checked' : ''} /> 草稿</label>
+          </div>`;
+      } else if (col === 'garden') {
+        panel.innerHTML = `
+          <div class="field span-2"><label>TITLE（可选）</label><input class="input" data-meta="title" value="${esc(m.title)}" placeholder="碎片标题" /></div>
+          <div class="field"><label>PUB DATE</label><input class="input" type="date" data-meta="pubDate" value="${esc(m.pubDate || today())}" /></div>
+          <div class="field"><label>MOOD（可选）</label><input class="input" data-meta="mood" value="${esc(m.mood)}" placeholder="专注 / 平静" /></div>
+          <div class="field span-2"><label>TAGS（逗号分隔）</label><input class="input" data-meta="tags" value="${esc(arrStr(m.tags))}" placeholder="随想, 笔记" /></div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" data-meta="draft" ${m.draft ? 'checked' : ''} /> 草稿</label>
+          </div>`;
+      } else if (col === 'projects') {
+        panel.innerHTML = `
+          <div class="field span-2"><label>TITLE *</label><input class="input" data-meta="title" value="${esc(m.title)}" placeholder="项目名称" /></div>
+          <div class="field span-2"><label>SUMMARY *</label><input class="input" data-meta="summary" value="${esc(m.summary)}" placeholder="项目简介" /></div>
+          <div class="field"><label>PUB DATE</label><input class="input" type="date" data-meta="pubDate" value="${esc(m.pubDate || today())}" /></div>
+          <div class="field span-2"><label>STACK（逗号分隔）</label><input class="input" data-meta="stack" value="${esc(arrStr(m.stack))}" placeholder="Astro, TypeScript, React" /></div>
+          <div class="field"><label>REPO URL（可选）</label><input class="input" data-meta="repoUrl" value="${esc(m.repoUrl)}" placeholder="https://github.com/..." /></div>
+          <div class="field"><label>DEMO URL（可选）</label><input class="input" data-meta="demoUrl" value="${esc(m.demoUrl)}" placeholder="https://..." /></div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" data-meta="featured" ${m.featured ? 'checked' : ''} /> 首页精选</label>
+            <label><input type="checkbox" data-meta="draft" ${m.draft ? 'checked' : ''} /> 草稿</label>
+          </div>`;
+      }
+    }
+
+    function collectMeta() {
+      const meta = { ...state.currentMeta };
+      $$('#meta-panel [data-meta]').forEach((el) => {
+        const key = el.dataset.meta;
+        if (el.type === 'checkbox') meta[key] = el.checked;
+        else meta[key] = el.value;
+      });
+      return meta;
+    }
+
+    async function loadPosts() {
+      const data = await api(`/api/posts?collection=${state.collection}`);
+      state.posts = data.entries || [];
+      renderPostList();
+    }
+
+    function renderPostList() {
+      const kw = ($('#post-search').value || '').trim().toLowerCase();
+      const filtered = state.posts.filter((p) => {
+        if (!kw) return true;
+        return String(p.id).toLowerCase().includes(kw) || String(p.meta?.title || '').toLowerCase().includes(kw);
+      });
+      const listEl = $('#post-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty">暂无匹配条目</div>';
+        return;
+      }
+      listEl.innerHTML = filtered
+        .map((p) => `
+          <button class="post-item ${state.currentId === p.id && !state.isNew ? 'active' : ''}" data-open-id="${esc(p.id)}">
+            <div class="post-item-title">${esc(p.meta?.title || p.id)}</div>
+            <div class="post-item-meta">
+              <span>${esc(p.meta?.pubDate || '')} · ${esc(p.ext)}</span>
+              ${p.meta?.draft ? '<span class="badge-draft">DRAFT</span>' : ''}
+            </div>
+          </button>`)
+        .join('');
+      $$('[data-open-id]').forEach((btn) => {
+        btn.addEventListener('click', () => openPost(btn.dataset.openId));
+      });
+    }
+
+    async function openPost(id) {
+      const entry = await api(`/api/posts/${state.collection}/${id}`);
+      state.currentId = entry.id;
+      state.isNew = false;
+      state.currentMeta = entry.meta || {};
+      state.currentExt = entry.ext || '.md';
+      $('#field-id').value = entry.id;
+      $('#field-id').disabled = true;
+      $('#field-ext').value = state.currentExt;
+      $('#field-ext').disabled = true;
+      $('#preview-ext-hint').textContent = state.currentExt;
+      $('#editor-body').value = entry.body || '';
+      $('#editor-status-label').textContent = entry.meta?.draft ? 'DRAFT' : 'PUBLISHED';
+      renderMetaFields();
+      updateEditorStatsAndPreview();
+      renderPostList();
+    }
+
+    function startNewPost(presetMeta = null, presetBody = '', presetId = '') {
+      const col = state.collection;
+      const stamp = today().replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 5);
+      state.currentId = null;
+      state.isNew = true;
+      state.currentExt = '.md';
+      state.currentMeta = presetMeta || {
+        pubDate: today(),
+        category: 'algorithm',
+        kind: 'essay',
+        math: col === 'notes',
+        draft: false,
+        tags: [],
+        stack: [],
+      };
+      $('#field-id').value = presetId || `${col.slice(0, -1) || 'post'}-${stamp}`;
+      $('#field-id').disabled = false;
+      $('#field-ext').value = '.md';
+      $('#field-ext').disabled = false;
+      $('#preview-ext-hint').textContent = '.md';
+      $('#editor-body').value = presetBody;
+      $('#editor-status-label').textContent = 'NEW ENTRY';
+      renderMetaFields();
+      updateEditorStatsAndPreview();
+      renderPostList();
+    }
+
+    async function savePost() {
+      const id = ($('#field-id').value || '').trim().toLowerCase();
+      if (!id) { toast('请先填写文章 slug ID', 'err'); return; }
+      const meta = collectMeta();
+      const body = $('#editor-body').value;
+      const ext = $('#field-ext').value || '.md';
+      try {
+        const saved = await api(`/api/posts/${state.collection}/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ meta, body, ext }),
+        });
+        toast(`已保存 ${state.collection}/${saved.id}${saved.ext}`, 'ok');
+        await loadPosts();
+        await openPost(saved.id);
+        loadGitStatus();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function deleteCurrentPost() {
+      if (state.isNew || !state.currentId) {
+        startNewPost();
+        return;
+      }
+      if (!confirm(`确定永久删除 ${state.collection}/${state.currentId}${state.currentExt} 吗？`)) return;
+      try {
+        await api(`/api/posts/${state.collection}/${state.currentId}`, { method: 'DELETE' });
+        toast('已删除文章', 'ok');
+        await loadPosts();
+        startNewPost();
+        loadGitStatus();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function updateEditorStatsAndPreview() {
+      const body = $('#editor-body').value;
+      $('#word-count').textContent = `${body.length} chars`;
+      renderMarkdownPreview(body);
+    }
+
+    async function uploadImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = await api('/api/upload/image', {
+            method: 'POST',
+            body: JSON.stringify({ filename: file.name || 'paste.png', dataBase64: reader.result }),
+          });
+          const ta = $('#editor-body');
+          const snippet = `![${file.name || 'image'}](${data.url})`;
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+          ta.selectionStart = ta.selectionEnd = start + snippet.length;
+          updateEditorStatsAndPreview();
+          toast(`图片已上传：${data.url}`, 'ok');
+          loadGitStatus();
+        } catch (err) {
+          toast(err.message, 'err');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Content listeners
+    $$('.col-pill').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        state.collection = btn.dataset.col;
+        $$('.col-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        await loadPosts();
+        if (state.posts.length) await openPost(state.posts[0].id);
+        else startNewPost();
+      });
+    });
+    $('#post-search').addEventListener('input', renderPostList);
+    $('#btn-new-post').addEventListener('click', () => startNewPost());
+    $('#btn-save-post').addEventListener('click', savePost);
+    $('#btn-delete-post').addEventListener('click', deleteCurrentPost);
+    $('#btn-toggle-draft').addEventListener('click', () => {
+      const cb = $('#meta-panel [data-meta="draft"]');
+      if (cb) { cb.checked = !cb.checked; savePost(); }
+    });
+    $('#editor-body').addEventListener('input', updateEditorStatsAndPreview);
+    $('#btn-upload-img').addEventListener('click', () => $('#input-upload-img').click());
+    $('#input-upload-img').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) uploadImageFile(file);
+      e.target.value = '';
+    });
+    $('#editor-body').addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const f = item.getAsFile();
+          if (f) uploadImageFile(f);
+          break;
+        }
+      }
+    });
+    $('#editor-body').addEventListener('dragover', (e) => e.preventDefault());
+    $('#editor-body').addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.type.startsWith('image/')) {
+        e.preventDefault();
+        uploadImageFile(file);
+      }
+    });
+    $('#btn-import-md').addEventListener('click', () => $('#input-import-md').click());
+    $('#input-import-md').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const base = file.name.replace(/\.(md|mdx)$/i, '');
+      const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `import-${Date.now()}`;
+      startNewPost({ title: base, description: `${base} 笔记`, pubDate: today(), category: 'algorithm', math: true, draft: false, tags: [] }, text, slug);
+      toast('已导入草稿，检查 Frontmatter 后点保存即可', 'ok');
+      e.target.value = '';
+    });
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && state.tab === 'content') {
+        e.preventDefault();
+        savePost();
+      }
+    });
+
+    // TAB 2: MEDIA
+    async function loadMedia() {
+      const data = await api('/api/media');
+      state.mediaItems = data.items || [];
+      renderMedia();
+    }
+    function renderMedia() {
+      const el = $('#media-list');
+      if (!state.mediaItems.length) {
+        el.innerHTML = '<div class="empty" style="grid-column:1/-1">暂无书影音记录，点击右上角「+ 新增记录」添加。</div>';
+        return;
+      }
+      el.innerHTML = state.mediaItems.map((it, idx) => `
+        <div class="subcard" data-media-idx="${idx}">
+          <div style="display:flex;gap:8px">
+            <input class="input" data-mf="title" value="${esc(it.title)}" placeholder="标题" style="flex:1" />
+            <button class="btn btn-danger btn-sm" data-media-del="${idx}">删除</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 70px 100px;gap:6px">
+            <select class="select" data-mf="type">
+              ${['book','anime','film','game'].map((t) => `<option value="${t}" ${it.type===t?'selected':''}>${t}</option>`).join('')}
+            </select>
+            <select class="select" data-mf="status">
+              ${['watching','completed','recommended'].map((s) => `<option value="${s}" ${it.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <input class="input" type="number" min="1" max="5" data-mf="rating" value="${esc(it.rating)}" />
+            <input class="input" data-mf="date" value="${esc(it.date)}" placeholder="2026-12" />
+          </div>
+          <textarea class="textarea" rows="2" data-mf="note" placeholder="简短评价">${esc(it.note)}</textarea>
+        </div>`).join('');
+      $$('[data-media-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          collectMediaFromDom();
+          state.mediaItems.splice(Number(btn.dataset.mediaDel), 1);
+          renderMedia();
+        });
+      });
+    }
+    function collectMediaFromDom() {
+      $$('[data-media-idx]').forEach((card) => {
+        const idx = Number(card.dataset.mediaIdx);
+        const it = state.mediaItems[idx];
+        if (!it) return;
+        card.querySelectorAll('[data-mf]').forEach((inp) => {
+          const k = inp.dataset.mf;
+          it[k] = k === 'rating' ? Number(inp.value) : inp.value;
+        });
+      });
+    }
+    $('#btn-add-media').addEventListener('click', () => {
+      collectMediaFromDom();
+      state.mediaItems.unshift({
+        id: `media-${Date.now().toString(36)}`,
+        title: '',
+        type: 'book',
+        status: 'completed',
+        rating: 5,
+        date: today().slice(0, 7),
+        note: '',
+      });
+      renderMedia();
+    });
+    $('#btn-save-media').addEventListener('click', async () => {
+      collectMediaFromDom();
+      try {
+        const res = await api('/api/media', { method: 'PUT', body: JSON.stringify({ items: state.mediaItems }) });
+        state.mediaItems = res.items;
+        renderMedia();
+        toast('media.json 已保存', 'ok');
+        loadGitStatus();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // TAB 3: FRIENDS & REVIEW
+    async function loadFriends() {
+      const data = await api('/api/friends');
+      state.friends = data.friends || [];
+      state.hasGithubToken = Boolean(data.hasGithubToken);
+      const tag = $('#token-status-tag');
+      tag.textContent = state.hasGithubToken ? 'Token 已配置（可自动关闭 Issue）' : '只读模式（审核后手动关 Issue）';
+      tag.className = `tag ${state.hasGithubToken ? 'tag-ok' : 'tag-warn'}`;
+      renderFriends();
+    }
+
+    async function loadApplications() {
+      const listEl = $('#apps-list');
+      listEl.innerHTML = '<div class="empty">正在拉取 GitHub friend-link 申请队列…</div>';
+      try {
+        const data = await api('/api/friends/applications');
+        state.applications = data.applications || [];
+        state.hasGithubToken = Boolean(data.hasGithubToken);
+        const pendingCount = state.applications.filter((a) => !a.alreadyApproved).length;
+        const badge = $('#badge-apps');
+        badge.textContent = pendingCount;
+        badge.className = `pill-count ${pendingCount > 0 ? 'hot' : ''}`;
+        renderApplications();
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty" style="color:var(--danger)">拉取申请队列失败：${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderApplications() {
+      const el = $('#apps-list');
+      if (!state.applications.length) {
+        el.innerHTML = '<div class="empty">目前没有待审核的友链申请 Issue。</div>';
+        return;
+      }
+      el.innerHTML = `<div class="grid-2">${state.applications.map((app, idx) => {
+        const e = app.entry || {};
+        return `
+          <div class="subcard" data-app-idx="${idx}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                ${e.avatar ? `<img class="avatar" src="${esc(e.avatar)}" alt="${esc(e.name)}" onerror="this.style.display='none'" />` : `<div class="avatar">${esc((e.name||'?').slice(0,1).toUpperCase())}</div>`}
+                <div style="min-width:0">
+                  <div style="font-weight:650;font-size:14px">#${app.issueNumber} · ${esc(e.name)}</div>
+                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">@${esc(app.author)} · ${esc((app.createdAt||'').slice(0,10))}</div>
+                </div>
+              </div>
+              ${app.alreadyApproved ? '<span class="tag tag-ok">已收录</span>' : app.valid ? '<span class="tag tag-warn">待审核</span>' : '<span class="tag" style="color:var(--danger)">字段待补</span>'}
+            </div>
+            <div class="field"><label>SITE NAME</label><input class="input" data-af="name" value="${esc(e.name)}" /></div>
+            <div class="field"><label>URL</label><input class="input" data-af="url" value="${esc(e.url)}" style="font-family:var(--font-mono)" /></div>
+            <div class="field"><label>DESCRIPTION</label><textarea class="textarea" rows="2" data-af="description">${esc(e.description)}</textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div class="field"><label>AVATAR</label><input class="input" data-af="avatar" value="${esc(e.avatar || '')}" /></div>
+              <div class="field"><label>RSS</label><input class="input" data-af="rss" value="${esc(e.rss || '')}" /></div>
+            </div>
+            <div class="field"><label>TAGS（逗号分隔）</label><input class="input" data-af="tags" value="${esc((e.tags || []).join(', '))}" /></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px">
+              <button class="btn btn-success btn-sm" data-approve-idx="${idx}">通过并收录</button>
+              <button class="btn btn-danger btn-sm" data-reject-idx="${idx}">拒绝 / 关闭</button>
+              <a class="btn btn-sm" href="${esc(e.url)}" target="_blank" rel="noreferrer">访问站点 ↗</a>
+              <a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">原 Issue ↗</a>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+
+      const collectAppEntry = (idx) => {
+        const card = document.querySelector(`[data-app-idx="${idx}"]`);
+        const out = { id: state.applications[idx]?.entry?.id || '' };
+        card.querySelectorAll('[data-af]').forEach((inp) => { out[inp.dataset.af] = inp.value.trim(); });
+        return out;
+      };
+
+      $$('[data-approve-idx]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.dataset.approveIdx);
+          const app = state.applications[idx];
+          const entry = collectAppEntry(idx);
+          try {
+            const res = await api('/api/friends/approve', {
+              method: 'POST',
+              body: JSON.stringify({ entry, issueNumber: app.issueNumber, closeIssue: true }),
+            });
+            state.friends = res.friends;
+            renderFriends();
+            toast(res.issueNote || '已通过并写入 friends.json', 'ok');
+            await loadApplications();
+            loadGitStatus();
+          } catch (err) { toast(err.message, 'err'); }
+        });
+      });
+
+      $$('[data-reject-idx]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.dataset.rejectIdx);
+          const app = state.applications[idx];
+          const reason = prompt(`可选：填写给 @${app.author} 的审核说明`, '感谢申请！暂时未能通过本次友链审核，欢迎站点完善后再次申请～');
+          if (reason === null) return;
+          try {
+            const res = await api('/api/friends/reject', {
+              method: 'POST',
+              body: JSON.stringify({ issueNumber: app.issueNumber, reason }),
+            });
+            if (res.needToken) {
+              window.open(res.issueUrl, '_blank', 'noopener,noreferrer');
+              toast(res.message, 'ok');
+            } else {
+              toast(res.message, 'ok');
+              await loadApplications();
+            }
+          } catch (err) { toast(err.message, 'err'); }
+        });
+      });
+    }
+
+    function renderFriends() {
+      const el = $('#friends-list');
+      if (!state.friends.length) {
+        el.innerHTML = '<div class="empty" style="grid-column:1/-1">尚未收录任何友链，可以在上方审核通过申请或点击「+ 手动添加」。</div>';
+        return;
+      }
+      el.innerHTML = state.friends.map((f, idx) => `
+        <div class="subcard" data-friend-idx="${idx}">
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+            <input class="input" data-ff="name" value="${esc(f.name)}" placeholder="站点名称" style="flex:1" />
+            <button class="btn btn-danger btn-sm" data-friend-del="${idx}">移除</button>
+          </div>
+          <input class="input" data-ff="url" value="${esc(f.url)}" placeholder="https://..." style="font-family:var(--font-mono)" />
+          <textarea class="textarea" rows="2" data-ff="description" placeholder="一句话简介">${esc(f.description)}</textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <input class="input" data-ff="avatar" value="${esc(f.avatar || '')}" placeholder="头像链接 (可选)" />
+            <input class="input" data-ff="rss" value="${esc(f.rss || '')}" placeholder="RSS (可选)" />
+          </div>
+          <input class="input" data-ff="tags" value="${esc((f.tags || []).join(', '))}" placeholder="标签 (逗号分隔)" />
+        </div>`).join('');
+      $$('[data-friend-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          collectFriendsFromDom();
+          state.friends.splice(Number(btn.dataset.friendDel), 1);
+          renderFriends();
+        });
+      });
+    }
+    function collectFriendsFromDom() {
+      $$('[data-friend-idx]').forEach((card) => {
+        const idx = Number(card.dataset.friendIdx);
+        const f = state.friends[idx];
+        if (!f) return;
+        card.querySelectorAll('[data-ff]').forEach((inp) => { f[inp.dataset.ff] = inp.value.trim(); });
+      });
+    }
+    $('#btn-refresh-apps').addEventListener('click', loadApplications);
+    $('#btn-add-friend').addEventListener('click', () => {
+      collectFriendsFromDom();
+      state.friends.push({ id: '', name: '', url: 'https://', description: '', tags: [] });
+      renderFriends();
+    });
+    $('#btn-save-friends').addEventListener('click', async () => {
+      collectFriendsFromDom();
+      try {
+        const res = await api('/api/friends', { method: 'PUT', body: JSON.stringify({ friends: state.friends }) });
+        state.friends = res.friends;
+        renderFriends();
+        toast('friends.json 已保存', 'ok');
+        loadGitStatus();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // TAB 4: GIT & PUBLISH
+    async function loadGitStatus() {
+      try {
+        const data = await api('/api/git/status');
+        $('#git-branch-tag').textContent = data.branch;
+        $('#git-sync-tag').textContent = `ahead ${data.ahead} / behind ${data.behind}`;
+        const badge = $('#badge-changes');
+        badge.textContent = data.files.length;
+        badge.className = `pill-count ${data.files.length > 0 ? 'hot' : ''}`;
+
+        const filesEl = $('#git-files');
+        if (!data.files.length) {
+          filesEl.innerHTML = '<div class="empty">工作区干净，没有未提交的变更。</div>';
+        } else {
+          filesEl.innerHTML = data.files.map((f) => `
+            <div class="status-row">
+              <span>${esc(f.path)}</span>
+              <span class="tag ${f.status.includes('?') || f.status.includes('A') ? 'tag-ok' : 'tag-warn'}">${esc(f.status)}</span>
+            </div>`).join('');
+        }
+
+        const commitsEl = $('#git-commits');
+        commitsEl.innerHTML = (data.commits || []).map((c) => `
+          <div class="status-row">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+              <strong style="color:var(--accent)">${esc(c.hash)}</strong> · ${esc(c.message)}
+            </span>
+            <span style="color:var(--text-muted);flex-shrink:0">${esc(c.date)}</span>
+          </div>`).join('');
+
+        if (!$('#commit-msg').value.trim()) {
+          $('#commit-msg').value = `chore: update blog content (${today()})`;
+        }
+      } catch (err) { toast(err.message, 'err'); }
+    }
+
+    $('#btn-refresh-git').addEventListener('click', loadGitStatus);
+    $('#btn-run-check').addEventListener('click', async () => {
+      const btn = $('#btn-run-check');
+      const log = $('#publish-log');
+      btn.disabled = true;
+      log.textContent = '正在执行 npx astro check && npm run build，请稍候…';
+      try {
+        const res = await api('/api/git/check', { method: 'POST' });
+        log.textContent = `${res.ok ? '✅ 自检通过' : '❌ 自检失败'}（耗时 ${(res.durationMs / 1000).toFixed(1)}s）\n\n=== astro check ===\n${res.checkOutput}\n\n=== npm run build ===\n${res.buildOutput}`;
+        toast(res.ok ? '构建自检通过！' : '自检发现错误，请查看日志', res.ok ? 'ok' : 'err');
+      } catch (err) {
+        log.textContent = err.message;
+        toast(err.message, 'err');
+      } finally { btn.disabled = false; }
+    });
+
+    $('#btn-publish').addEventListener('click', async () => {
+      const btn = $('#btn-publish');
+      const log = $('#publish-log');
+      const msg = ($('#commit-msg').value || '').trim();
+      if (!confirm(`确定提交并推送到 origin/main 触发 Cloudflare Pages 上线吗？\n\nCommit: ${msg}`)) return;
+      btn.disabled = true;
+      log.textContent = '正在执行 git add -A && git commit && git push origin main …';
+      try {
+        const res = await api('/api/git/publish', { method: 'POST', body: JSON.stringify({ message: msg }) });
+        log.textContent = `✅ 推送成功（${res.commitHash}）\n\n${res.output}`;
+        toast('已推送至 main，Cloudflare Pages 正在自动部署！', 'ok');
+        loadGitStatus();
+      } catch (err) {
+        log.textContent = `❌ 推送失败\n\n${err.message}`;
+        toast('推送失败，请查看日志', 'err');
+      } finally { btn.disabled = false; }
+    });
+
+    // Boot
+    (async function init() {
+      await loadPosts();
+      if (state.posts.length) await openPost(state.posts[0].id);
+      else startNewPost();
+      loadGitStatus();
+      loadApplications();
+    })();
+  </script>
+</body>
+</html>

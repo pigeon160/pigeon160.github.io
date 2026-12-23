@@ -9,7 +9,8 @@
     "postbuild": "pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "studio": "node tools/studio/server.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.0",
