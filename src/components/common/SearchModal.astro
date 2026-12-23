@@ -75,6 +75,7 @@
       { url: '/writing', badge: 'WRITING', title: '写作与设定', excerpt: '小说连载、随笔与世界观卷宗' },
       { url: '/projects', badge: 'PROJECTS', title: '作品集', excerpt: '代表性工程项目与架构复盘' },
       { url: '/garden', badge: 'GARDEN', title: '数字花园 & 书影音', excerpt: '碎片思考与书影音游日志' },
+      { url: '/friends', badge: 'FRIENDS', title: '友情链接', excerpt: '友链名录与本站交换信息' },
     ];
 
     let pagefindModule = null;
@@ -86,6 +87,7 @@
       if (url.startsWith('/lab')) return { label: 'LAB', cls: 'text-[var(--signal)] bg-[var(--signal-soft)]' };
       if (url.startsWith('/projects')) return { label: 'PROJECTS', cls: 'text-[var(--success)] bg-[var(--success-soft)]' };
       if (url.startsWith('/garden')) return { label: 'GARDEN', cls: 'text-[var(--warning)] bg-[var(--bg-surface-elevated)]' };
+      if (url.startsWith('/friends')) return { label: 'FRIENDS', cls: 'text-[var(--accent)] bg-[var(--accent-soft)]' };
       return { label: 'PAGE', cls: 'text-[var(--text-muted)] bg-[var(--bg-surface-elevated)]' };
     }
 

@@ -83,6 +83,19 @@ const lab = defineCollection({
   }),
 });
 
+const friends = defineCollection({
+  loader: file('./src/content/friends.json'),
+  schema: z.object({
+    id: z.string(),
+    name: z.string(),
+    url: z.url(),
+    description: z.string(),
+    avatar: z.url().optional(),
+    tags: z.array(z.string()).default([]),
+    rss: z.url().optional(),
+  }),
+});
+
 export const collections = {
   notes,
   writing,
@@ -90,4 +103,5 @@ export const collections = {
   media,
   projects,
   lab,
+  friends,
 };
