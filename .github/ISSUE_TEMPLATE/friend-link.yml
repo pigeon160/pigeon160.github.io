@@ -1,0 +1,79 @@
+name: 友链申请
+description: 申请与 pigeon的拟态日常 交换友情链接（站长人工审核）
+title: "[友链申请] "
+labels:
+  - friend-link
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎申请与 **pigeon的拟态日常** 交换友情链接！
+
+        - 本站友链为**申请制**：所有申请均进入此队列，由站长人工审核（确认可访问性、HTTPS 与站点内容）。
+        - 提交前请确保已先将本站加入你的友链页面。
+        - 审核通过后，站长会将条目合入 `src/content/friends.json`，由 Cloudflare Pages 自动构建上线。
+
+  - type: input
+    id: name
+    attributes:
+      label: 站点名称
+      placeholder: 例如：Alice's Blog
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: 站点链接（HTTPS）
+      placeholder: https://example.com
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 一句话简介
+      placeholder: 简单介绍你的站点内容与方向
+    validations:
+      required: true
+
+  - type: input
+    id: avatar
+    attributes:
+      label: 头像链接（可选）
+      placeholder: https://example.com/avatar.png
+    validations:
+      required: false
+
+  - type: input
+    id: rss
+    attributes:
+      label: RSS 订阅地址（可选）
+      placeholder: https://example.com/rss.xml
+    validations:
+      required: false
+
+  - type: input
+    id: tags
+    attributes:
+      label: 站点标签（可选）
+      placeholder: 例如：OI, 数论, 前端
+    validations:
+      required: false
+
+  - type: textarea
+    id: json_snippet
+    attributes:
+      label: 预生成的 friends.json 条目（供站长审核后直接复制合入）
+      render: json
+      placeholder: 通过网页申请表单跳转时会自动生成
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 申请确认
+      options:
+        - label: 我已将「pigeon的拟态日常」加入本站友链，并知晓申请需经站长人工审核
+          required: true

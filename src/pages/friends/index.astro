@@ -13,6 +13,9 @@ const displayHost = (url: string): string => {
   }
 };
 
+const issueNewBaseUrl = `${SITE.repoUrl}/issues/new?template=friend-link.yml`;
+const issueQueueUrl = `${SITE.repoUrl}/issues?q=is%3Aissue+label%3Afriend-link`;
+
 const siteCardJson = JSON.stringify(
   {
     id: 'pigeon-blog',
@@ -29,25 +32,43 @@ const siteCardJson = JSON.stringify(
 
 <BaseLayout
   title={`友情链接 · ${SITE.name}`}
-  description="与志同道合的博主、算法竞赛选手与开发者交换友情链接"
+  description="友链展示墙与申请制交换入口（由站长人工审核收录）"
 >
   <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
-    <header class="mb-10 border-b border-[var(--border-subtle)] pb-6">
-      <div class="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-        Friends & Links
+    <header class="mb-10 flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          Friends & Links · Application Reviewed
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">友情链接</h1>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+          采用申请制交换友链：提交后进入审核队列，由站长人工审核通过后正式展示。
+        </p>
       </div>
-      <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">友情链接</h1>
-      <p class="mt-1.5 text-sm text-[var(--text-muted)]">
-        与志同道合的博主、算法竞赛选手与开发者互相连接。
-      </p>
+      <div class="flex shrink-0 flex-wrap items-center gap-2 font-mono text-xs">
+        <a
+          href="#friend-apply"
+          class="kinetic-btn rounded-lg bg-[var(--accent)] px-3.5 py-2 font-semibold text-[var(--bg-canvas)] hover:opacity-90"
+        >
+          填写申请表 ↓
+        </a>
+        <a
+          href={issueQueueUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="kinetic-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+        >
+          审核队列 ↗
+        </a>
+      </div>
     </header>
 
     <!-- Friends Grid / Empty State -->
-    <section class="mb-14">
+    <section class="mb-12">
       <div class="mb-5 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
         <div class="flex items-center gap-2">
           <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-          <span>Link Directory · {friends.length}</span>
+          <span>Approved Directory · 已收录 {friends.length}</span>
         </div>
       </div>
 
@@ -127,16 +148,190 @@ const siteCardJson = JSON.stringify(
           ))}
         </div>
       ) : (
-        <div class="surface-card flex flex-col items-center justify-center border-dashed border-[var(--border-strong)] px-6 py-16 text-center">
+        <div class="surface-card flex flex-col items-center justify-center border-dashed border-[var(--border-strong)] px-6 py-14 text-center">
           <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            STANDBY · 欢迎交换友链
+            STANDBY · 申请制开放中
           </span>
           <h2 class="mt-4 text-lg font-semibold text-[var(--text-primary)]">友链列表虚位以待</h2>
-          <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-[var(--text-muted)]">
-            目前尚未收录友链条目。如果你想交换链接，可以直接参考下方本站名片与标准 JSON 格式联系添加。
+          <p class="mt-2 max-w-[48ch] text-sm leading-relaxed text-[var(--text-muted)]">
+            当前暂无已审核收录的友链。先将「{SITE.name}」加入你的站点，然后在下方提交申请，站长审核通过后会在此展示。
           </p>
         </div>
       )}
+    </section>
+
+    <!-- 3-Step Review Workflow -->
+    <section class="mb-12 grid gap-4 md:grid-cols-3">
+      <div class="surface-card p-5">
+        <div class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--accent)]">
+          01 // APPLY
+        </div>
+        <h3 class="mt-2 text-sm font-semibold text-[var(--text-primary)]">提交友链申请</h3>
+        <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          确认已添加本站友链后，填写下方表单自动生成申请单并跳转 GitHub 提交。
+        </p>
+      </div>
+      <div class="surface-card p-5">
+        <div class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--signal)]">
+          02 // REVIEW
+        </div>
+        <h3 class="mt-2 text-sm font-semibold text-[var(--text-primary)]">站长内部审核</h3>
+        <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          站长将在 GitHub Issues 中人工核查站点可访问性、HTTPS 与内容质量。
+        </p>
+      </div>
+      <div class="surface-card p-5">
+        <div class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--success)]">
+          03 // MERGE
+        </div>
+        <h3 class="mt-2 text-sm font-semibold text-[var(--text-primary)]">合入自动上线</h3>
+        <p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          审核通过后直接将条目写入 <code class="rounded bg-[var(--bg-surface-elevated)] px-1 py-0.5 font-mono text-[10px]">friends.json</code>，由 Cloudflare Pages 自动发布。
+        </p>
+      </div>
+    </section>
+
+    <!-- Application Form -->
+    <section id="friend-apply" class="surface-card mb-12 scroll-mt-20 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+        <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          <span>Application Form · 提交友链申请</span>
+        </div>
+        <a
+          href={issueNewBaseUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="kinetic-btn font-mono text-xs text-[var(--accent)] hover:text-[var(--accent-hover)]"
+        >
+          直接打开 GitHub 空白模板 ↗
+        </a>
+      </div>
+
+      <form
+        id="friend-apply-form"
+        data-issue-base={issueNewBaseUrl}
+        class="mt-6 grid gap-5 sm:grid-cols-2"
+        novalidate
+      >
+        <div class="flex flex-col gap-1.5">
+          <label for="fl-name" class="font-mono text-xs text-[var(--text-secondary)]">
+            站点名称 <span class="text-[var(--signal)]">*</span>
+          </label>
+          <input
+            id="fl-name"
+            name="name"
+            type="text"
+            required
+            placeholder="例如：Alice's Blog"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="fl-url" class="font-mono text-xs text-[var(--text-secondary)]">
+            站点地址（HTTPS） <span class="text-[var(--signal)]">*</span>
+          </label>
+          <input
+            id="fl-url"
+            name="url"
+            type="url"
+            required
+            placeholder="https://example.com"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="fl-desc" class="font-mono text-xs text-[var(--text-secondary)]">
+            一句话简介 <span class="text-[var(--signal)]">*</span>
+          </label>
+          <textarea
+            id="fl-desc"
+            name="description"
+            required
+            rows="2"
+            placeholder="简单介绍你的站点内容与方向"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="fl-avatar" class="font-mono text-xs text-[var(--text-secondary)]">
+            头像链接 <span class="text-[var(--text-muted)]">(选填)</span>
+          </label>
+          <input
+            id="fl-avatar"
+            name="avatar"
+            type="url"
+            placeholder="https://example.com/avatar.png"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="fl-rss" class="font-mono text-xs text-[var(--text-secondary)]">
+            RSS 地址 <span class="text-[var(--text-muted)]">(选填)</span>
+          </label>
+          <input
+            id="fl-rss"
+            name="rss"
+            type="url"
+            placeholder="https://example.com/rss.xml"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="fl-tags" class="font-mono text-xs text-[var(--text-secondary)]">
+            站点标签 <span class="text-[var(--text-muted)]">(选填，逗号或空格分隔)</span>
+          </label>
+          <input
+            id="fl-tags"
+            name="tags"
+            type="text"
+            placeholder="例如：OI, 数论, 前端"
+            class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-[var(--accent)]"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <input
+              id="fl-confirm"
+              name="confirm"
+              type="checkbox"
+              required
+              class="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+            />
+            <span>
+              我已将「<strong>{SITE.name}</strong>」加入本站友链，并知晓本次申请需经站长人工审核通过后才会展示。
+            </span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <button
+            type="submit"
+            class="kinetic-btn inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--bg-canvas)] hover:opacity-90 cursor-pointer"
+          >
+            <span>前往 GitHub 提交审核申请 ↗</span>
+          </button>
+          <button
+            type="button"
+            data-copy-apply-json
+            class="kinetic-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            复制申请 JSON
+          </button>
+          <span
+            id="friend-apply-feedback"
+            role="status"
+            aria-live="polite"
+            class="text-xs text-[var(--text-muted)]"
+          ></span>
+        </div>
+      </form>
     </section>
 
     <!-- Site Card & Exchange Guide -->
@@ -144,7 +339,7 @@ const siteCardJson = JSON.stringify(
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
           <span class="h-1.5 w-1.5 rounded-full bg-[var(--signal)]" aria-hidden="true" />
-          <span>Site Card · 本站名片与交换说明</span>
+          <span>Site Card · 本站名片</span>
         </div>
         <button
           type="button"
@@ -198,45 +393,184 @@ const siteCardJson = JSON.stringify(
 
   <script is:inline>
     (function () {
-      let timerId = null;
+      let siteCopyTimer = null;
+      let applyFeedbackTimer = null;
 
-      function clearTimer() {
-        if (timerId !== null) {
-          window.clearTimeout(timerId);
-          timerId = null;
+      function clearTimers() {
+        if (siteCopyTimer !== null) {
+          window.clearTimeout(siteCopyTimer);
+          siteCopyTimer = null;
+        }
+        if (applyFeedbackTimer !== null) {
+          window.clearTimeout(applyFeedbackTimer);
+          applyFeedbackTimer = null;
         }
       }
 
-      function bindCopyFriendJson() {
-        const btn = document.querySelector('[data-copy-friend-json]');
+      function isHttpUrl(val) {
+        try {
+          const parsed = new URL(val);
+          return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function toSlugId(name, url) {
+        const cleaned = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        if (cleaned) return cleaned;
+        try {
+          return new URL(url).hostname.replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-+|-+$/g, '') || 'friend-site';
+        } catch (_) {
+          return 'friend-site';
+        }
+      }
+
+      function setFeedback(el, message, isError) {
+        if (!el) return;
+        el.textContent = message;
+        el.classList.toggle('text-[var(--signal)]', Boolean(isError));
+        el.classList.toggle('text-[var(--success)]', !isError && Boolean(message));
+        el.classList.toggle('text-[var(--text-muted)]', !message);
+        if (applyFeedbackTimer !== null) window.clearTimeout(applyFeedbackTimer);
+        if (message) {
+          applyFeedbackTimer = window.setTimeout(() => {
+            el.textContent = '';
+            el.classList.remove('text-[var(--signal)]', 'text-[var(--success)]');
+            el.classList.add('text-[var(--text-muted)]');
+            applyFeedbackTimer = null;
+          }, 5000);
+        }
+      }
+
+      function buildPayload(form, feedbackEl) {
+        const name = (form.elements.name?.value || '').trim();
+        const url = (form.elements.url?.value || '').trim();
+        const description = (form.elements.description?.value || '').trim();
+        const avatar = (form.elements.avatar?.value || '').trim();
+        const rss = (form.elements.rss?.value || '').trim();
+        const rawTags = (form.elements.tags?.value || '').trim();
+        const confirmed = Boolean(form.elements.confirm?.checked);
+
+        if (!name || !url || !description) {
+          setFeedback(feedbackEl, '请先填写站点名称、站点地址与一句话简介。', true);
+          return null;
+        }
+        if (!isHttpUrl(url)) {
+          setFeedback(feedbackEl, '站点地址需以 https:// 或 http:// 开头。', true);
+          return null;
+        }
+        if (avatar && !isHttpUrl(avatar)) {
+          setFeedback(feedbackEl, '头像链接格式不正确，请以 https:// 或 http:// 开头。', true);
+          return null;
+        }
+        if (rss && !isHttpUrl(rss)) {
+          setFeedback(feedbackEl, 'RSS 地址格式不正确，请以 https:// 或 http:// 开头。', true);
+          return null;
+        }
+        if (!confirmed) {
+          setFeedback(feedbackEl, '请先勾选确认已添加本站友链并知晓需人工审核。', true);
+          return null;
+        }
+
+        const tags = rawTags
+          ? rawTags
+              .split(/[,，、\s]+/)
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : [];
+
+        const entry = {
+          id: toSlugId(name, url),
+          name,
+          url,
+          description,
+        };
+        if (avatar) entry.avatar = avatar;
+        if (tags.length) entry.tags = tags;
+        if (rss) entry.rss = rss;
+
+        return { name, url, description, avatar, rss, tags, entry };
+      }
+
+      function bindFriendsPage() {
+        // 1. Copy site card JSON
+        const copySiteBtn = document.querySelector('[data-copy-friend-json]');
         const pre = document.querySelector('[data-friend-json-source]');
-        if (!btn || !pre || btn.dataset.copyBound === 'true') return;
-        btn.dataset.copyBound = 'true';
+        if (copySiteBtn && pre && copySiteBtn.dataset.copyBound !== 'true') {
+          copySiteBtn.dataset.copyBound = 'true';
+          copySiteBtn.addEventListener('click', async () => {
+            const text = pre.textContent || '';
+            const original = '一键复制 JSON';
+            try {
+              await navigator.clipboard.writeText(text);
+              copySiteBtn.textContent = '已复制 ✓';
+            } catch (_) {
+              copySiteBtn.textContent = '复制失败，请手动选取';
+            }
+            if (siteCopyTimer !== null) window.clearTimeout(siteCopyTimer);
+            siteCopyTimer = window.setTimeout(() => {
+              copySiteBtn.textContent = original;
+              siteCopyTimer = null;
+            }, 1800);
+          });
+        }
 
-        btn.addEventListener('click', async () => {
-          const text = pre.textContent || '';
-          const original = '一键复制 JSON';
-          try {
-            await navigator.clipboard.writeText(text);
-            btn.textContent = '已复制 ✓';
-          } catch (_) {
-            btn.textContent = '复制失败，请手动选取';
-          }
-          clearTimer();
-          timerId = window.setTimeout(() => {
-            btn.textContent = original;
-            timerId = null;
-          }, 1800);
+        // 2. Application form (submit -> GitHub Issue prefilled, or copy JSON)
+        const form = document.getElementById('friend-apply-form');
+        const feedbackEl = document.getElementById('friend-apply-feedback');
+        const copyApplyBtn = document.querySelector('[data-copy-apply-json]');
+        if (!form || form.dataset.applyBound === 'true') return;
+        form.dataset.applyBound = 'true';
+
+        const issueBase = form.dataset.issueBase || '';
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = buildPayload(form, feedbackEl);
+          if (!data || !issueBase) return;
+
+          const jsonText = JSON.stringify(data.entry, null, 2);
+          const params = new URLSearchParams({
+            title: `[友链申请] ${data.name}`,
+            name: data.name,
+            url: data.url,
+            description: data.description,
+            json_snippet: jsonText,
+          });
+          if (data.avatar) params.set('avatar', data.avatar);
+          if (data.rss) params.set('rss', data.rss);
+          if (data.tags.length) params.set('tags', data.tags.join(', '));
+
+          const targetUrl = `${issueBase}&${params.toString()}`;
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          setFeedback(feedbackEl, '已打开 GitHub 申请页，点击 Submit 即可进入站长审核队列。', false);
         });
+
+        if (copyApplyBtn) {
+          copyApplyBtn.addEventListener('click', async () => {
+            const data = buildPayload(form, feedbackEl);
+            if (!data) return;
+            try {
+              await navigator.clipboard.writeText(JSON.stringify(data.entry, null, 2));
+              setFeedback(feedbackEl, '已复制标准化申请 JSON ✓，可发送给站长审核。', false);
+            } catch (_) {
+              setFeedback(feedbackEl, '剪贴板权限受限，请直接提交 GitHub 申请。', true);
+            }
+          });
+        }
       }
 
-      if (!window.__friendsCopyLifecycleBound) {
-        window.__friendsCopyLifecycleBound = true;
-        document.addEventListener('astro:page-load', bindCopyFriendJson);
-        document.addEventListener('astro:before-swap', clearTimer);
+      if (!window.__friendsPageLifecycleBound) {
+        window.__friendsPageLifecycleBound = true;
+        document.addEventListener('astro:page-load', bindFriendsPage);
+        document.addEventListener('astro:before-swap', clearTimers);
       }
 
-      bindCopyFriendJson();
+      bindFriendsPage();
     })();
   </script>
 </BaseLayout>
