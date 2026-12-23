@@ -1,7 +1,21 @@
-# Cloudflare Pages 静态重定向规则模板
-# 参考文档：https://developers.cloudflare.com/pages/configuration/redirects/
-#
-# 若后续迁移旧博客并需要保留旧文章固定链接，可取消注释并按实际路径规则调整：
-# /posts/:slug /notes/:slug 301
-# /archives/:slug /notes/:slug 301
-# /old-path /new-path 301
+# Cloudflare Pages 静态重定向规则：保留旧博客文章固定链接
+/posts/post-20261116-204106-d1ia /notes/the-hermit 301
+/posts/post-20261116-204106-d1ia.html /notes/the-hermit 301
+/posts/post-20261112-231032-yogf /notes/gcd-permutation 301
+/posts/post-20261112-231032-yogf.html /notes/gcd-permutation 301
+/posts/post-20261112-222120-01bc /notes/increasing-lcms 301
+/posts/post-20261112-222120-01bc.html /notes/increasing-lcms 301
+/posts/post-20261110-194436-e4zv /notes/cycle-binary 301
+/posts/post-20261110-194436-e4zv.html /notes/cycle-binary 301
+/posts/post-20261110-171505-15u0 /notes/mobius-formula-tricks 301
+/posts/post-20261110-171505-15u0.html /notes/mobius-formula-tricks 301
+/posts/post-20261110-170313-71nw /notes/nt-derivation-tricks-2 301
+/posts/post-20261110-170313-71nw.html /notes/nt-derivation-tricks-2 301
+/posts/post-20261110-163218-tk6j /notes/nt-derivation-tricks-1 301
+/posts/post-20261110-163218-tk6j.html /notes/nt-derivation-tricks-1 301
+/posts/post-20260914-112520-wdc5 /notes/icpc-2023-hangzhou 301
+/posts/post-20260914-112520-wdc5.html /notes/icpc-2023-hangzhou 301
+/posts/post-20260826-231205-1q3s /notes/icpc-2023-xian 301
+/posts/post-20260826-231205-1q3s.html /notes/icpc-2023-xian 301
+/posts/post-20260814-113717-zki2 /notes/icpc-2023-hongkong 301
+/posts/post-20260814-113717-zki2.html /notes/icpc-2023-hongkong 301
