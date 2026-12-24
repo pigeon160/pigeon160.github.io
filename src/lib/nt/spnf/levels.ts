@@ -19,7 +19,7 @@ import {
 } from './ast';
 import type { ComplexityPair } from './complexity';
 
-export type MobiusLevelTier = 'basic' | 'advanced' | 'dujiao' | 'advanced-prod' | 'blog-notes';
+export type MobiusLevelTier = 'basic' | 'advanced' | 'dujiao' | 'advanced-prod';
 
 export interface MobiusLevelDefinition {
   id: string;
@@ -586,12 +586,12 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
     ],
   },
 
-  /* --------------------------- 博客题单精选 (L25–L28) --------------------------- */
+  /* ----------------------------- 补充经典题（按题型归类） ----------------------------- */
   {
     id: 'blog-mod-sum',
     index: 25,
-    tier: 'blog-notes',
-    sourceTag: '博客 · 推柿子套路其二 / CQOI 2007',
+    tier: 'basic',
+    sourceTag: '洛谷 P2261 · CQOI 2007',
     relatedNoteSlug: 'nt-derivation-tricks-2',
     title: 'Modulus Sum (P2261)',
     subtitle: '余数求和与取模拆分',
@@ -613,8 +613,8 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
   {
     id: 'blog-gcd-permutation',
     index: 26,
-    tier: 'blog-notes',
-    sourceTag: '博客 · ABC230 G',
+    tier: 'basic',
+    sourceTag: 'AtCoder ABC230 G',
     relatedNoteSlug: 'gcd-permutation',
     title: 'GCD Permutation Core',
     subtitle: '非互质数对补集容斥',
@@ -637,8 +637,8 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
   {
     id: 'blog-cycle-binary',
     index: 27,
-    tier: 'blog-notes',
-    sourceTag: '博客 · HDU 6987',
+    tier: 'dujiao',
+    sourceTag: 'HDU 6987 · Cycle Binary',
     relatedNoteSlug: 'cycle-binary',
     title: 'Cycle Binary (Shortest Period)',
     subtitle: '最短周期反演与杜教筛',
@@ -663,8 +663,8 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
   {
     id: 'blog-the-hermit',
     index: 28,
-    tier: 'blog-notes',
-    sourceTag: '博客 · QOJ 9553 / CCPC',
+    tier: 'basic',
+    sourceTag: 'QOJ 9553 · CCPC',
     relatedNoteSlug: 'the-hermit',
     title: 'The Hermit Core',
     subtitle: '无 1 集合互质对下界归位',

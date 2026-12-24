@@ -451,7 +451,6 @@ export default function MobiusGame({
                   { tier: 'advanced', label: '省选进阶' },
                   { tier: 'dujiao', label: '杜教筛 10¹⁰' },
                   { tier: 'advanced-prod', label: '连乘进阶' },
-                  { tier: 'blog-notes', label: '博客专题' },
                 ] as const
               ).map((group) => {
                 const groupLevels = MOBIUS_LEVELS.filter((lv) => lv.tier === group.tier);
