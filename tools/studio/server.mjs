@@ -69,6 +69,28 @@ function loadEnvLocalToken() {
   return '';
 }
 
+function saveEnvLocalToken(token) {
+  const envPath = path.join(REPO_ROOT, '.env.local');
+  const clean = String(token || '').trim();
+  const existingLines = fs.existsSync(envPath)
+    ? fs.readFileSync(envPath, 'utf8').split(/\r?\n/)
+    : [];
+  const kept = existingLines.filter((line) => !/^\s*GITHUB_TOKEN\s*=/.test(line));
+  while (kept.length > 0 && kept[kept.length - 1] === '') kept.pop();
+
+  if (clean) {
+    kept.push(`GITHUB_TOKEN=${clean}`);
+    fs.writeFileSync(envPath, `${kept.join('\n')}\n`, { encoding: 'utf8', mode: 0o600 });
+    try { fs.chmodSync(envPath, 0o600); } catch {}
+  } else if (kept.length > 0) {
+    fs.writeFileSync(envPath, `${kept.join('\n')}\n`, { encoding: 'utf8', mode: 0o600 });
+  } else if (fs.existsSync(envPath)) {
+    fs.unlinkSync(envPath);
+  }
+
+  delete process.env.GITHUB_TOKEN;
+}
+
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
@@ -460,6 +482,77 @@ const server = http.createServer(async (req, res) => {
         state: 'closed',
       });
       sendJson(res, 200, { ok: true, issueUrl, message: '已回复并关闭该申请 Issue。' });
+      return;
+    }
+
+    // Settings: local GITHUB_TOKEN (saved only to gitignored .env.local)
+    if (pathname === '/api/settings/token' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const token = String(body.token || '').trim();
+      if (!token) {
+        saveEnvLocalToken('');
+        sendJson(res, 200, {
+          ok: true,
+          hasGithubToken: false,
+          message: '已清除本地 GITHUB_TOKEN。',
+        });
+        return;
+      }
+
+      // Verify token against repo before persisting
+      const verifyRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+          'User-Agent': 'pigeon-blog-local-studio',
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!verifyRes.ok) {
+        sendJson(res, 400, {
+          ok: false,
+          hasGithubToken: Boolean(loadEnvLocalToken()),
+          error: `Token 校验失败（GitHub 返回 HTTP ${verifyRes.status}），未写入本地文件。`,
+        });
+        return;
+      }
+
+      saveEnvLocalToken(token);
+      sendJson(res, 200, {
+        ok: true,
+        hasGithubToken: true,
+        message: 'Token 校验通过并已仅保存到本地 .env.local（不会提交到 Git）。',
+      });
+      return;
+    }
+
+    if (pathname === '/api/friends/close-approved' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const issueNumber = Number(body.issueNumber);
+      const name = String(body.name || '').trim() || '你的站点';
+      if (!issueNumber) throw new Error('缺少 issueNumber。');
+      const issueUrl = `${REPO_URL}/issues/${issueNumber}`;
+      if (!loadEnvLocalToken()) {
+        sendJson(res, 200, {
+          ok: false,
+          needToken: true,
+          issueUrl,
+          message: '本地未配置 GITHUB_TOKEN，请先配置 Token 或前往 GitHub 手动关闭。',
+        });
+        return;
+      }
+      const comment =
+        String(body.comment || '').trim() ||
+        `审核已通过！**${name}** 已收录至 [pigeon的拟态日常 · 友情链接](https://pigeon-blog-4es.pages.dev/friends/)，欢迎随时回访～`;
+      await githubRequest('POST', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}/comments`, {
+        body: comment,
+      });
+      await githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}`, {
+        state: 'closed',
+      });
+      sendJson(res, 200, { ok: true, issueUrl, message: `已自动回复并关闭 #${issueNumber}。` });
       return;
     }
 

@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "id": "lhl-blog",
+    "name": "LHL Blog",
+    "url": "https://lhl-blog.pages.dev/",
+    "description": "分享一些学习笔记和日常想法，也是程序猿们交流的花园"
+  },
+  {
+    "id": "azusaaa-com",
+    "name": "朝西的窗",
+    "url": "https://azusaaa.com",
+    "description": "朝雾杏沙的个人博客。",
+    "avatar": "https://azusaaa.com/favicon/favicon-light-192.png",
+    "tags": [
+      "算法竞赛",
+      "技术",
+      "随笔"
+    ],
+    "rss": "https://azusaaa.com/rss.xml"
+  },
+  {
+    "id": "fucalos-huang-s-blog",
+    "name": "Fucalos Huang's blog",
+    "url": "https://blog.fucalos0319.workers.dev/",
+    "description": "CTF Web AI"
+  }
+]

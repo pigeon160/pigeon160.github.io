@@ -699,8 +699,19 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span class="tag" id="token-status-tag">检测 Token 中…</span>
+              <button class="btn btn-sm" id="btn-toggle-token-panel">配置 Token</button>
               <a class="btn btn-sm" id="link-issue-queue" href="https://github.com/pigeon160/pigeon160.github.io/issues?q=is%3Aissue+is%3Aopen" target="_blank" rel="noreferrer">GitHub 队列 ↗</a>
               <button class="btn btn-sm" id="btn-refresh-apps">刷新申请</button>
+            </div>
+          </div>
+          <div id="token-config-panel" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg-canvas)">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+              <input class="input" id="input-github-token" type="password" autocomplete="off" placeholder="粘贴 Fine-grained PAT（仅需 pigeon160.github.io 的 Issues 读写权限）" style="flex:1;min-width:260px;font-family:var(--font-mono)" />
+              <button class="btn btn-primary btn-sm" id="btn-save-token">校验并保存到本地 .env.local</button>
+              <button class="btn btn-danger btn-sm" id="btn-clear-token" style="display:none">清除 Token</button>
+            </div>
+            <div style="margin-top:8px;font-size:11px;color:var(--text-muted);line-height:1.6">
+              仅写入本地 <code style="font-family:var(--font-mono)">.env.local</code>（权限 600，已被 <code style="font-family:var(--font-mono)">.gitignore</code> 忽略，永不会提交到 Git）。配置后审核通过/拒绝可自动回复并关闭原 GitHub Issue。
             </div>
           </div>
           <div id="apps-list"></div>
@@ -1288,23 +1299,30 @@
     });
 
     // TAB 3: FRIENDS & REVIEW
+    function updateTokenBadge() {
+      const tag = $('#token-status-tag');
+      const clearBtn = $('#btn-clear-token');
+      tag.textContent = state.hasGithubToken ? 'Token 已配置（可自动关闭 Issue）' : '只读模式（审核后手动关 Issue）';
+      tag.className = `tag ${state.hasGithubToken ? 'tag-ok' : 'tag-warn'}`;
+      if (clearBtn) clearBtn.style.display = state.hasGithubToken ? 'inline-flex' : 'none';
+    }
+
     async function loadFriends() {
       const data = await api('/api/friends');
       state.friends = data.friends || [];
       state.hasGithubToken = Boolean(data.hasGithubToken);
-      const tag = $('#token-status-tag');
-      tag.textContent = state.hasGithubToken ? 'Token 已配置（可自动关闭 Issue）' : '只读模式（审核后手动关 Issue）';
-      tag.className = `tag ${state.hasGithubToken ? 'tag-ok' : 'tag-warn'}`;
+      updateTokenBadge();
       renderFriends();
     }
 
     async function loadApplications() {
       const listEl = $('#apps-list');
-      listEl.innerHTML = '<div class="empty">正在拉取 GitHub friend-link 申请队列…</div>';
+      listEl.innerHTML = '<div class="empty">正在拉取 GitHub 友链申请队列…</div>';
       try {
         const data = await api('/api/friends/applications');
         state.applications = data.applications || [];
         state.hasGithubToken = Boolean(data.hasGithubToken);
+        updateTokenBadge();
         const pendingCount = state.applications.filter((a) => !a.alreadyApproved).length;
         const badge = $('#badge-apps');
         badge.textContent = pendingCount;
@@ -1317,40 +1335,67 @@
 
     function renderApplications() {
       const el = $('#apps-list');
-      if (!state.applications.length) {
-        el.innerHTML = '<div class="empty">目前没有待审核的友链申请 Issue。</div>';
-        return;
-      }
-      el.innerHTML = `<div class="grid-2">${state.applications.map((app, idx) => {
-        const e = app.entry || {};
-        return `
-          <div class="subcard" data-app-idx="${idx}">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0">
-                ${e.avatar ? `<img class="avatar" src="${esc(e.avatar)}" alt="${esc(e.name)}" onerror="this.style.display='none'" />` : `<div class="avatar">${esc((e.name||'?').slice(0,1).toUpperCase())}</div>`}
-                <div style="min-width:0">
-                  <div style="font-weight:650;font-size:14px">#${app.issueNumber} · ${esc(e.name)}</div>
-                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">@${esc(app.author)} · ${esc((app.createdAt||'').slice(0,10))}</div>
+      const pending = state.applications
+        .map((app, idx) => ({ app, idx }))
+        .filter(({ app }) => !app.alreadyApproved);
+      const approvedOpen = state.applications
+        .map((app, idx) => ({ app, idx }))
+        .filter(({ app }) => app.alreadyApproved);
+
+      const pendingHtml = pending.length
+        ? `<div class="grid-2">${pending.map(({ app, idx }) => {
+            const e = app.entry || {};
+            return `
+              <div class="subcard" data-app-idx="${idx}">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    ${e.avatar ? `<img class="avatar" src="${esc(e.avatar)}" alt="${esc(e.name)}" onerror="this.style.display='none'" />` : `<div class="avatar">${esc((e.name||'?').slice(0,1).toUpperCase())}</div>`}
+                    <div style="min-width:0">
+                      <div style="font-weight:650;font-size:14px">#${app.issueNumber} · ${esc(e.name)}</div>
+                      <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">@${esc(app.author)} · ${esc((app.createdAt||'').slice(0,10))}</div>
+                    </div>
+                  </div>
+                  ${app.valid ? '<span class="tag tag-warn">待审核</span>' : '<span class="tag" style="color:var(--danger)">字段待补</span>'}
                 </div>
-              </div>
-              ${app.alreadyApproved ? '<span class="tag tag-ok">已收录</span>' : app.valid ? '<span class="tag tag-warn">待审核</span>' : '<span class="tag" style="color:var(--danger)">字段待补</span>'}
+                <div class="field"><label>SITE NAME</label><input class="input" data-af="name" value="${esc(e.name)}" /></div>
+                <div class="field"><label>URL</label><input class="input" data-af="url" value="${esc(e.url)}" style="font-family:var(--font-mono)" /></div>
+                <div class="field"><label>DESCRIPTION</label><textarea class="textarea" rows="2" data-af="description">${esc(e.description)}</textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <div class="field"><label>AVATAR</label><input class="input" data-af="avatar" value="${esc(e.avatar || '')}" /></div>
+                  <div class="field"><label>RSS</label><input class="input" data-af="rss" value="${esc(e.rss || '')}" /></div>
+                </div>
+                <div class="field"><label>TAGS（逗号分隔）</label><input class="input" data-af="tags" value="${esc((e.tags || []).join(', '))}" /></div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px">
+                  <button class="btn btn-success btn-sm" data-approve-idx="${idx}">通过并收录</button>
+                  <button class="btn btn-danger btn-sm" data-reject-idx="${idx}">拒绝 / 关闭</button>
+                  <a class="btn btn-sm" href="${esc(e.url)}" target="_blank" rel="noreferrer">访问站点 ↗</a>
+                  <a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">原 Issue ↗</a>
+                </div>
+              </div>`;
+          }).join('')}</div>`
+        : '<div class="empty">目前没有待审核的新申请。</div>';
+
+      const collapsedHtml = approvedOpen.length
+        ? `<details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-canvas);padding:10px 14px">
+            <summary style="cursor:pointer;font-size:12px;color:var(--text-muted);user-select:none">
+              已有 <strong style="color:var(--success)">${approvedOpen.length}</strong> 条已收录友链的原 GitHub Issue 尚未关闭（点击展开处理）
+            </summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+              ${approvedOpen.map(({ app, idx }) => `
+                <div class="status-row">
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                    <strong style="color:var(--success)">#${app.issueNumber}</strong> · ${esc(app.entry?.name || app.issueTitle)}
+                  </span>
+                  <div style="display:flex;gap:6px;flex-shrink:0">
+                    ${state.hasGithubToken ? `<button class="btn btn-success btn-sm" data-close-approved-idx="${idx}">自动回复并关闭</button>` : ''}
+                    <a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">原 Issue ↗</a>
+                  </div>
+                </div>`).join('')}
             </div>
-            <div class="field"><label>SITE NAME</label><input class="input" data-af="name" value="${esc(e.name)}" /></div>
-            <div class="field"><label>URL</label><input class="input" data-af="url" value="${esc(e.url)}" style="font-family:var(--font-mono)" /></div>
-            <div class="field"><label>DESCRIPTION</label><textarea class="textarea" rows="2" data-af="description">${esc(e.description)}</textarea></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-              <div class="field"><label>AVATAR</label><input class="input" data-af="avatar" value="${esc(e.avatar || '')}" /></div>
-              <div class="field"><label>RSS</label><input class="input" data-af="rss" value="${esc(e.rss || '')}" /></div>
-            </div>
-            <div class="field"><label>TAGS（逗号分隔）</label><input class="input" data-af="tags" value="${esc((e.tags || []).join(', '))}" /></div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px">
-              <button class="btn btn-success btn-sm" data-approve-idx="${idx}">通过并收录</button>
-              <button class="btn btn-danger btn-sm" data-reject-idx="${idx}">拒绝 / 关闭</button>
-              <a class="btn btn-sm" href="${esc(e.url)}" target="_blank" rel="noreferrer">访问站点 ↗</a>
-              <a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">原 Issue ↗</a>
-            </div>
-          </div>`;
-      }).join('')}</div>`;
+          </details>`
+        : '';
+
+      el.innerHTML = pendingHtml + collapsedHtml;
 
       const collectAppEntry = (idx) => {
         const card = document.querySelector(`[data-app-idx="${idx}"]`);
@@ -1371,8 +1416,17 @@
             });
             state.friends = res.friends;
             renderFriends();
-            toast(res.issueNote || '已通过并写入 friends.json', 'ok');
-            await loadApplications();
+            if (res.issueClosed) {
+              state.applications = state.applications.filter((a) => a.issueNumber !== app.issueNumber);
+            } else {
+              state.applications[idx].alreadyApproved = true;
+            }
+            const nextPending = state.applications.filter((a) => !a.alreadyApproved).length;
+            const badge = $('#badge-apps');
+            badge.textContent = nextPending;
+            badge.className = `pill-count ${nextPending > 0 ? 'hot' : ''}`;
+            renderApplications();
+            toast(res.issueNote || '已通过并移入下方已收录名单', 'ok');
             loadGitStatus();
           } catch (err) { toast(err.message, 'err'); }
         });
@@ -1397,6 +1451,30 @@
               await loadApplications();
             }
           } catch (err) { toast(err.message, 'err'); }
+        });
+      });
+
+      $$('[data-close-approved-idx]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const idx = Number(btn.dataset.closeApprovedIdx);
+          const app = state.applications[idx];
+          btn.disabled = true;
+          try {
+            const res = await api('/api/friends/close-approved', {
+              method: 'POST',
+              body: JSON.stringify({ issueNumber: app.issueNumber, name: app.entry?.name }),
+            });
+            if (res.needToken) {
+              window.open(res.issueUrl, '_blank', 'noopener,noreferrer');
+              toast(res.message, 'ok');
+            } else {
+              toast(res.message, 'ok');
+              await loadApplications();
+            }
+          } catch (err) {
+            toast(err.message, 'err');
+            btn.disabled = false;
+          }
         });
       });
     }
@@ -1438,6 +1516,44 @@
       });
     }
     $('#btn-refresh-apps').addEventListener('click', loadApplications);
+    $('#btn-toggle-token-panel').addEventListener('click', () => {
+      const panel = $('#token-config-panel');
+      panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    });
+    $('#btn-save-token').addEventListener('click', async () => {
+      const inp = $('#input-github-token');
+      const token = (inp.value || '').trim();
+      if (!token) { toast('请先粘贴 GitHub Token', 'err'); return; }
+      const btn = $('#btn-save-token');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/settings/token', {
+          method: 'POST',
+          body: JSON.stringify({ token }),
+        });
+        inp.value = '';
+        state.hasGithubToken = Boolean(res.hasGithubToken);
+        updateTokenBadge();
+        renderApplications();
+        $('#token-config-panel').style.display = 'none';
+        toast(res.message, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally { btn.disabled = false; }
+    });
+    $('#btn-clear-token').addEventListener('click', async () => {
+      if (!confirm('确定清除本地 .env.local 中的 GITHUB_TOKEN 吗？')) return;
+      try {
+        const res = await api('/api/settings/token', {
+          method: 'POST',
+          body: JSON.stringify({ token: '' }),
+        });
+        state.hasGithubToken = false;
+        updateTokenBadge();
+        renderApplications();
+        toast(res.message, 'ok');
+      } catch (err) { toast(err.message, 'err'); }
+    });
     $('#btn-add-friend').addEventListener('click', () => {
       collectFriendsFromDom();
       state.friends.push({ id: '', name: '', url: 'https://', description: '', tags: [] });
