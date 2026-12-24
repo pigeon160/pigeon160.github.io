@@ -6,7 +6,7 @@ import LightsOutGame from '@/components/interactive/lights-out/LightsOutGame';
 import MobiusGame from '@/components/interactive/nt/mobius/MobiusGame';
 
 export async function getStaticPaths() {
-  const labs = await getCollection('lab');
+  const labs = await getCollection('lab', ({ data }) => !data.draft);
   return labs.map((entry) => ({
     params: { id: entry.id },
     props: { entry },

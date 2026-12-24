@@ -16,7 +16,7 @@ const [notes, writing, garden, media, projects, lab] = await Promise.all([
   getCollection('garden', ({ data }) => !data.draft),
   getCollection('media'),
   getCollection('projects', ({ data }) => !data.draft),
-  getCollection('lab'),
+  getCollection('lab', ({ data }) => !data.draft),
 ]);
 
 const sortedNotes = [...notes].sort(

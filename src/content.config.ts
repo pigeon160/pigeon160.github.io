@@ -80,6 +80,7 @@ const lab = defineCollection({
     storageKey: z.string(),
     relatedNote: reference('notes').optional(),
     pubDate: z.coerce.date(),
+    draft: z.boolean().optional().default(false),
   }),
 });
 

@@ -27,7 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
     getCollection('notes', ({ data }) => !data.draft),
     getCollection('writing', ({ data }) => !data.draft),
     getCollection('projects', ({ data }) => !data.draft),
-    getCollection('lab'),
+    getCollection('lab', ({ data }) => !data.draft),
   ]);
 
   const staticRoutes: SitemapEntry[] = [
