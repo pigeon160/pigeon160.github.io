@@ -120,14 +120,18 @@ export function formatSubscript(n: number): string {
     .join('');
 }
 
+export function maxCutsForScale(scale: GameScale): number {
+  return scale === 8 ? 2 : 1;
+}
+
 export function defaultCutsForScale(scale: GameScale): number[] {
   return scale === 8 ? [2, 4] : [2];
 }
 
 export function validateConfig(cfg: GameConfig): { ok: boolean; error?: string } {
-  const reqCuts = cfg.scale === 8 ? 2 : 1;
-  if (cfg.cuts.length !== reqCuts) {
-    return { ok: false, error: `请选择正好 ${reqCuts} 个中间控制室位置。` };
+  const maxCuts = maxCutsForScale(cfg.scale);
+  if (cfg.cuts.length > maxCuts) {
+    return { ok: false, error: `最多只能选择 ${maxCuts} 个中间控制室位置。` };
   }
   const seen = new Set<number>();
   for (let i = 0; i < cfg.cuts.length; i++) {
@@ -513,8 +517,8 @@ export function createInitialGame(cfg: GameConfig, rng: () => number = Math.rand
       ...baseState,
       draftKeys: buildDefaultNemoDraft(totalO, totalA),
       pendingCurtain: {
-        title: '请将设备交给【尼莫（进攻方）】',
-        desc: `请秘密排定全部 ${totalLocks} 道常规密钥（${totalO}O + ${totalA}A）。排定后将交回给阿伦。`,
+        title: '请将设备交给【进攻方】',
+        desc: `请秘密排定全部 ${totalLocks} 道常规密钥（${totalO}O + ${totalA}A）。排定后将交回给防守方。`,
       },
     };
   }
@@ -601,8 +605,8 @@ export function submitNemoHotseat(state: GameState, rng: () => number = Math.ran
     phase: 'allen-place',
     draftLocks: buildDefaultAllenDraft(state),
     pendingCurtain: {
-      title: '请将设备交回【阿伦（防守方）】',
-      desc: `尼莫已排定密钥。现在轮到你从 C${formatSubscript(state.nemoArrangeNode)} 出发布置下一段锁。`,
+      title: '请将设备交回【防守方】',
+      desc: `进攻方已排定密钥。现在轮到你从 C${formatSubscript(state.nemoArrangeNode)} 出发布置下一段锁。`,
     },
   };
 
@@ -656,7 +660,7 @@ export function submitAllenSegment(state: GameState, rng: () => number = Math.ra
       logs,
       phase: 'finished',
       winner: 'allen',
-      endSummary: `在第 ${simRes.locksOpened + 1} 道锁前，尼莫的全部 ${state.totalLocks} 道常规密钥已耗尽！`,
+      endSummary: `在第 ${simRes.locksOpened + 1} 道锁前，进攻方的全部 ${state.totalLocks} 道常规密钥已耗尽！`,
     };
   }
 
@@ -666,7 +670,7 @@ export function submitAllenSegment(state: GameState, rng: () => number = Math.ra
   if (currentNode === state.totalLocks) {
     const nemoText =
       state.mode === 'hotseat'
-        ? `全部 ${state.totalLocks} 道锁已解开，终端亮出 ${sym}。阿伦可在走出终点控制室前发动回溯。`
+        ? `全部 ${state.totalLocks} 道锁已解开，终端亮出 ${sym}。防守方可在离开终点控制室前发动回溯。`
         : `全部 ${state.totalLocks} 道锁都开了，屏幕上悬着一枚 ${sym}。要走出这扇门认输，还是踩上绿光地板回溯？`;
     return {
       ...state,
@@ -796,8 +800,8 @@ export function triggerRewind(
       nemoArrangeNode: targetNode,
       draftKeys: buildDefaultNemoDraft(remO, remA),
       pendingCurtain: {
-        title: '请将设备交给【尼莫（进攻方）】',
-        desc: `阿伦刚刚回溯到了 C${formatSubscript(targetNode)}！你已得知此事，现在可以暗中重排剩余的 ${remO}O + ${remA}A 密钥。`,
+        title: '请将设备交给【进攻方】',
+        desc: `防守方刚刚回溯到了 C${formatSubscript(targetNode)}！你已得知此事，现在可以暗中重排剩余的 ${remO}O + ${remA}A 密钥。`,
       },
     };
   }
@@ -841,7 +845,7 @@ export function forfeitAtCorridor(state: GameState): GameState {
     ...state,
     phase: 'finished',
     winner: 'nemo',
-    endSummary: `全部 ${state.totalLocks} 道锁已被解开（终点屏显 ${state.lastSymbol ?? '0'}），且阿伦走出了最终控制室，尼莫接管基座。`,
+    endSummary: `全部 ${state.totalLocks} 道锁已被解开（终点屏显 ${state.lastSymbol ?? '0'}），防守方放弃回溯并离开控制室，进攻方获胜。`,
   };
 }
 

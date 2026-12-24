@@ -9,6 +9,7 @@ import {
   getAvailableEndRewindNodes,
   getEarlierRewindNodes,
   getRemainingResources,
+  maxCutsForScale,
   recordGameStats,
   shuffleNemoDraft,
   submitAllenSegment,
@@ -32,17 +33,17 @@ export interface EightfoldSundialGameProps {
 const MODE_OPTIONS: ReadonlyArray<{ value: GameMode; title: string; desc: string }> = [
   {
     value: 'ai-psych',
-    title: '人机对战 · 狡黠尼莫',
-    desc: '本地博弈论引擎 + 习惯反制与第 8 章心理战嘴炮干扰',
+    title: '人机对战 · 狡黠 AI',
+    desc: '本地博弈论引擎 + 习惯反制与心理干扰台词',
   },
   {
     value: 'ai-nash',
-    title: '人机对战 · 理性尼莫',
+    title: '人机对战 · 理性 AI',
     desc: '纯零和博弈混合策略纳什均衡，冷酷无偏',
   },
   {
     value: 'hotseat',
-    title: '双人同屏热座（阿伦 vs 尼莫）',
+    title: '双人同屏热座（防守方 vs 进攻方）',
     desc: '轮流操作，自动弹出防偷窥屏风交接页',
   },
 ];
@@ -50,13 +51,13 @@ const MODE_OPTIONS: ReadonlyArray<{ value: GameMode; title: string; desc: string
 const SCALE_OPTIONS: ReadonlyArray<{ value: GameScale; title: string; desc: string }> = [
   {
     value: 8,
-    title: '8 锁标准版（还原小说）',
-    desc: '5S+3P vs 5O+3A，开 2 个额外控制室，三级嵌套回溯',
+    title: '8 锁标准版（经典对局）',
+    desc: '5S+3P vs 5O+3A，最多可选 2 个中间控制室（三级嵌套回溯）',
   },
   {
     value: 6,
     title: '6 锁快棋入门版（5 分钟一局）',
-    desc: '4S+2P vs 4O+2A，开 1 个额外控制室，两级嵌套回溯',
+    desc: '4S+2P vs 4O+2A，最多可选 1 个中间控制室（两级嵌套回溯）',
   },
 ];
 
@@ -90,7 +91,7 @@ function NemoHologram({ darkCorridor }: { darkCorridor: boolean }) {
       viewBox="0 0 80 104"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="尼莫几何全息影像"
+      aria-label="对手全息影像"
       style={{ opacity: 0.92 }}
     >
       <circle cx="40" cy="24" r="13" stroke="currentColor" strokeWidth="1.6" fill="currentColor" fillOpacity="0.09" />
@@ -164,16 +165,13 @@ export default function EightfoldSundialGame({
   };
 
   const handleCutToggle = (pos: number) => {
-    const reqCuts = config.scale === 8 ? 2 : 1;
+    const maxCuts = maxCutsForScale(config.scale);
     setConfig((prev) => {
       if (prev.cuts.includes(pos)) {
-        if (prev.cuts.length > 1) {
-          return { ...prev, cuts: prev.cuts.filter((x) => x !== pos) };
-        }
-        return prev;
+        return { ...prev, cuts: prev.cuts.filter((x) => x !== pos) };
       }
       const next = [...prev.cuts];
-      if (next.length >= reqCuts) next.shift();
+      if (next.length >= maxCuts) next.shift();
       next.push(pos);
       next.sort((a, b) => a - b);
       return { ...prev, cuts: next };
@@ -204,6 +202,13 @@ export default function EightfoldSundialGame({
 
   const curNode = game ? game.nodes[game.segIndex] : 0;
   const bestForScale = stats.bestAllenTimelines[config.scale];
+  const maxCuts = maxCutsForScale(config.scale);
+  const splitLengths = useMemo(() => {
+    const pts = [0, ...[...config.cuts].sort((a, b) => a - b), config.scale];
+    const lens: number[] = [];
+    for (let i = 0; i < pts.length - 1; i++) lens.push(pts[i + 1] - pts[i]);
+    return lens;
+  }, [config.cuts, config.scale]);
 
   return (
     <div
@@ -231,7 +236,7 @@ export default function EightfoldSundialGame({
                 isCorridorDark ? 'text-slate-400' : 'text-[var(--text-muted)]',
               ].join(' ')}
             >
-              THE SILENT ERA // LOCK &amp; KEY DUEL
+              ZERO-SUM // LOCK &amp; KEY DUEL
             </span>
           </div>
         </div>
@@ -361,12 +366,18 @@ export default function EightfoldSundialGame({
           {/* Cut Selector */}
           <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-4">
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-              3. 控制室切分位置（点击切换中间控制室落点）
+              3. 控制室切分位置（点击选中或取消）
             </h3>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {config.scale === 8
-                ? '8 锁标准版：请选择 2 个中间控制室位置（默认 C₂ 与 C₄，即 2 / 2 / 4 切分）。'
-                : '6 锁快棋版：请选择 1 个中间控制室位置（默认 C₂，即 2 / 4 切分）。'}
+              最多可选 {maxCuts} 个中间控制室（可只选 1 个或不选）· 当前已选{' '}
+              <span className="font-mono font-semibold text-[var(--text-primary)]">
+                {config.cuts.length}/{maxCuts}
+              </span>{' '}
+              · 切分：
+              <span className="font-mono text-[var(--text-primary)]">
+                {splitLengths.join(' / ')}
+              </span>
+              {config.cuts.length === 0 && '（直通终点）'}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-xs">
               <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-[var(--text-muted)]">
@@ -456,7 +467,7 @@ export default function EightfoldSundialGame({
                 时间线 #{game.timeline} · 当前节点 C{formatSubscript(curNode)}
               </span>
               <span className={isCorridorDark ? 'text-slate-400' : 'text-[var(--text-secondary)]'}>
-                阿伦剩余锁：{rem.remS}S + {rem.remP}P
+                防守方剩余锁：{rem.remS}S + {rem.remP}P
               </span>
             </div>
 
@@ -547,9 +558,9 @@ export default function EightfoldSundialGame({
                 </span>
                 <span className={isCorridorDark ? 'text-emerald-300/90' : 'text-[var(--text-muted)]'}>
                   {game.phase === 'nemo-place'
-                    ? '进攻方 // NEMO'
+                    ? '进攻方 // ATTACKER'
                     : game.phase === 'allen-place'
-                      ? '防守方 // ALLEN'
+                      ? '防守方 // DEFENDER'
                       : 'TIME REWIND // 1/4 GREEN'}
                 </span>
               </div>
@@ -571,7 +582,7 @@ export default function EightfoldSundialGame({
                       isCorridorDark ? 'text-slate-400' : 'text-[var(--text-muted)]',
                     ].join(' ')}
                   >
-                    NEMO // HOLOGRAM
+                    {game.mode === 'hotseat' ? 'SYSTEM // CONSOLE' : 'OPPONENT // AI'}
                   </div>
                   <p className={isCorridorDark ? 'leading-relaxed text-slate-200' : 'leading-relaxed text-[var(--text-primary)]'}>
                     {game.nemoText}
@@ -613,10 +624,10 @@ export default function EightfoldSundialGame({
                   </div>
                   <div className={isCorridorDark ? 'text-xs text-slate-400' : 'text-xs text-[var(--text-muted)]'}>
                     {game.lastSymbol === '+'
-                      ? '剩余锁数 > 剩余常规密钥数（阿伦占优）'
+                      ? '剩余锁数 > 剩余常规密钥数（防守方占优）'
                       : game.lastSymbol === '0'
                         ? '剩余锁数 = 剩余常规密钥数（消耗持平）'
-                        : '剩余锁数 < 剩余常规密钥数（尼莫的 A 已白吞 S）'}
+                        : '剩余锁数 < 剩余常规密钥数（进攻方 A 钥已白吞 S 锁）'}
                   </div>
                 </div>
               )}
@@ -663,7 +674,7 @@ export default function EightfoldSundialGame({
                       onClick={() => setGame((prev) => (prev ? submitNemoHotseat(prev) : null))}
                       className="kinetic-btn cursor-pointer rounded-xl border border-[var(--accent)] bg-[var(--accent)] px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
                     >
-                      锁定密钥顺序并交回阿伦
+                      锁定密钥顺序并交回防守方
                     </button>
                   </div>
                 </div>
@@ -875,7 +886,7 @@ export default function EightfoldSundialGame({
                 game.winner === 'allen' ? 'text-[var(--success)]' : 'text-[var(--signal)]',
               ].join(' ')}
             >
-              {game.winner === 'allen' ? '阿伦获胜 · 踏出大门' : '尼莫获胜 · 接管基座'}
+              {game.winner === 'allen' ? '防守方获胜 · 守住防线' : '进攻方获胜 · 击穿防线'}
             </h3>
             <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--text-secondary)]">
               {game.endSummary}
@@ -901,8 +912,8 @@ export default function EightfoldSundialGame({
                   <tr>
                     <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">时间线</th>
                     <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">节点 / 动作</th>
-                    <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">阿伦布锁</th>
-                    <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">尼莫真实密钥</th>
+                    <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">防守方布锁</th>
+                    <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">进攻方真实密钥</th>
                     <th className="border-b border-[var(--border-subtle)] px-3 py-2 font-medium">屏幕符号</th>
                   </tr>
                 </thead>
@@ -952,7 +963,7 @@ export default function EightfoldSundialGame({
               </button>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              改编自硬核时间回溯智斗小说《大寂静纪元：镜面孤岛与八重日晷》（明牌双能力对战规则）。
+              双人非对称信息零和博弈小游戏：防守方布锁与发动时间回溯，进攻方排定密钥并在察觉回溯后重排剩余密钥。
             </p>
             <div className="mt-3 overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full border-collapse text-left text-xs">
@@ -965,22 +976,22 @@ export default function EightfoldSundialGame({
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-secondary)]">
                   <tr>
-                    <td className="px-3 py-2">防守方（阿伦）</td>
+                    <td className="px-3 py-2">防守方</td>
                     <td className="px-3 py-2 font-mono font-bold text-[var(--text-primary)]">S（普通锁）</td>
                     <td className="px-3 py-2">O 与 A 均可开启。</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-2">防守方（阿伦）</td>
+                    <td className="px-3 py-2">防守方</td>
                     <td className="px-3 py-2 font-mono font-bold text-[var(--signal)]">P（拦截锁）</td>
                     <td className="px-3 py-2">O 可开并消耗；<strong>A 打不开且立刻被格式化</strong>，顺延试下一把密钥。</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-2">进攻方（尼莫）</td>
+                    <td className="px-3 py-2">进攻方</td>
                     <td className="px-3 py-2 font-mono font-bold text-[var(--text-primary)]">O（常规钥）</td>
                     <td className="px-3 py-2">通开 S 与 P，用一次即格式化。</td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-2">进攻方（尼莫）</td>
+                    <td className="px-3 py-2">进攻方</td>
                     <td className="px-3 py-2 font-mono font-bold text-[var(--signal)]">A（常规钥）</td>
                     <td className="px-3 py-2"><strong>开 S 不消耗</strong>；撞上 P 时格式化。</td>
                   </tr>
@@ -989,21 +1000,21 @@ export default function EightfoldSundialGame({
             </div>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <li>
-                <strong className="text-[var(--text-primary)]">胜负判定</strong>：在全部锁被打开之前耗光尼莫全部常规密钥（屏幕显 <strong>+</strong>），阿伦胜；全部锁被打开且无可用回溯（屏幕显 <strong>0</strong> 或 <strong>−</strong>），尼莫胜。
+                <strong className="text-[var(--text-primary)]">胜负判定</strong>：在全部锁被打开之前耗光进攻方全部常规密钥（屏幕显 <strong>+</strong>），防守方胜；全部锁被打开且无可用回溯（屏幕显 <strong>0</strong> 或 <strong>−</strong>），进攻方胜。
               </li>
               <li>
                 <strong className="text-[var(--text-primary)]">屏幕差额符号</strong>：每抵达一个控制室，屏幕只比较「剩余锁数」与「剩余常规密钥数」：<strong>+</strong>（锁多）、<strong>0</strong>（相等）、<strong>−</strong>（钥多），不显示具体整数。
               </li>
               <li>
-                <strong className="text-[var(--text-primary)]">时间回溯与明牌改密钥</strong>：到达终点控制室若未获胜（或中途控制室主动提前回溯），阿伦可选择任意一个<strong>绿灯（可用）</strong>控制室发动回溯：
+                <strong className="text-[var(--text-primary)]">时间回溯与重排密钥</strong>：到达终点控制室若未获胜（或中途控制室主动提前回溯），防守方可选择任意一个<strong>绿灯（可用）</strong>控制室发动回溯：
                 <ol className="mt-1 list-decimal space-y-1 pl-5 text-[var(--text-muted)]">
                   <li>该控制室变为<strong>已用（灰锁）</strong>，但其<strong>之后</strong>的所有控制室随时间倒流<strong>重新亮回绿灯</strong>（嵌套重置）；</li>
-                  <li>阿伦撤回并重布该节点之后的锁；</li>
-                  <li>尼莫得知阿伦动用了能力，<strong>可以暗中重排该节点之后的所有剩余密钥</strong>。</li>
+                  <li>防守方撤回并重布该节点之后的锁；</li>
+                  <li>进攻方察觉回溯后，<strong>可以暗中重排该节点之后的所有剩余密钥</strong>。</li>
                 </ol>
               </li>
               <li>
-                <strong className="text-[var(--text-primary)]">关于尼莫 AI</strong>：完全在浏览器本地离线运行，使用零和博弈 Fictitious Play 迭代求解器实时计算当前残局的最优混合策略权重，无需联网或外部 API。
+                <strong className="text-[var(--text-primary)]">关于本地 AI</strong>：完全在浏览器本地离线运行，使用零和博弈 Fictitious Play 迭代求解器实时计算当前残局的最优混合策略权重，无需联网或外部 API。
               </li>
             </ul>
           </div>

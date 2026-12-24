@@ -14,7 +14,6 @@ import {
   solveMixedStrategy,
   submitAllenSegment,
   submitNemoHotseat,
-  toggleAllenDraftSlot,
   toggleNemoDraftSlot,
   triggerRewind,
   validateConfig,
@@ -31,17 +30,8 @@ function makeRng(seed: number): () => number {
 }
 
 function setDraftLocks(state: GameState, target: string): GameState {
-  let cur = state;
   const chars = target.split('') as LockChar[];
-  // Toggle until matching, keeping S/P counts balanced
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < chars.length; i++) {
-      if (cur.draftLocks[i] !== chars[i]) {
-        cur = toggleAllenDraftSlot(cur, i);
-      }
-    }
-  }
-  return cur;
+  return { ...state, draftLocks: chars };
 }
 
 describe('Eightfold Sundial engine — core simulation & symbols', () => {
@@ -95,13 +85,52 @@ describe('Eightfold Sundial engine — core simulation & symbols', () => {
     expect(diffSymbol(1, 2).charCodeAt(0)).toBe(0x2212);
   });
 
-  it('validates 8-lock and 6-lock cut configurations', () => {
+  it('validates 8-lock (0..2 cuts) and 6-lock (0..1 cut) configurations', () => {
+    expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [] }).ok).toBe(true);
+    expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [3] }).ok).toBe(true);
     expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [2, 4] }).ok).toBe(true);
-    expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [2] }).ok).toBe(false);
+    expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [2, 4, 6] }).ok).toBe(false);
     expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [2, 2] }).ok).toBe(false);
     expect(validateConfig({ mode: 'ai-nash', scale: 8, cuts: [0, 4] }).ok).toBe(false);
+    expect(validateConfig({ mode: 'ai-nash', scale: 6, cuts: [] }).ok).toBe(true);
     expect(validateConfig({ mode: 'ai-nash', scale: 6, cuts: [2] }).ok).toBe(true);
     expect(validateConfig({ mode: 'ai-nash', scale: 6, cuts: [2, 4] }).ok).toBe(false);
+  });
+
+  it('supports 8-lock games with only 1 intermediate control room or 0 (direct)', () => {
+    const rng = makeRng(777);
+
+    // 1 intermediate control room: [0, 3, 8]
+    let st1 = createInitialGame({ mode: 'ai-nash', scale: 8, cuts: [3] }, rng);
+    expect(st1.nodes).toEqual([0, 3, 8]);
+    st1 = {
+      ...st1,
+      fullKeys: ['O', 'O', 'O', 'O', 'O', 'A', 'A', 'A'],
+      checkpoints: { 0: { placedLocks: [], keysUsedCount: 0, lockedKeysPrefix: [], lastSymbol: null } },
+    };
+    st1 = submitAllenSegment(setDraftLocks(st1, 'PPP'), rng);
+    expect(st1.nodes[st1.segIndex]).toBe(3);
+    st1 = submitAllenSegment(setDraftLocks(st1, 'SSSSS'), rng);
+    expect(st1.phase).toBe('corridor-end');
+    expect(getAvailableEndRewindNodes(st1)).toEqual([0, 3]);
+    st1 = triggerRewind(st1, 3, rng);
+    expect(st1.rewindAvail[3]).toBe(false);
+    expect(st1.placedLocks.length).toBe(3);
+
+    // 0 intermediate control rooms: [0, 8]
+    let st0 = createInitialGame({ mode: 'ai-nash', scale: 8, cuts: [] }, rng);
+    expect(st0.nodes).toEqual([0, 8]);
+    st0 = {
+      ...st0,
+      fullKeys: ['O', 'O', 'O', 'O', 'O', 'A', 'A', 'A'],
+      checkpoints: { 0: { placedLocks: [], keysUsedCount: 0, lockedKeysPrefix: [], lastSymbol: null } },
+    };
+    st0 = submitAllenSegment(setDraftLocks(st0, 'PPPSSSSS'), rng);
+    expect(st0.phase).toBe('corridor-end');
+    expect(getAvailableEndRewindNodes(st0)).toEqual([0]);
+    st0 = triggerRewind(st0, 0, rng);
+    expect(st0.rewindAvail[0]).toBe(false);
+    expect(st0.placedLocks.length).toBe(0);
   });
 });
 
