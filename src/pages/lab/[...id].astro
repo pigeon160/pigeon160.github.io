@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import CanvasLayout from '@/layouts/CanvasLayout.astro';
+import EightfoldSundialGame from '@/components/interactive/eightfold-sundial/EightfoldSundialGame';
 import LightsOutGame from '@/components/interactive/lights-out/LightsOutGame';
 import MobiusGame from '@/components/interactive/nt/mobius/MobiusGame';
 
@@ -29,6 +30,9 @@ const { Content } = await render(entry);
     )}
     {entry.id === 'mobius-tactics' && (
       <MobiusGame client:load mode="full" storageKey={entry.data.storageKey} />
+    )}
+    {entry.id === 'eightfold-sundial' && (
+      <EightfoldSundialGame client:load mode="full" storageKey={entry.data.storageKey} />
     )}
 
     <div class="prose-tech w-full max-w-2xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 text-sm">
