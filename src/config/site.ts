@@ -3,6 +3,7 @@ export interface SiteConfig {
   author: string;
   tagline: string;
   description: string;
+  avatar: string;
   url: string;
   repoUrl: string;
   locale: string;
@@ -17,7 +18,8 @@ export const SITE: SiteConfig = {
   name: 'pigeon的拟态日常',
   author: 'Pigeon',
   tagline: '算法竞赛 · 数论交互 · 静态数字花园',
-  description: '折腾算法竞赛、数论交互实验与技术笔记的个人博客与实验室。',
+  description: '请输入文本',
+  avatar: '/avatar.jpg',
   url: 'https://pigeon-blog-4es.pages.dev',
   repoUrl: 'https://github.com/pigeon160/pigeon160.github.io',
   locale: 'zh-CN',

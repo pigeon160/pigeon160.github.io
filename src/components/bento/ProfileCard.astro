@@ -17,11 +17,13 @@ const hasSocial = Boolean(githubUrl || emailAddr);
     </div>
 
     <div class="mt-5 flex items-center gap-3.5">
-      <div
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-mono text-lg font-semibold text-[var(--accent)]"
-      >
-        λ
-      </div>
+      <img
+        src={SITE.avatar}
+        alt={SITE.name}
+        width="48"
+        height="48"
+        class="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] object-cover"
+      />
       <div class="min-w-0">
         <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">{SITE.name}</h1>
         <p class="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">

@@ -328,7 +328,7 @@ const issueQueueUrl = `${SITE.repoUrl}/issues?q=is%3Aissue+is%3Aopen`;
         <span>Site Card · 本站名片</span>
       </div>
 
-      <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5">
         <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
           <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点名称</dt>
           <dd class="mt-1 font-medium text-[var(--text-primary)]">{SITE.name}</dd>
@@ -344,6 +344,26 @@ const issueQueueUrl = `${SITE.repoUrl}/issues?q=is%3Aissue+is%3Aopen`;
         <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
           <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">站点简介</dt>
           <dd class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">{SITE.description}</dd>
+        </div>
+        <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
+          <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">头像地址</dt>
+          <dd class="mt-1 flex items-center gap-2">
+            <img
+              src={SITE.avatar}
+              alt={SITE.name}
+              width="20"
+              height="20"
+              class="h-5 w-5 shrink-0 rounded-md border border-[var(--border-subtle)] object-cover"
+            />
+            <a
+              href={`${SITE.url}${SITE.avatar}`}
+              target="_blank"
+              rel="noreferrer"
+              class="truncate font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
+            >
+              {SITE.url}{SITE.avatar}
+            </a>
+          </dd>
         </div>
         <div class="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-3">
           <dt class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">RSS 订阅</dt>

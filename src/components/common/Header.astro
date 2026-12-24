@@ -33,11 +33,13 @@ const navLinks = [
       href="/"
       class="kinetic-btn flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)]"
     >
-      <span
-        class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-mono text-xs font-semibold text-[var(--accent)]"
-      >
-        λ
-      </span>
+      <img
+        src={SITE.avatar}
+        alt=""
+        width="28"
+        height="28"
+        class="h-7 w-7 shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] object-cover"
+      />
       <span class="whitespace-nowrap">{SITE.name}</span>
     </a>
 
