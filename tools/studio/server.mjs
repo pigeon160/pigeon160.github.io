@@ -353,14 +353,25 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/friends/applications' && method === 'GET') {
       const issues = await githubRequest(
         'GET',
-        `/repos/${REPO_OWNER}/${REPO_NAME}/issues?labels=friend-link&state=open&per_page=50`
+        `/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=100`
       );
       const existing = readFriends();
       const existingUrls = new Set(existing.map((f) => f.url.replace(/\/$/, '').toLowerCase()));
       const existingIds = new Set(existing.map((f) => f.id));
 
+      const isFriendApplication = (it) => {
+        if (!it || it.pull_request) return false;
+        const labels = Array.isArray(it.labels) ? it.labels.map((l) => (typeof l === 'string' ? l : l?.name || '')) : [];
+        if (labels.includes('friend-link')) return true;
+        const title = String(it.title || '');
+        const body = String(it.body || '');
+        if (title.includes('友链申请')) return true;
+        if (body.includes('### 站点名称') && body.includes('### 站点链接')) return true;
+        return false;
+      };
+
       const applications = (Array.isArray(issues) ? issues : [])
-        .filter((it) => !it.pull_request)
+        .filter(isFriendApplication)
         .map((it) => {
           const parsed = parseFriendIssue(it);
           const normUrl = String(parsed.entry.url || '').replace(/\/$/, '').toLowerCase();
@@ -373,7 +384,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, {
         applications,
         hasGithubToken: Boolean(loadEnvLocalToken()),
-        issueQueueUrl: `${REPO_URL}/issues?q=is%3Aissue+label%3Afriend-link`,
+        issueQueueUrl: `${REPO_URL}/issues?q=is%3Aissue+is%3Aopen`,
       });
       return;
     }
