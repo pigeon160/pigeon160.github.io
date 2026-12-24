@@ -31,6 +31,7 @@ const PRIM_LATEX: Record<string, string> = {
   gcd: '\\gcd',
   lcm: '\\mathrm{lcm}',
   fib: '\\mathrm{Fib}',
+  pow2: '2',
 };
 
 function intExprToLatex(expr: IntExpr): string {
@@ -50,6 +51,8 @@ function intExprToLatex(expr: IntExpr): string {
       return `${intExprToLatex(expr.num)}/${intExprToLatex(expr.den)}`;
     case 'floorDiv':
       return `\\lfloor ${intExprToLatex(expr.num)}/${intExprToLatex(expr.den)} \\rfloor`;
+    case 'mod':
+      return `${intExprToLatex(expr.num)}\\bmod ${intExprToLatex(expr.den)}`;
     case 'min':
       return `\\min(${expr.args.map(intExprToLatex).join(',')})`;
     case 'gcd':
@@ -67,6 +70,8 @@ function guardToLatex(g: Guard): string {
   switch (g.kind) {
     case 'gcd_eq':
       return `\\gcd(${intExprToLatex(g.a)},${intExprToLatex(g.b)})=${intExprToLatex(g.value)}`;
+    case 'gcd_neq':
+      return `\\gcd(${intExprToLatex(g.a)},${intExprToLatex(g.b)})\\neq ${intExprToLatex(g.value)}`;
     case 'gcd_prime':
       return `\\gcd(${intExprToLatex(g.a)},${intExprToLatex(g.b)}) \\in \\mathbb{P}`;
     case 'divides':
@@ -144,6 +149,9 @@ function formatNodeLatex(node: SpnfNode): string {
       return `\\prod_{${node.variable} \\in \\mathbb{P}}^{${intExprToLatex(node.domain.to)}}`;
     }
     case 'prim':
+      if (node.fn === 'pow2' && node.args.length === 1) {
+        return `2^{${intExprToLatex(node.args[0])}}`;
+      }
       return `${PRIM_LATEX[node.fn] ?? node.fn}(${node.args.map(intExprToLatex).join(',')})`;
     case 'folded_conv':
     case 'folded_prod_conv':
@@ -162,6 +170,8 @@ function formatNodeLatex(node: SpnfNode): string {
       return formatPowLatex(node);
     case 'prod':
       return '\\prod';
+    case 'linear':
+      return '\\pm\\text{线性组合}';
   }
 }
 
@@ -229,6 +239,23 @@ export default function AstBreadcrumb({
               );
             })}
           </ol>
+
+          {root.kind === 'linear' && root.terms.length > 1 && (
+            <div className="inline-flex flex-wrap items-center gap-1 border-l border-[var(--border-subtle)] pl-2">
+              {root.terms.map((t, idx) => (
+                <button
+                  key={`${t.expr.id}-jump-${idx}`}
+                  type="button"
+                  onClick={() => onSelect(t.expr.id)}
+                  onMouseEnter={() => onHover?.(t.expr.id)}
+                  onMouseLeave={() => onHover?.(null)}
+                  className="cursor-pointer rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]"
+                >
+                  ↳ 第 {idx + 1} 项
+                </button>
+              ))}
+            </div>
+          )}
 
           {selectedPow && (
             <div className="inline-flex flex-wrap items-center gap-1 border-l border-[var(--border-subtle)] pl-2">

@@ -58,6 +58,7 @@ const PRIM_LATEX: Record<PrimFnName, string> = {
   gcd: '\\gcd',
   lcm: '\\mathrm{lcm}',
   fib: '\\mathrm{Fib}',
+  pow2: '2',
 };
 
 function intExprToLatex(expr: IntExpr, parentPrec = 0): string {
@@ -83,6 +84,10 @@ function intExprToLatex(expr: IntExpr, parentPrec = 0): string {
       return `\\frac{${intExprToLatex(expr.num, 0)}}{${intExprToLatex(expr.den, 0)}}`;
     case 'floorDiv':
       return `\\lfloor \\frac{${intExprToLatex(expr.num, 0)}}{${intExprToLatex(expr.den, 0)}} \\rfloor`;
+    case 'mod': {
+      const s = `${intExprToLatex(expr.num, 2)} \\bmod ${intExprToLatex(expr.den, 2)}`;
+      return parentPrec > 2 ? `(${s})` : s;
+    }
     case 'sqrt_floor':
       return `\\lfloor \\sqrt{${intExprToLatex(expr.arg, 0)}} \\rfloor`;
     case 'sum_pair_pow':
@@ -100,6 +105,8 @@ function guardToLatex(g: Guard): string {
   switch (g.kind) {
     case 'gcd_eq':
       return `\\gcd(${intExprToLatex(g.a)}, ${intExprToLatex(g.b)}) = ${intExprToLatex(g.value)}`;
+    case 'gcd_neq':
+      return `\\gcd(${intExprToLatex(g.a)}, ${intExprToLatex(g.b)}) \\neq ${intExprToLatex(g.value)}`;
     case 'gcd_prime':
       return `\\gcd(${intExprToLatex(g.a)}, ${intExprToLatex(g.b)}) \\in \\mathbb{P}`;
     case 'divides':
@@ -148,6 +155,16 @@ function exponentToLatex(exp: ExponentExpr): string {
 
 export function astToLatex(node: SpnfNode): string {
   switch (node.kind) {
+    case 'linear': {
+      if (node.terms.length === 0) return '0';
+      return node.terms
+        .map((t, idx) => {
+          const body = astToLatex(t.expr);
+          if (idx === 0) return t.sign === 1 ? body : `- ${body}`;
+          return t.sign === 1 ? `+ ${body}` : `- ${body}`;
+        })
+        .join(' ');
+    }
     case 'sum': {
       const guards = node.guards.length
         ? `${node.guards.map((g) => `[${guardToLatex(g)}]`).join(' ')} `
@@ -164,6 +181,9 @@ export function astToLatex(node: SpnfNode): string {
       if (node.factors.length === 0) return '1';
       return node.factors.map(astToLatex).join(' \\cdot ');
     case 'prim':
+      if (node.fn === 'pow2') {
+        return `2^{${intExprToLatex(node.args[0])}}`;
+      }
       return `${PRIM_LATEX[node.fn]}(${node.args.map((a) => intExprToLatex(a)).join(', ')})`;
     case 'folded_conv':
     case 'folded_prod_conv':
@@ -263,6 +283,9 @@ interface AstFeatures {
   foldedConvLabels: string[];
   primFns: Set<PrimFnName>;
   hasTwoParams: boolean;
+  hasLinear: boolean;
+  hasPow2: boolean;
+  hasModOrFloorMul: boolean;
 }
 
 function scanAstFeatures(root: SpnfRoot): AstFeatures {
@@ -282,6 +305,9 @@ function scanAstFeatures(root: SpnfRoot): AstFeatures {
     foldedConvLabels: [],
     primFns: new Set(),
     hasTwoParams: false,
+    hasLinear: root.kind === 'linear',
+    hasPow2: false,
+    hasModOrFloorMul: false,
   };
 
   const scanExpr = (expr: IntExpr) => {
@@ -293,11 +319,25 @@ function scanAstFeatures(root: SpnfRoot): AstFeatures {
         features.hasSqrtBound = true;
         scanExpr(expr.arg);
         return;
-      case 'add':
-      case 'sub':
       case 'mul':
+        if (
+          expr.left.kind === 'floorDiv' ||
+          expr.right.kind === 'floorDiv'
+        ) {
+          features.hasModOrFloorMul = true;
+        }
         scanExpr(expr.left);
         scanExpr(expr.right);
+        return;
+      case 'add':
+      case 'sub':
+        scanExpr(expr.left);
+        scanExpr(expr.right);
+        return;
+      case 'mod':
+        features.hasModOrFloorMul = true;
+        scanExpr(expr.num);
+        scanExpr(expr.den);
         return;
       case 'div':
       case 'floorDiv':
@@ -335,6 +375,7 @@ function scanAstFeatures(root: SpnfRoot): AstFeatures {
       case 'prim':
         features.primFns.add(f.fn);
         if (f.fn === 'fib') features.hasFib = true;
+        if (f.fn === 'pow2') features.hasPow2 = true;
         f.args.forEach(scanExpr);
         return;
       case 'folded_conv': {
@@ -392,6 +433,11 @@ function scanAstFeatures(root: SpnfRoot): AstFeatures {
   };
 
   const scanNode = (node: SpnfRoot) => {
+    if (node.kind === 'linear') {
+      features.hasLinear = true;
+      node.terms.forEach((t) => scanNode(t.expr));
+      return;
+    }
     if (node.kind === 'prod') {
       node.factors.forEach(scanFactor);
       return;
@@ -539,48 +585,92 @@ export function synthesizeCppBlueprint(
 
   if (archetype === 'dujiao-block') {
     const labelHint = features.dujiaoLabels.join(', ') || 'f';
+    const isCycleBinary = features.dujiaoLabels.some((l) => l.includes('f_cyc'));
     const helpers = renderClosedHelperSnippets(features.closedSums, true);
-    const code = [
-      `// C++20 杜教筛 + 整除分块骨架${titleComment}`,
-      `// 识别到的杜教筛目标：${labelHint}`,
-      'constexpr long long MOD = 1' + "'" + '000' + "'" + '000' + "'" + '007;',
-      'unordered_map<long long, long long> memoS;',
-      'long long getS(long long n) {',
-      '    if (n <= LIMIT) return preF[n]; // LIMIT ≈ N^(2/3) 线性筛预处理',
-      '    if (auto it = memoS.find(n); it != memoS.end()) return it->second;',
-      '    long long res = prefixH(n); // 对应 H(n) = sum_{i=1}^n (f * g)(i)',
-      '    for (long long l = 2, r; l <= n; l = r + 1) {',
-      '        r = n / (n / l);',
-      '        long long segG = (prefixG(r) - prefixG(l - 1) + MOD) % MOD;',
-      '        res = (res - segG * getS(n / l) % MOD + MOD) % MOD;',
-      '    }',
-      '    return memoS[n] = res * invG1 % MOD;',
-      '}',
-      '',
-      'long long solve(long long N, long long M) {',
-      ...helpers.map((h) => `    ${h}`),
-      '    long long lim = min(N, M), ans = 0;',
-      '    for (long long l = 1, r; l <= lim; l = r + 1) {',
-      '        r = min(N / (N / l), M / (M / l));',
-      '        long long seg = (getS(r) - getS(l - 1) + MOD) % MOD;',
-      features.closedSums.has('S1')
-        ? '        ans = (ans + seg * S1(N / l) % MOD * S1(M / l)) % MOD;'
-        : '        ans = (ans + seg * ((N / l) % MOD) % MOD * ((M / l) % MOD)) % MOD;',
-      '    }',
-      '    return ans;',
-      '}',
-    ].join('\n');
+    const code = isCycleBinary
+      ? [
+          `// C++20 杜教筛 + 整除分块骨架${titleComment}`,
+          `// 识别到的杜教筛目标：${labelHint}（配对 g = 1, f_cyc * 1 = 2^id）`,
+          'constexpr long long MOD = 1' + "'" + '000' + "'" + '000' + "'" + '007;',
+          'long long qpow(long long a, long long b) {',
+          '    long long r = 1; a %= MOD;',
+          '    for (; b > 0; b >>= 1, a = a * a % MOD) if (b & 1) r = r * a % MOD;',
+          '    return r;',
+          '}',
+          'long long prefixH(long long n) {',
+          '    // H(n) = sum_{i=1}^n 2^i = 2^(n+1) - 2',
+          '    return (qpow(2, n + 1) - 2 + MOD) % MOD;',
+          '}',
+          'unordered_map<long long, long long> memoS;',
+          'long long getS(long long n) {',
+          '    if (n <= LIMIT) return preF[n]; // LIMIT ≈ N^(2/3) 预处理最短周期前缀和',
+          '    if (auto it = memoS.find(n); it != memoS.end()) return it->second;',
+          '    long long res = prefixH(n);',
+          '    for (long long l = 2, r; l <= n; l = r + 1) {',
+          '        r = n / (n / l);',
+          '        long long segG = (r - l + 1) % MOD; // g = 1 的区间和',
+          '        res = (res - segG * getS(n / l) % MOD + MOD) % MOD;',
+          '    }',
+          '    return memoS[n] = res;',
+          '}',
+          '',
+          'long long solve(long long N) {',
+          '    long long ans = 0;',
+          '    for (long long l = 1, r; l <= N; l = r + 1) {',
+          '        r = N / (N / l);',
+          '        long long seg = (getS(r) - getS(l - 1) + MOD) % MOD;',
+          '        ans = (ans + seg * ((N / l) % MOD)) % MOD;',
+          '    }',
+          '    return ans;',
+          '}',
+        ].join('\n')
+      : [
+          `// C++20 杜教筛 + 整除分块骨架${titleComment}`,
+          `// 识别到的杜教筛目标：${labelHint}`,
+          'constexpr long long MOD = 1' + "'" + '000' + "'" + '000' + "'" + '007;',
+          'unordered_map<long long, long long> memoS;',
+          'long long getS(long long n) {',
+          '    if (n <= LIMIT) return preF[n]; // LIMIT ≈ N^(2/3) 线性筛预处理',
+          '    if (auto it = memoS.find(n); it != memoS.end()) return it->second;',
+          '    long long res = prefixH(n); // 对应 H(n) = sum_{i=1}^n (f * g)(i)',
+          '    for (long long l = 2, r; l <= n; l = r + 1) {',
+          '        r = n / (n / l);',
+          '        long long segG = (prefixG(r) - prefixG(l - 1) + MOD) % MOD;',
+          '        res = (res - segG * getS(n / l) % MOD + MOD) % MOD;',
+          '    }',
+          '    return memoS[n] = res * invG1 % MOD;',
+          '}',
+          '',
+          'long long solve(long long N, long long M) {',
+          ...helpers.map((h) => `    ${h}`),
+          '    long long lim = min(N, M), ans = 0;',
+          '    for (long long l = 1, r; l <= lim; l = r + 1) {',
+          '        r = min(N / (N / l), M / (M / l));',
+          '        long long seg = (getS(r) - getS(l - 1) + MOD) % MOD;',
+          features.closedSums.has('S1')
+            ? '        ans = (ans + seg * S1(N / l) % MOD * S1(M / l)) % MOD;'
+            : '        ans = (ans + seg * ((N / l) % MOD) % MOD * ((M / l) % MOD)) % MOD;',
+          '    }',
+          '    return ans;',
+          '}',
+        ].join('\n');
 
     return {
       archetype,
-      archetypeLabel: '杜教筛 + 整除分块',
+      archetypeLabel: isCycleBinary ? '杜教筛（等比前缀和）+ 整除分块' : '杜教筛 + 整除分块',
       complexity,
       code,
-      pitfalls: [
-        '杜教筛线性筛阈值 `LIMIT` 建议取 `N^(2/3)` 左右（如 `N = 10^10` 时取 `5e6`），避免记忆化退化。',
-        '内层分块起点是 `l = 2`（不能从 `1` 开始，否则会无限递归 `getS(n)`）。',
-        '乘法与减法取模务必使用 `+ MOD) % MOD` 并警惕 `N <= 10^10` 时 `n * (n + 1)` 溢出 `int64`。',
-      ],
+      pitfalls: isCycleBinary
+        ? [
+            '指数 `n + 1` 在 `n <= 10^10` 时注意用 `long long` 传参或按费马小定理对 `MOD - 1` 取模。',
+            '内层分块起点必须是 `l = 2`（否则会无限递归 `getS(n)`）。',
+            '预处理 `f_cyc[1..LIMIT]` 时可用倍数法：`for i: f[i] += 2^i; for j=2i: f[j] -= f[i]`，避免逐个筛 `mu`。',
+          ]
+        : [
+            '杜教筛线性筛阈值 `LIMIT` 建议取 `N^(2/3)` 左右（如 `N = 10^10` 时取 `5e6`），避免记忆化退化。',
+            '内层分块起点是 `l = 2`（不能从 `1` 开始，否则会无限递归 `getS(n)`）。',
+            '乘法与减法取模务必使用 `+ MOD) % MOD` 并警惕 `N <= 10^10` 时 `n * (n + 1)` 溢出 `int64`。',
+          ],
     };
   }
 
@@ -642,7 +732,34 @@ export function synthesizeCppBlueprint(
     };
   }
 
-  // Default: sieve-block (linear sieve + divisor blocking, or divisor enumeration)
+  // Default: sieve-block (linear sieve + divisor blocking, O(1) divisor blocking, or divisor enumeration)
+  if (complexity.precomp === 'O(1)' && features.hasLinear) {
+    const code = [
+      `// C++20 零预处理整除分块骨架${titleComment}`,
+      'long long solve_mod_sum(long long N, long long K) {',
+      '    auto S1 = [](long long x) -> __int128 { return (__int128)x * (x + 1) / 2; };',
+      '    __int128 ans = (__int128)N * K;',
+      '    long long lim = min(N, K); // K / l == 0 后无贡献，必须截断防除零',
+      '    for (long long l = 1, r; l <= lim; l = r + 1) {',
+      '        long long q = K / l;',
+      '        r = min(N, K / q);',
+      '        ans -= (S1(r) - S1(l - 1)) * q;',
+      '    }',
+      '    return (long long)ans;',
+      '}',
+    ].join('\n');
+    return {
+      archetype,
+      archetypeLabel: '零预处理整除分块（O(1) 空间）',
+      complexity,
+      code,
+      pitfalls: [
+        '分块右端点必须用 `min(N, K / (K / l))`，且循环上界截断为 `min(N, K)`，否则 `K / l == 0` 会除零 RE。',
+        '当 `N, K <= 10^9` 时 `N * K` 与 `(r - l + 1)(l + r)/2 * q` 均可能接近 `int64` 上限，建议使用 `__int128`。',
+      ],
+    };
+  }
+
   const helpers = renderClosedHelperSnippets(features.closedSums, false);
   const code = features.hasDivisorParamRoot
     ? [
@@ -663,29 +780,39 @@ export function synthesizeCppBlueprint(
     : [
         `// C++20 线性筛 + 整除分块骨架${titleComment}`,
         `// 识别到的预处理项：${features.foldedConvLabels.join(', ') || Array.from(features.primFns).join(', ') || 'f'}`,
+        features.hasLinear ? '// 提示：外层为容斥线性组合，请在下方分块结果上合并常数/差项。' : '',
         'long long solve(long long N, long long M) {',
         ...helpers.map((h) => `    ${h}`),
-        `    long long lim = ${features.hasTwoParams ? 'min(N, M)' : 'N'}, ans = 0;`,
+        `    long long lim = ${features.hasTwoParams ? 'min(N, M)' : 'N'}, core = 0;`,
         '    for (long long l = 1, r; l <= lim; l = r + 1) {',
         features.hasTwoParams
           ? '        r = min(N / (N / l), M / (M / l));'
           : '        r = N / (N / l);',
         '        long long seg = preF[r] - preF[l - 1];',
         features.closedSums.has('SumPairPowClosed')
-          ? '        ans += seg * (long long)G2(N / l);'
+          ? '        core += seg * (long long)G2(N / l);'
           : features.closedSums.has('S1')
-            ? `        ans += seg * (long long)S1(N / l)${features.hasTwoParams ? ' * (long long)S1(M / l)' : ''};`
+            ? `        core += seg * (long long)S1(N / l)${features.hasTwoParams ? ' * (long long)S1(M / l)' : ''};`
             : features.closedSums.has('D')
-              ? `        ans += seg * preD[N / l]${features.hasTwoParams ? ' * preD[M / l]' : ''};`
-              : `        ans += seg * (N / l)${features.hasTwoParams ? ' * (M / l)' : ''};`,
+              ? `        core += seg * preD[N / l]${features.hasTwoParams ? ' * preD[M / l]' : ''};`
+              : `        core += seg * (N / l)${features.hasTwoParams ? ' * (M / l)' : ''};`,
         '    }',
-        '    return ans;',
+        features.hasLinear
+          ? '    // 按推导式合并容斥项，例如 (N * M - core) 或 (core - N - M + 1)'
+          : '    return core;',
+        features.hasLinear ? '    return core; // 请按上式符号替换为最终容斥组合' : '',
         '}',
-      ].join('\n');
+      ]
+        .filter((line) => line !== '')
+        .join('\n');
 
   return {
     archetype,
-    archetypeLabel: features.hasDivisorParamRoot ? '参数约数枚举' : '线性筛预处理 + 整除分块',
+    archetypeLabel: features.hasDivisorParamRoot
+      ? '参数约数枚举'
+      : features.hasLinear
+        ? '容斥组合 + 线性筛整除分块'
+        : '线性筛预处理 + 整除分块',
     complexity,
     code,
     pitfalls: features.hasDivisorParamRoot
@@ -695,6 +822,9 @@ export function synthesizeCppBlueprint(
         ]
       : [
           '整除分块前务必先用 `preF[r] - preF[l - 1]` 预处理前缀和（如需取模记得 `+ MOD) % MOD`）。',
+          ...(features.hasLinear
+            ? ['容斥合并时（如 `N*M - core` 或 `core - N - M + 1`）注意 `int64` 溢出与边界 `N = 1` 的结果是否为 `0`。']
+            : []),
           features.closedSums.has('S1') || features.closedSums.has('SumPairPowClosed')
             ? '多组 `S1(N/l) * S1(M/l)` 或 `G2` 相乘时中间结果极易超出 `int64`，建议及时取模或使用 `__int128`。'
             : '双参数分块边界取 `r = min(N / (N / l), M / (M / l))`，防止任一项除零或越界。',

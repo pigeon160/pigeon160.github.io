@@ -22,7 +22,8 @@ export type PrimFnName =
   | 'gcd'
   | 'lcm'
   | 'fib'
-  | 'mu2';
+  | 'mu2'
+  | 'pow2';
 
 export type ClosedSumFn =
   | 'S0'
@@ -44,6 +45,7 @@ export type IntExpr =
   | { kind: 'mul'; left: IntExpr; right: IntExpr }
   | { kind: 'div'; num: IntExpr; den: IntExpr }
   | { kind: 'floorDiv'; num: IntExpr; den: IntExpr }
+  | { kind: 'mod'; num: IntExpr; den: IntExpr }
   | { kind: 'sqrt_floor'; arg: IntExpr }
   | { kind: 'sum_pair_pow'; a: IntExpr; b: IntExpr; exp: number }
   | { kind: 'min'; args: IntExpr[] }
@@ -54,6 +56,7 @@ export type IntExpr =
 
 export type Guard =
   | { kind: 'gcd_eq'; a: IntExpr; b: IntExpr; value: IntExpr }
+  | { kind: 'gcd_neq'; a: IntExpr; b: IntExpr; value: IntExpr }
   | { kind: 'gcd_prime'; a: IntExpr; b: IntExpr }
   | { kind: 'divides'; divisor: IntExpr; dividend: IntExpr }
   | { kind: 'square_divides'; divisor: IntExpr; dividend: IntExpr }
@@ -164,7 +167,20 @@ export type Factor =
   | BigProdNode
   | PowNode;
 
-export type SpnfRoot = SumNode | BigProdNode | ProdNode;
+export type SpnfTerm = SumNode | BigProdNode | ProdNode;
+
+export interface LinearTerm {
+  sign: 1 | -1;
+  expr: SpnfTerm;
+}
+
+export interface LinearNode {
+  kind: 'linear';
+  id: string;
+  terms: LinearTerm[];
+}
+
+export type SpnfRoot = SpnfTerm | LinearNode;
 export type SpnfNode = SpnfRoot | Factor;
 
 export function isExponentIntExpr(e: ExponentExpr): e is IntExpr {
@@ -192,6 +208,7 @@ export const sub = (left: IntExpr, right: IntExpr): IntExpr => ({ kind: 'sub', l
 export const mul = (left: IntExpr, right: IntExpr): IntExpr => ({ kind: 'mul', left, right });
 export const div = (num: IntExpr, den: IntExpr): IntExpr => ({ kind: 'div', num, den });
 export const floorDiv = (num: IntExpr, den: IntExpr): IntExpr => ({ kind: 'floorDiv', num, den });
+export const modExpr = (num: IntExpr, den: IntExpr): IntExpr => ({ kind: 'mod', num, den });
 export const sqrtFloor = (arg: IntExpr): IntExpr => ({ kind: 'sqrt_floor', arg });
 export const sumPairPow = (a: IntExpr, b: IntExpr, exp: number): IntExpr => ({
   kind: 'sum_pair_pow',
@@ -278,6 +295,12 @@ export const powNode = (base: Factor, exponent: ExponentExpr, id?: string): PowN
   exponent,
 });
 
+export const linear = (terms: LinearTerm[], id?: string): LinearNode => ({
+  kind: 'linear',
+  id: id ?? nextNodeId('lin'),
+  terms,
+});
+
 /* ------------------------------ Clone & Equality ------------------------------- */
 
 export function cloneIntExpr(expr: IntExpr): IntExpr {
@@ -298,6 +321,8 @@ export function cloneIntExpr(expr: IntExpr): IntExpr {
       return { kind: 'div', num: cloneIntExpr(expr.num), den: cloneIntExpr(expr.den) };
     case 'floorDiv':
       return { kind: 'floorDiv', num: cloneIntExpr(expr.num), den: cloneIntExpr(expr.den) };
+    case 'mod':
+      return { kind: 'mod', num: cloneIntExpr(expr.num), den: cloneIntExpr(expr.den) };
     case 'sqrt_floor':
       return { kind: 'sqrt_floor', arg: cloneIntExpr(expr.arg) };
     case 'sum_pair_pow':
@@ -320,6 +345,8 @@ export function cloneGuard(g: Guard): Guard {
   switch (g.kind) {
     case 'gcd_eq':
       return { kind: 'gcd_eq', a: cloneIntExpr(g.a), b: cloneIntExpr(g.b), value: cloneIntExpr(g.value) };
+    case 'gcd_neq':
+      return { kind: 'gcd_neq', a: cloneIntExpr(g.a), b: cloneIntExpr(g.b), value: cloneIntExpr(g.value) };
     case 'gcd_prime':
       return { kind: 'gcd_prime', a: cloneIntExpr(g.a), b: cloneIntExpr(g.b) };
     case 'divides':
@@ -426,10 +453,23 @@ export function cloneBigProd(node: BigProdNode): BigProdNode {
   };
 }
 
-export function cloneRoot<T extends SpnfRoot>(node: T): T {
+export function cloneTerm<T extends SpnfTerm>(node: T): T {
   if (node.kind === 'sum') return cloneSum(node) as T;
   if (node.kind === 'big_prod') return cloneBigProd(node) as T;
   return cloneProd(node) as T;
+}
+
+export function cloneLinear(node: LinearNode): LinearNode {
+  return {
+    kind: 'linear',
+    id: node.id,
+    terms: node.terms.map((t) => ({ sign: t.sign, expr: cloneTerm(t.expr) })),
+  };
+}
+
+export function cloneRoot<T extends SpnfRoot>(node: T): T {
+  if (node.kind === 'linear') return cloneLinear(node) as T;
+  return cloneTerm(node) as T;
 }
 
 export function intExprKey(expr: IntExpr): string {
@@ -450,6 +490,8 @@ export function intExprKey(expr: IntExpr): string {
       return `(${intExprKey(expr.num)}/${intExprKey(expr.den)})`;
     case 'floorDiv':
       return `floor(${intExprKey(expr.num)}/${intExprKey(expr.den)})`;
+    case 'mod':
+      return `(${intExprKey(expr.num)}%${intExprKey(expr.den)})`;
     case 'sqrt_floor':
       return `isqrt(${intExprKey(expr.arg)})`;
     case 'sum_pair_pow':
@@ -471,6 +513,8 @@ export function guardKey(g: Guard): string {
   switch (g.kind) {
     case 'gcd_eq':
       return `gcd(${intExprKey(g.a)},${intExprKey(g.b)})=${intExprKey(g.value)}`;
+    case 'gcd_neq':
+      return `gcd(${intExprKey(g.a)},${intExprKey(g.b)})!=${intExprKey(g.value)}`;
     case 'gcd_prime':
       return `gcd(${intExprKey(g.a)},${intExprKey(g.b)}) in P`;
     case 'divides':
@@ -527,6 +571,7 @@ export function collectExprVars(expr: IntExpr, out: Set<string> = new Set()): Se
       return out;
     case 'div':
     case 'floorDiv':
+    case 'mod':
       collectExprVars(expr.num, out);
       collectExprVars(expr.den, out);
       return out;
@@ -551,6 +596,7 @@ export function collectExprVars(expr: IntExpr, out: Set<string> = new Set()): Se
 export function collectGuardVars(g: Guard, out: Set<string> = new Set()): Set<string> {
   switch (g.kind) {
     case 'gcd_eq':
+    case 'gcd_neq':
       collectExprVars(g.a, out);
       collectExprVars(g.b, out);
       collectExprVars(g.value, out);
@@ -655,7 +701,9 @@ export function collectAllBoundVars(node: SpnfRoot, out: Set<string> = new Set()
     }
   };
 
-  if (node.kind === 'sum' || node.kind === 'big_prod') {
+  if (node.kind === 'linear') {
+    node.terms.forEach((t) => collectAllBoundVars(t.expr, out));
+  } else if (node.kind === 'sum' || node.kind === 'big_prod') {
     out.add(node.variable);
     node.body.factors.forEach(visitFactor);
   } else {
@@ -690,6 +738,8 @@ export function substIntExpr(expr: IntExpr, varName: string, replacement: IntExp
       return { kind: 'div', num: substIntExpr(expr.num, varName, replacement), den: substIntExpr(expr.den, varName, replacement) };
     case 'floorDiv':
       return { kind: 'floorDiv', num: substIntExpr(expr.num, varName, replacement), den: substIntExpr(expr.den, varName, replacement) };
+    case 'mod':
+      return { kind: 'mod', num: substIntExpr(expr.num, varName, replacement), den: substIntExpr(expr.den, varName, replacement) };
     case 'sqrt_floor':
       return { kind: 'sqrt_floor', arg: substIntExpr(expr.arg, varName, replacement) };
     case 'sum_pair_pow':
@@ -713,6 +763,13 @@ export function substGuard(g: Guard, varName: string, replacement: IntExpr): Gua
     case 'gcd_eq':
       return {
         kind: 'gcd_eq',
+        a: substIntExpr(g.a, varName, replacement),
+        b: substIntExpr(g.b, varName, replacement),
+        value: substIntExpr(g.value, varName, replacement),
+      };
+    case 'gcd_neq':
+      return {
+        kind: 'gcd_neq',
         a: substIntExpr(g.a, varName, replacement),
         b: substIntExpr(g.b, varName, replacement),
         value: substIntExpr(g.value, varName, replacement),
@@ -831,7 +888,11 @@ export function findNodeWithPath(root: SpnfRoot, targetId: string): NodePathEntr
     path.push({ node, id: node.id });
     if (node.id === targetId) return true;
 
-    if (node.kind === 'sum' || node.kind === 'big_prod') {
+    if (node.kind === 'linear') {
+      for (const term of node.terms) {
+        if (visit(term.expr)) return true;
+      }
+    } else if (node.kind === 'sum' || node.kind === 'big_prod') {
       if (visit(node.body)) return true;
     } else if (node.kind === 'prod') {
       for (const f of node.factors) {
@@ -913,11 +974,83 @@ export function replaceSumById<T extends SpnfRoot>(
 
   const cloned = cloneRoot(root);
   let nextRoot: SpnfRoot;
-  if (cloned.kind === 'sum') nextRoot = walkSum(cloned, []);
+  if (cloned.kind === 'linear') {
+    nextRoot = {
+      ...cloned,
+      terms: cloned.terms.map((t) => {
+        if (replaced) return t;
+        const nextExpr: SpnfTerm =
+          t.expr.kind === 'sum'
+            ? walkSum(t.expr, [])
+            : t.expr.kind === 'big_prod'
+              ? walkBigProd(t.expr, [])
+              : walkProd(t.expr, []);
+        return { ...t, expr: nextExpr };
+      }),
+    };
+  } else if (cloned.kind === 'sum') nextRoot = walkSum(cloned, []);
   else if (cloned.kind === 'big_prod') nextRoot = walkBigProd(cloned, []);
   else nextRoot = walkProd(cloned, []);
 
   return { root: nextRoot as T, replaced };
+}
+
+/**
+ * Replaces a SumNode by id with an arbitrary SpnfRoot (including a LinearNode).
+ * When the target SumNode is a top-level root or a direct term inside a root LinearNode,
+ * a returned LinearNode is flattened cleanly with the term's sign.
+ */
+export function replaceSumWithRootById(
+  root: SpnfRoot,
+  targetId: string,
+  replacer: (target: SumNode) => SpnfRoot
+): { root: SpnfRoot; replaced: boolean } {
+  const cloned = cloneRoot(root);
+
+  if (cloned.kind === 'sum' && cloned.id === targetId) {
+    return { root: replacer(cloned), replaced: true };
+  }
+
+  if (cloned.kind === 'linear') {
+    let replaced = false;
+    const nextTerms: LinearTerm[] = [];
+    for (const term of cloned.terms) {
+      if (!replaced && term.expr.kind === 'sum' && term.expr.id === targetId) {
+        replaced = true;
+        const out = replacer(term.expr);
+        if (out.kind === 'linear') {
+          for (const sub of out.terms) {
+            nextTerms.push({
+              sign: (term.sign * sub.sign) as 1 | -1,
+              expr: sub.expr,
+            });
+          }
+        } else {
+          nextTerms.push({ sign: term.sign, expr: out });
+        }
+      } else {
+        nextTerms.push(term);
+      }
+    }
+    if (replaced) {
+      return { root: { ...cloned, terms: nextTerms }, replaced: true };
+    }
+  }
+
+  let replaced = false;
+  const { root: next } = replaceFactorById(cloned, targetId, (target) => {
+    if (target.kind !== 'sum') {
+      throw new Error('replaceSumWithRootById: target must be a SumNode.');
+    }
+    const out = replacer(target);
+    if (out.kind === 'linear') {
+      throw new Error('replaceSumWithRootById: cannot insert LinearNode inside a non-linear nested factor.');
+    }
+    replaced = true;
+    return out.kind === 'prod' ? out.factors : [out];
+  });
+
+  return { root: next, replaced };
 }
 
 /**
@@ -944,6 +1077,9 @@ export function replaceBigProdById(
   function toFactors(out: SpnfRoot | Factor[]): Factor[] {
     if (Array.isArray(out)) return out;
     if (out.kind === 'prod') return out.factors;
+    if (out.kind === 'linear') {
+      throw new Error('replaceBigProdById: cannot insert LinearNode as a nested Factor.');
+    }
     return [out];
   }
 
@@ -1008,6 +1144,31 @@ export function replaceBigProdById(
   }
 
   const cloned = cloneRoot(root);
+  if (cloned.kind === 'linear') {
+    const nextTerms: LinearTerm[] = [];
+    for (const t of cloned.terms) {
+      if (replaced) {
+        nextTerms.push(t);
+      } else if (t.expr.kind === 'big_prod' && t.expr.id === targetId) {
+        replaced = true;
+        const out = toRoot(replacer(t.expr, []));
+        if (out.kind === 'linear') {
+          for (const sub of out.terms) {
+            nextTerms.push({ sign: (t.sign * sub.sign) as 1 | -1, expr: sub.expr });
+          }
+        } else {
+          nextTerms.push({ sign: t.sign, expr: out });
+        }
+      } else if (t.expr.kind === 'sum') {
+        nextTerms.push({ sign: t.sign, expr: walkSum(t.expr, []) });
+      } else if (t.expr.kind === 'big_prod') {
+        nextTerms.push({ sign: t.sign, expr: { ...t.expr, body: walkProd(t.expr.body, [t.expr]) } });
+      } else {
+        nextTerms.push({ sign: t.sign, expr: walkProd(t.expr, []) });
+      }
+    }
+    return { root: { ...cloned, terms: nextTerms }, replaced };
+  }
   if (cloned.kind === 'big_prod' && cloned.id === targetId) {
     replaced = true;
     return { root: toRoot(replacer(cloned, [])), replaced };
@@ -1106,7 +1267,21 @@ export function replaceFactorById<T extends SpnfRoot>(
 
   const cloned = cloneRoot(root);
   let nextRoot: SpnfRoot;
-  if (cloned.kind === 'sum') nextRoot = walkSum(cloned, []);
+  if (cloned.kind === 'linear') {
+    nextRoot = {
+      ...cloned,
+      terms: cloned.terms.map((t) => {
+        if (replaced) return t;
+        const nextExpr: SpnfTerm =
+          t.expr.kind === 'sum'
+            ? walkSum(t.expr, [])
+            : t.expr.kind === 'big_prod'
+              ? walkBigProd(t.expr, [])
+              : walkProd(t.expr, null, []);
+        return { ...t, expr: nextExpr };
+      }),
+    };
+  } else if (cloned.kind === 'sum') nextRoot = walkSum(cloned, []);
   else if (cloned.kind === 'big_prod') nextRoot = walkBigProd(cloned, []);
   else nextRoot = walkProd(cloned, null, []);
 
@@ -1192,6 +1367,21 @@ export function ensureUniqueIds<T extends SpnfRoot>(root: T): T {
   }
 
   const cloned = cloneRoot(root);
+  if (cloned.kind === 'linear') {
+    return {
+      ...cloned,
+      id: pick(cloned.id, 'lin'),
+      terms: cloned.terms.map((t) => ({
+        sign: t.sign,
+        expr:
+          t.expr.kind === 'sum'
+            ? walkSum(t.expr)
+            : t.expr.kind === 'big_prod'
+              ? walkBigProd(t.expr)
+              : walkProd(t.expr),
+      })),
+    } as T;
+  }
   if (cloned.kind === 'sum') return walkSum(cloned) as T;
   if (cloned.kind === 'big_prod') return walkBigProd(cloned) as T;
   return walkProd(cloned) as T;

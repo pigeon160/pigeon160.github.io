@@ -41,6 +41,10 @@ function findSumByVar(root: SpnfRoot, varName: string): SumNode {
   const queue: SpnfRoot[] = [root];
   while (queue.length) {
     const cur = queue.shift()!;
+    if (cur.kind === 'linear') {
+      for (const term of cur.terms) queue.push(term.expr);
+      continue;
+    }
     if (cur.kind === 'sum' && cur.variable === varName) return cur;
     const factors = cur.kind === 'prod' ? cur.factors : cur.body.factors;
     for (const f of factors) {
@@ -58,6 +62,10 @@ function findBigProdByVar(root: SpnfRoot, varName: string): BigProdNode {
   const queue: SpnfRoot[] = [root];
   while (queue.length) {
     const cur = queue.shift()!;
+    if (cur.kind === 'linear') {
+      for (const term of cur.terms) queue.push(term.expr);
+      continue;
+    }
     if (cur.kind === 'big_prod' && cur.variable === varName) return cur;
     const factors = cur.kind === 'prod' ? cur.factors : cur.body.factors;
     for (const f of factors) {
@@ -73,6 +81,13 @@ function findBigProdByVar(root: SpnfRoot, varName: string): BigProdNode {
 
 function findFactor(root: SpnfRoot, pred: (f: Factor, enclosing: SumNode | BigProdNode | null) => boolean): Factor {
   const walk = (node: SpnfRoot): Factor | null => {
+    if (node.kind === 'linear') {
+      for (const term of node.terms) {
+        const hit = walk(term.expr);
+        if (hit) return hit;
+      }
+      return null;
+    }
     const factors = node.kind === 'prod' ? node.factors : node.body.factors;
     const enclosing = node.kind === 'prod' ? null : node;
     for (const f of factors) {
@@ -1308,5 +1323,231 @@ describe('SPNF v2 — recap.ts Markdown export & AST-driven C++20 blueprint synt
         expect(() => applyTacticVerified(ast1, tactic.id, { nodeId: id })).not.toThrow();
       }
     }
+  });
+});
+
+/* ----------------------- Blog-Notes Levels (L25–L28) --------------------------- */
+
+describe('Blog-notes levels (L25–L28) — LinearNode, new tactics & recap', () => {
+  const collectAllIdsLinear = (root: SpnfRoot): string[] => {
+    const ids: string[] = [];
+    const visit = (node: SpnfRoot | Factor) => {
+      ids.push(node.id);
+      if (node.kind === 'linear') {
+        node.terms.forEach((t) => visit(t.expr));
+      } else if (node.kind === 'sum' || node.kind === 'big_prod') {
+        visit(node.body);
+      } else if (node.kind === 'prod') {
+        node.factors.forEach(visit);
+      } else if (node.kind === 'pow') {
+        visit(node.base);
+        if (node.exponent.kind === 'sum' || node.exponent.kind === 'prod') {
+          visit(node.exponent);
+        }
+      }
+    };
+    visit(root);
+    return ids;
+  };
+
+  it('rejects new blog tactics on invalid targets', () => {
+    const l1 = getLevelById('coprime-pairs').buildInitialAst();
+    expect(getApplicableTactics(l1, { nodeId: l1.id }).map((t) => t.id)).not.toContain('mod-expand');
+    expect(getApplicableTactics(l1, { nodeId: l1.id }).map((t) => t.id)).not.toContain('complement-guard');
+    expect(getApplicableTactics(l1, { nodeId: l1.id }).map((t) => t.id)).not.toContain('shift-lower-bound');
+    expect(() => applyTacticVerified(l1, 'mod-expand', { nodeId: l1.id })).toThrow();
+    expect(() => applyTacticVerified(l1, 'complement-guard', { nodeId: l1.id })).toThrow();
+    expect(() => applyTacticVerified(l1, 'shift-lower-bound', { nodeId: l1.id })).toThrow();
+  });
+
+  it('Level 25 (blog-mod-sum / P2261) solves to (O(1), O(sqrt(N))) with match/apply consistency', () => {
+    const lv = getLevelById('blog-mod-sum');
+    let ast: SpnfRoot = lv.buildInitialAst();
+    const history: ProofHistoryStep[] = [{ ast, note: 'init' }];
+
+    // Initially O(N)
+    expect(estimateComplexity(ast).query).toBe('O(N)');
+
+    const modAtom = findFactor(ast, (f) => f.kind === 'int_atom' && f.expr.kind === 'mod');
+    expect(getApplicableTactics(ast, { nodeId: modAtom.id }).map((t) => t.id)).toContain('mod-expand');
+
+    const s1 = applyTacticVerified(ast, 'mod-expand', { nodeId: modAtom.id }, lv.extraParams);
+    ast = s1.ast;
+    history.push({ ast, note: s1.note, tacticId: 'mod-expand' });
+    expect(ast.kind).toBe('linear');
+
+    // First term ∑ K still needs folding to K * S0(N)
+    expect(estimateComplexity(ast).query).toBe('O(N)');
+    const firstTerm = ast.kind === 'linear' ? ast.terms[0].expr : ast;
+    expect(getApplicableTactics(ast, { nodeId: firstTerm.id }).map((t) => t.id)).toContain('fold-or-collapse');
+
+    const s2 = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: firstTerm.id }, lv.extraParams);
+    ast = s2.ast;
+    history.push({ ast, note: s2.note, tacticId: 'fold-or-collapse' });
+
+    const comp = estimateComplexity(ast);
+    expect(meetsTargetComplexity(comp, lv.targetComplexity)).toBe(true);
+    expect(comp.precomp).toBe('O(1)');
+    expect(comp.query).toBe('O(sqrt(N))');
+
+    // Check match/apply consistency on intermediate linear AST
+    for (const id of collectAllIdsLinear(s1.ast)) {
+      for (const tactic of getApplicableTactics(s1.ast, { nodeId: id })) {
+        expect(() => applyTacticVerified(s1.ast, tactic.id, { nodeId: id }, lv.extraParams)).not.toThrow();
+      }
+    }
+
+    const md = exportProofMarkdown(history, lv);
+    expect(md).toContain('\\bmod');
+    expect(md).toContain('mod-expand');
+
+    const bp = synthesizeCppBlueprint(ast, lv);
+    expect(bp.code).toContain('S1(r) - S1(l - 1)');
+    expect(bp.code).toContain('min(N, K)');
+  });
+
+  it('Level 26 (blog-gcd-permutation / ABC230 G) solves to (O(N), O(sqrt(N)))', () => {
+    const lv = getLevelById('blog-gcd-permutation');
+    let ast: SpnfRoot = lv.buildInitialAst();
+    const history: ProofHistoryStep[] = [{ ast, note: 'init' }];
+
+    const neqGi = findFactor(ast, (f) => f.kind === 'guard_indicator' && f.guard.kind === 'gcd_neq');
+    expect(getApplicableTactics(ast, { nodeId: neqGi.id }).map((t) => t.id)).toContain('complement-guard');
+
+    const s1 = applyTacticVerified(ast, 'complement-guard', { nodeId: neqGi.id });
+    ast = s1.ast;
+    history.push({ ast, note: s1.note, tacticId: 'complement-guard' });
+    expect(ast.kind).toBe('linear');
+
+    // Fold first term ∑_i ∑_j 1 -> S0(N) * S0(M)
+    let j1 = findSumByVar(ast.kind === 'linear' ? ast.terms[0].expr : ast, 'j');
+    const s2 = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: j1.id });
+    ast = s2.ast;
+    history.push({ ast, note: s2.note, tacticId: 'fold-or-collapse' });
+
+    const i1 = findSumByVar(ast.kind === 'linear' ? ast.terms[0].expr : ast, 'i');
+    const s3 = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: i1.id });
+    ast = s3.ast;
+    history.push({ ast, note: s3.note, tacticId: 'fold-or-collapse' });
+
+    // Solve coprime core inside second term
+    const giEq = findFactor(ast, (f) => f.kind === 'guard_indicator' && f.guard.kind === 'gcd_eq');
+    ast = applyTacticVerified(ast, 'mobius-expand', { nodeId: giEq.id }).ast;
+    history.push({ ast, note: 'mobius-expand', tacticId: 'mobius-expand' });
+    ast = applyTacticVerified(ast, 'split-div-gcd', { nodeId: findSumByVar(ast, 'd').id }).ast;
+    ast = applyTacticVerified(ast, 'swap-sums', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    ast = applyTacticVerified(ast, 'swap-sums', { nodeId: findSumByVar(ast, 'i').id }).ast;
+    const muF = findSumByVar(ast, 'i').body.factors.find((f) => f.kind === 'prim' && f.fn === 'mu');
+    if (muF) ast = applyTacticVerified(ast, 'extract-factor', { nodeId: muF.id }).ast;
+    ast = applyTacticVerified(ast, 'multiple-subst', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    ast = applyTacticVerified(ast, 'multiple-subst', { nodeId: findSumByVar(ast, 'i').id }).ast;
+    ast = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    const s0j = findSumByVar(ast, 'i').body.factors.find((f) => f.kind === 'closed_sum');
+    if (s0j) ast = applyTacticVerified(ast, 'extract-factor', { nodeId: s0j.id }).ast;
+    ast = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: findSumByVar(ast, 'i').id }).ast;
+
+    const comp = estimateComplexity(ast);
+    expect(meetsTargetComplexity(comp, lv.targetComplexity)).toBe(true);
+    expect(comp.precomp).toBe('O(N)');
+    expect(comp.query).toBe('O(sqrt(N))');
+
+    const md = exportProofMarkdown(history, lv);
+    expect(md).toContain('\\neq');
+    const bp = synthesizeCppBlueprint(ast, lv);
+    expect(bp.archetype).toBe('sieve-block');
+    expect(bp.code).toContain('容斥');
+  });
+
+  it('Level 27 (blog-cycle-binary / HDU 6987) solves to (O(N^(2/3)), O(sqrt(N)))', () => {
+    const lv = getLevelById('blog-cycle-binary');
+    let ast: SpnfRoot = lv.buildInitialAst();
+    const history: ProofHistoryStep[] = [{ ast, note: 'init' }];
+
+    const innerD = findSumByVar(ast, 'd');
+    const s1 = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: innerD.id });
+    ast = s1.ast;
+    history.push({ ast, note: s1.note, tacticId: 'fold-or-collapse' });
+
+    const outerI = findSumByVar(ast, 'i');
+    expect(getApplicableTactics(ast, { nodeId: outerI.id }).map((t) => t.id)).toContain('dujiao-sieve');
+    const s2 = applyTacticVerified(ast, 'dujiao-sieve', { nodeId: outerI.id });
+    ast = s2.ast;
+    history.push({ ast, note: s2.note, tacticId: 'dujiao-sieve' });
+
+    const comp = estimateComplexity(ast);
+    expect(meetsTargetComplexity(comp, lv.targetComplexity)).toBe(true);
+    expect(comp.precomp).toBe('O(N^(2/3))');
+    expect(comp.query).toBe('O(sqrt(N))');
+
+    const md = exportProofMarkdown(history, lv);
+    expect(md).toContain('2^{');
+    expect(md).toContain('f_{\\mathrm{cyc}');
+
+    const bp = synthesizeCppBlueprint(ast, lv);
+    expect(bp.archetype).toBe('dujiao-block');
+    expect(bp.code).toContain('qpow(2, n + 1)');
+  });
+
+  it('Level 28 (blog-the-hermit / QOJ 9553) guards from=2 and solves to (O(N), O(sqrt(N)))', () => {
+    const lv = getLevelById('blog-the-hermit');
+    let ast: SpnfRoot = lv.buildInitialAst();
+    const history: ProofHistoryStep[] = [{ ast, note: 'init' }];
+
+    // Verify from=2 blocks multiple-subst even after mobius-expand + split-div-gcd + swap-sums
+    const initOuter = findSumByVar(ast, 'i');
+    expect(getApplicableTactics(ast, { nodeId: initOuter.id }).map((t) => t.id)).toContain('shift-lower-bound');
+    expect(getApplicableTactics(ast, { nodeId: initOuter.id }).map((t) => t.id)).not.toContain('multiple-subst');
+
+    const rawGi = findFactor(ast, (f) => f.kind === 'guard_indicator' && f.guard.kind === 'gcd_eq');
+    let probe = applyTacticVerified(ast, 'mobius-expand', { nodeId: rawGi.id }).ast;
+    probe = applyTacticVerified(probe, 'split-div-gcd', { nodeId: findSumByVar(probe, 'd').id }).ast;
+    probe = applyTacticVerified(probe, 'swap-sums', { nodeId: findSumByVar(probe, 'j').id }).ast;
+    probe = applyTacticVerified(probe, 'swap-sums', { nodeId: findSumByVar(probe, 'i').id }).ast;
+    expect(getApplicableTactics(probe, { nodeId: findSumByVar(probe, 'j').id }).map((t) => t.id)).not.toContain(
+      'multiple-subst'
+    );
+    expect(getApplicableTactics(probe, { nodeId: findSumByVar(probe, 'i').id }).map((t) => t.id)).not.toContain(
+      'multiple-subst'
+    );
+
+    // Solve cleanly via shift-lower-bound
+    const s1 = applyTacticVerified(ast, 'shift-lower-bound', { nodeId: initOuter.id });
+    ast = s1.ast;
+    history.push({ ast, note: s1.note, tacticId: 'shift-lower-bound' });
+    expect(ast.kind).toBe('linear');
+    if (ast.kind === 'linear') expect(ast.terms.length).toBe(4);
+
+    // Check match/apply consistency on linear AST (including N=1 sample!)
+    for (const id of collectAllIdsLinear(ast)) {
+      for (const tactic of getApplicableTactics(ast, { nodeId: id })) {
+        expect(() => applyTacticVerified(ast, tactic.id, { nodeId: id })).not.toThrow();
+      }
+    }
+
+    const giEq = findFactor(ast, (f) => f.kind === 'guard_indicator' && f.guard.kind === 'gcd_eq');
+    ast = applyTacticVerified(ast, 'mobius-expand', { nodeId: giEq.id }).ast;
+    ast = applyTacticVerified(ast, 'split-div-gcd', { nodeId: findSumByVar(ast, 'd').id }).ast;
+    ast = applyTacticVerified(ast, 'swap-sums', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    ast = applyTacticVerified(ast, 'swap-sums', { nodeId: findSumByVar(ast, 'i').id }).ast;
+    const muF = findSumByVar(ast, 'i').body.factors.find((f) => f.kind === 'prim' && f.fn === 'mu');
+    if (muF) ast = applyTacticVerified(ast, 'extract-factor', { nodeId: muF.id }).ast;
+    ast = applyTacticVerified(ast, 'multiple-subst', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    ast = applyTacticVerified(ast, 'multiple-subst', { nodeId: findSumByVar(ast, 'i').id }).ast;
+    ast = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: findSumByVar(ast, 'j').id }).ast;
+    const s0j = findSumByVar(ast, 'i').body.factors.find((f) => f.kind === 'closed_sum');
+    if (s0j) ast = applyTacticVerified(ast, 'extract-factor', { nodeId: s0j.id }).ast;
+    ast = applyTacticVerified(ast, 'fold-or-collapse', { nodeId: findSumByVar(ast, 'i').id }).ast;
+    history.push({ ast, note: 'completed' });
+
+    const comp = estimateComplexity(ast);
+    expect(meetsTargetComplexity(comp, lv.targetComplexity)).toBe(true);
+    expect(comp.precomp).toBe('O(N)');
+    expect(comp.query).toBe('O(sqrt(N))');
+
+    const md = exportProofMarkdown(history, lv);
+    expect(md).toContain('shift-lower-bound');
+    expect(md).toContain('S_0(N)');
+    const bp = synthesizeCppBlueprint(ast, lv);
+    expect(bp.archetype).toBe('sieve-block');
   });
 });

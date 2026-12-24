@@ -23,6 +23,7 @@ import {
   guardInd,
   intAtom,
   intExprEquals,
+  linear,
   minExpr,
   mul,
   nextNodeId,
@@ -32,6 +33,7 @@ import {
   replaceBigProdById,
   replaceFactorById,
   replaceSumById,
+  replaceSumWithRootById,
   sqrtFloor,
   substFactor,
   substGuard,
@@ -47,7 +49,11 @@ import {
   type SpnfRoot,
   type SumNode,
 } from './ast';
-import { estimateComplexity } from './complexity';
+import {
+  containsFloorDivByVar,
+  estimateComplexity,
+  isPureQuotientExpr,
+} from './complexity';
 import { normalizeAst } from './normalizer';
 import { assertOracleEqual } from './oracle';
 
@@ -66,7 +72,10 @@ export type TacticId =
   | 'prod-to-pow'
   | 'prod-split'
   | 'prod-merge-T'
-  | 'squarefree-expand';
+  | 'squarefree-expand'
+  | 'mod-expand'
+  | 'complement-guard'
+  | 'shift-lower-bound';
 
 export type IdentityKind = 'enum-gcd' | 'enum-prime-gcd' | 'lcm-to-gcd' | 'divisor-of-product';
 
@@ -119,7 +128,11 @@ function getAllVarsInTree(root: SpnfRoot): Set<string> {
       }
     }
   };
-  if (root.kind === 'sum' || root.kind === 'big_prod') {
+  if (root.kind === 'linear') {
+    for (const term of root.terms) {
+      for (const name of getAllVarsInTree(term.expr)) vars.add(name);
+    }
+  } else if (root.kind === 'sum' || root.kind === 'big_prod') {
     vars.add(root.variable);
     root.body.factors.forEach(walkFactor);
   } else {
@@ -399,6 +412,36 @@ function recognizeFoldedConv(sumNode: SumNode, paramVar: string): Omit<FoldedCon
     }
   }
 
+  // Check shortest-period cycle count: sum_{d|T} mu(d) * 2^(T/d) or mu(T/d) * 2^d -> f_cyc(T)
+  if (!hasPrimeGuard && sumNode.guards.length === 0 && factors.length === 2) {
+    const hasMu = factors.find((f) => f.kind === 'prim' && f.fn === 'mu');
+    const hasPow2 = factors.find((f) => f.kind === 'prim' && f.fn === 'pow2');
+    if (hasMu && hasMu.kind === 'prim' && hasPow2 && hasPow2.kind === 'prim') {
+      const muArg = hasMu.args[0];
+      const pArg = hasPow2.args[0];
+      const pair1 =
+        isSimpleVar(muArg, sumNode.variable) &&
+        pArg.kind === 'div' &&
+        isSimpleVar(pArg.num, paramVar) &&
+        isSimpleVar(pArg.den, sumNode.variable);
+      const pair2 =
+        isSimpleVar(pArg, sumNode.variable) &&
+        muArg.kind === 'div' &&
+        isSimpleVar(muArg.num, paramVar) &&
+        isSimpleVar(muArg.den, sumNode.variable);
+      if (pair1 || pair2) {
+        return {
+          label: `f_cyc(${paramVar})`,
+          latex: `f_{\\mathrm{cyc}}(${paramVar})`,
+          arg: v(paramVar),
+          precompCost: 'O(N)',
+          definition: cloneSum(sumNode),
+          paramVar,
+        };
+      }
+    }
+  }
+
   // Check classic identities: d * mu = 1, sigma * mu = id, phi * mu
   if (!hasPrimeGuard && sumNode.guards.length === 0 && factors.length === 2) {
     const hasMu = factors.find((f) => f.kind === 'prim' && f.fn === 'mu');
@@ -478,7 +521,7 @@ function recognizeFoldedConv(sumNode: SumNode, paramVar: string): Omit<FoldedCon
 /* ------------------------ Dujiao Sieve Target Detection ------------------------ */
 
 export interface DujiaoTargetInfo {
-  fnKey: 'mu' | 'phi' | 'd_mu' | 'd_phi' | 'd2_mu' | 'd2_phi';
+  fnKey: 'mu' | 'phi' | 'd_mu' | 'd_phi' | 'd2_mu' | 'd2_phi' | 'f_cyc';
   label: string;
   latex: string;
   coeffFactors: Factor[];
@@ -514,7 +557,7 @@ export function detectDujiaoTarget(sumNode: SumNode): DujiaoTargetInfo | null {
   const coeffFactors: Factor[] = [];
   const otherFactors: Factor[] = [];
 
-  let baseFn: 'mu' | 'phi' | null = null;
+  let baseFn: 'mu' | 'phi' | 'f_cyc' | null = null;
   let polyPow = 0;
 
   for (const f of sumNode.body.factors) {
@@ -554,7 +597,16 @@ export function detectDujiaoTarget(sumNode: SumNode): DujiaoTargetInfo | null {
       coeffFactors.push(f);
       continue;
     }
+    if (f.kind === 'folded_conv' && isSimpleVar(f.arg, varName) && f.label.startsWith('f_cyc(') && baseFn === null) {
+      baseFn = 'f_cyc';
+      coeffFactors.push(f);
+      continue;
+    }
     if (f.kind === 'int_atom') {
+      if (isPureQuotientExpr(f.expr, varName) && containsFloorDivByVar(f.expr, varName)) {
+        otherFactors.push(f);
+        continue;
+      }
       const p = getVarPowerInExpr(f.expr, varName);
       if (p !== null) {
         polyPow += p;
@@ -570,6 +622,20 @@ export function detectDujiaoTarget(sumNode: SumNode): DujiaoTargetInfo | null {
   if (polyPow > 2) return null;
 
   const d = varName;
+  if (baseFn === 'f_cyc') {
+    if (polyPow !== 0) return null;
+    return {
+      fnKey: 'f_cyc',
+      label: `f_cyc_DJ(${d})`,
+      latex: `f_{\\mathrm{cyc},\\mathrm{DJ}}(${d})`,
+      coeffFactors,
+      otherFactors,
+      gLatex: '\\mathbf{1}',
+      hLatex: '2^{\\mathrm{id}}',
+      hPrefixLatex: '2^{n+1}-2',
+      desc: '配对 $g = \\mathbf{1}$，利用 $f_{\\mathrm{cyc}} * \\mathbf{1} = 2^{\\mathrm{id}}$（前缀和 $2^{n+1}-2$）将前缀和降为 $O(N^{2/3})$',
+    };
+  }
   if (baseFn === 'mu' && polyPow === 0) {
     return {
       fnKey: 'mu',
@@ -762,8 +828,10 @@ export const TACTICS: readonly TacticDefinition[] = [
       if (!path) return false;
       const outer = path[path.length - 1].node;
       if (outer.kind !== 'sum' || outer.domain.kind !== 'range') return false;
+      if (!(outer.domain.from.kind === 'const' && outer.domain.from.value === 1)) return false;
       const inner = getInnerSingleSum(outer);
       if (!inner || inner.domain.kind !== 'range') return false;
+      if (!(inner.domain.from.kind === 'const' && inner.domain.from.value === 1)) return false;
       const found = findGcdEqGuardForPair(outer, inner);
       if (!found) return false;
       // Avoid infinite re-scaling when k === 1
@@ -1133,6 +1201,8 @@ export const TACTICS: readonly TacticDefinition[] = [
                 return { kind: 'div', num: replaceGcdInExpr(e.num), den: replaceGcdInExpr(e.den) };
               case 'floorDiv':
                 return { kind: 'floorDiv', num: replaceGcdInExpr(e.num), den: replaceGcdInExpr(e.den) };
+              case 'mod':
+                return { kind: 'mod', num: replaceGcdInExpr(e.num), den: replaceGcdInExpr(e.den) };
               case 'sqrt_floor':
                 return { kind: 'sqrt_floor', arg: replaceGcdInExpr(e.arg) };
               case 'sum_pair_pow':
@@ -1442,6 +1512,7 @@ export const TACTICS: readonly TacticDefinition[] = [
       if (!path) return false;
       const target = path[path.length - 1].node;
       if (target.kind !== 'sum' || target.domain.kind !== 'range') return false;
+      if (!(target.domain.from.kind === 'const' && target.domain.from.value === 1)) return false;
       return hasDirectGuardOnSum(target, (g) => {
         const hit = matchesDividesVar(g, target.variable);
         return hit !== null && !collectExprVars(hit.divisor).has(target.variable);
@@ -1613,11 +1684,13 @@ export const TACTICS: readonly TacticDefinition[] = [
       if (matchSquareCoprimeSum(target) !== null) return true;
       if (matchSquarePairPowSum(target) !== null) return true;
 
-      // Remaining folding replaces a SumNode factor inside its enclosing ProdNode
-      if (path.length < 3) return false;
+      // Case A: Range(x, 1..U) with no guards collapsing to S0, S1, S2, D, or C * S0(U)
+      // Allowed when nested inside a ProdNode OR at root / direct term of a root LinearNode.
+      const isTopOrLinearTerm =
+        path.length === 1 || (path.length === 2 && path[0].node.kind === 'linear');
 
-      // Case A: Range(x, 1..U) with no guards collapsing to S0, S1, S2, or D
       if (
+        (path.length >= 3 || isTopOrLinearTerm) &&
         target.domain.kind === 'range' &&
         target.domain.from.kind === 'const' &&
         target.domain.from.value === 1 &&
@@ -1625,6 +1698,9 @@ export const TACTICS: readonly TacticDefinition[] = [
       ) {
         const factors = target.body.factors;
         if (factors.length === 0) return true; // S0(U)
+        if (factors.every((f) => !collectFactorFreeVars(f).has(target.variable))) {
+          return true; // C * S0(U)
+        }
         if (factors.length === 1 && factors[0].kind === 'int_atom') {
           const e = factors[0].expr;
           if (isSimpleVar(e, target.variable)) return true; // S1(U)
@@ -1651,6 +1727,9 @@ export const TACTICS: readonly TacticDefinition[] = [
         }
         return false;
       }
+
+      // Remaining folding (Case B) requires enclosing ProdNode
+      if (path.length < 3) return false;
 
       // Case B: Divisors(a | T) whose free variables contain ONLY one variable T
       if (target.domain.kind === 'divisors' && target.domain.of.kind === 'var') {
@@ -1773,6 +1852,63 @@ export const TACTICS: readonly TacticDefinition[] = [
         }
       }
 
+      const isTopOrLinearTerm =
+        path.length === 1 || (path.length === 2 && path[0].node.kind === 'linear');
+
+      const buildFoldedRange = (target: SumNode): { factors: Factor[]; note: string } | null => {
+        if (
+          target.domain.kind !== 'range' ||
+          !(target.domain.from.kind === 'const' && target.domain.from.value === 1) ||
+          target.guards.length !== 0
+        ) {
+          return null;
+        }
+        const U = cloneIntExpr(target.domain.to);
+        const factors = target.body.factors;
+        if (factors.length === 0) {
+          return { factors: [closedSum('S0', U)], note: '折叠常量求和 $\\to S_0(U) = U$' };
+        }
+        if (factors.every((f) => !collectFactorFreeVars(f).has(target.variable))) {
+          return {
+            factors: [...factors.map(cloneFactor), closedSum('S0', U)],
+            note: '折叠无关常量项求和 $\\to C \\cdot S_0(U)$',
+          };
+        }
+        if (factors.length === 1 && factors[0].kind === 'int_atom') {
+          const e = factors[0].expr;
+          if (isSimpleVar(e, target.variable)) {
+            return { factors: [closedSum('S1', U)], note: '折叠线性求和 $\\to S_1(U) = \\frac{U(U+1)}{2}$' };
+          }
+          if (e.kind === 'mul' && isSimpleVar(e.left, target.variable) && isSimpleVar(e.right, target.variable)) {
+            return { factors: [closedSum('S2', U)], note: '折叠平方求和 $\\to S_2(U) = \\frac{U(U+1)(2U+1)}{6}$' };
+          }
+          if (e.kind === 'floorDiv' && isSimpleVar(e.den, target.variable) && intExprEquals(e.num, U)) {
+            return { factors: [closedSum('D', U)], note: '折叠除数和前缀 $\\to D(U) = \\sum \\lfloor U/x \\rfloor$' };
+          }
+        }
+        if (
+          factors.length === 1 &&
+          factors[0].kind === 'closed_sum' &&
+          factors[0].fn === 'S0' &&
+          matchesDivisorPrefixUpper(factors[0].upper, U, target.variable)
+        ) {
+          return { factors: [closedSum('D', U)], note: '折叠除数和前缀 $\\to D(U) = \\sum \\lfloor U/x \\rfloor$' };
+        }
+        return null;
+      };
+
+      if (targetNode.kind === 'sum' && isTopOrLinearTerm) {
+        const folded = buildFoldedRange(targetNode);
+        if (!folded) {
+          throw new Error('fold-or-collapse: top-level sum cannot be folded yet.');
+        }
+        const { root: next, replaced } = replaceSumWithRootById(root, targetNode.id, () =>
+          prod(folded.factors)
+        );
+        if (!replaced) throw new Error('fold-or-collapse: node not found.');
+        return { ast: normalizeAst(next), note: folded.note };
+      }
+
       let note = '折叠子表达式';
       const { root: next, replaced } = replaceFactorById(root, sel.nodeId, (target) => {
         if (target.kind !== 'sum') {
@@ -1780,46 +1916,10 @@ export const TACTICS: readonly TacticDefinition[] = [
         }
 
         // Case A: Range(x, 1..U) closed sum
-        if (
-          target.domain.kind === 'range' &&
-          target.domain.from.kind === 'const' &&
-          target.domain.from.value === 1 &&
-          target.guards.length === 0
-        ) {
-          const U = cloneIntExpr(target.domain.to);
-          const factors = target.body.factors;
-          if (factors.length === 0) {
-            note = '折叠常量求和 $\\to S_0(U) = U$';
-            return [closedSum('S0', U)];
-          }
-          if (factors.length === 1 && factors[0].kind === 'int_atom') {
-            const e = factors[0].expr;
-            if (isSimpleVar(e, target.variable)) {
-              note = '折叠线性求和 $\\to S_1(U) = \\frac{U(U+1)}{2}$';
-              return [closedSum('S1', U)];
-            }
-            if (e.kind === 'mul' && isSimpleVar(e.left, target.variable) && isSimpleVar(e.right, target.variable)) {
-              note = '折叠平方求和 $\\to S_2(U) = \\frac{U(U+1)(2U+1)}{6}$';
-              return [closedSum('S2', U)];
-            }
-            if (
-              e.kind === 'floorDiv' &&
-              isSimpleVar(e.den, target.variable) &&
-              intExprEquals(e.num, U)
-            ) {
-              note = '折叠除数和前缀 $\\to D(U) = \\sum \\lfloor U/x \\rfloor$';
-              return [closedSum('D', U)];
-            }
-          }
-          if (
-            factors.length === 1 &&
-            factors[0].kind === 'closed_sum' &&
-            factors[0].fn === 'S0' &&
-            matchesDivisorPrefixUpper(factors[0].upper, U, target.variable)
-          ) {
-            note = '折叠除数和前缀 $\\to D(U) = \\sum \\lfloor U/x \\rfloor$';
-            return [closedSum('D', U)];
-          }
+        const folded = buildFoldedRange(target);
+        if (folded) {
+          note = folded.note;
+          return folded.factors;
         }
 
         // Case B: Fold divisors sum into FoldedConv(h, T)
@@ -2102,6 +2202,185 @@ export const TACTICS: readonly TacticDefinition[] = [
       return {
         ast: normalizeAst(next),
         note: `展开 $\\mu^2(x) \\to \\sum_{${dVar}=1}^{\\lfloor\\sqrt{x}\\rfloor} [${dVar}^2 \\mid x]\\,\\mu(${dVar})$`,
+      };
+    },
+  },
+
+  /* 16. mod-expand */
+  {
+    id: 'mod-expand',
+    name: '取模展开 (a mod b)',
+    shortDesc: '利用 $a \\bmod b = a - b \\cdot \\lfloor a/b \\rfloor$ 拆分为线性差项',
+    match(root, sel) {
+      const path = findNodeWithPath(root, sel.nodeId);
+      if (!path) return false;
+      const target = path[path.length - 1].node;
+      if (target.kind !== 'int_atom' || target.expr.kind !== 'mod') return false;
+      if (target.expr.den.kind === 'const' && target.expr.den.value === 0) return false;
+      const startIdx = path[0].node.kind === 'linear' ? 1 : 0;
+      if (startIdx >= path.length || path[startIdx].node.kind !== 'sum') return false;
+      for (let i = startIdx; i < path.length - 1; i++) {
+        const k = path[i].node.kind;
+        if (k !== 'sum' && k !== 'prod') return false;
+      }
+      return true;
+    },
+    apply(root, sel) {
+      const path = findNodeWithPath(root, sel.nodeId);
+      if (!path) throw new Error('mod-expand: node not found.');
+      const target = path[path.length - 1].node;
+      if (target.kind !== 'int_atom' || target.expr.kind !== 'mod') {
+        throw new Error('mod-expand: target must be an int_atom containing mod(a, b).');
+      }
+      const startIdx = path[0].node.kind === 'linear' ? 1 : 0;
+      const outerSum = path[startIdx].node;
+      if (outerSum.kind !== 'sum') {
+        throw new Error('mod-expand: target must be inside a linear-safe SumNode.');
+      }
+
+      const numExpr = cloneIntExpr(target.expr.num);
+      const denExpr = cloneIntExpr(target.expr.den);
+
+      const { root: posSum, replaced: r1 } = replaceFactorById(outerSum, target.id, () => [
+        intAtom(cloneIntExpr(numExpr)),
+      ]);
+      const { root: negSum, replaced: r2 } = replaceFactorById(outerSum, target.id, () => [
+        intAtom(mul(cloneIntExpr(denExpr), floorDiv(cloneIntExpr(numExpr), cloneIntExpr(denExpr)))),
+      ]);
+      if (!r1 || !r2) {
+        throw new Error('mod-expand: failed to replace target modulo atom.');
+      }
+
+      const { root: next, replaced } = replaceSumWithRootById(root, outerSum.id, () =>
+        linear([
+          { sign: 1, expr: posSum },
+          { sign: -1, expr: negSum },
+        ])
+      );
+      if (!replaced) throw new Error('mod-expand: failed to replace enclosing sum.');
+      return {
+        ast: normalizeAst(next),
+        note: '拆解取模 $a \\bmod b = a - b \\cdot \\lfloor a / b \\rfloor$，为整除分块铺路',
+      };
+    },
+  },
+
+  /* 17. complement-guard */
+  {
+    id: 'complement-guard',
+    name: '补集容斥拆分 (≠ → 1 - =)',
+    shortDesc: '将 $[\\gcd(a,b) \\neq k]$ 拆为 $1 - [\\gcd(a,b) = k]$',
+    match(root, sel) {
+      const path = findNodeWithPath(root, sel.nodeId);
+      if (!path) return false;
+      const target = path[path.length - 1].node;
+      if (target.kind !== 'guard_indicator' || target.guard.kind !== 'gcd_neq') return false;
+      const startIdx = path[0].node.kind === 'linear' ? 1 : 0;
+      if (startIdx >= path.length || path[startIdx].node.kind !== 'sum') return false;
+      for (let i = startIdx; i < path.length - 1; i++) {
+        const k = path[i].node.kind;
+        if (k !== 'sum' && k !== 'prod') return false;
+      }
+      return true;
+    },
+    apply(root, sel) {
+      const path = findNodeWithPath(root, sel.nodeId);
+      if (!path) throw new Error('complement-guard: node not found.');
+      const target = path[path.length - 1].node;
+      if (target.kind !== 'guard_indicator' || target.guard.kind !== 'gcd_neq') {
+        throw new Error('complement-guard: target must be a [gcd(a, b) != v] indicator.');
+      }
+      const startIdx = path[0].node.kind === 'linear' ? 1 : 0;
+      const outerSum = path[startIdx].node;
+      if (outerSum.kind !== 'sum') {
+        throw new Error('complement-guard: target must be inside a linear-safe SumNode.');
+      }
+
+      const eqGuard: Guard = {
+        kind: 'gcd_eq',
+        a: cloneIntExpr(target.guard.a),
+        b: cloneIntExpr(target.guard.b),
+        value: cloneIntExpr(target.guard.value),
+      };
+
+      const { root: posSum, replaced: r1 } = replaceFactorById(outerSum, target.id, () => []);
+      const { root: negSum, replaced: r2 } = replaceFactorById(outerSum, target.id, () => [
+        guardInd(eqGuard),
+      ]);
+      if (!r1 || !r2) {
+        throw new Error('complement-guard: failed to replace guard indicator.');
+      }
+
+      const { root: next, replaced } = replaceSumWithRootById(root, outerSum.id, () =>
+        linear([
+          { sign: 1, expr: posSum },
+          { sign: -1, expr: negSum },
+        ])
+      );
+      if (!replaced) throw new Error('complement-guard: failed to replace enclosing sum.');
+      return {
+        ast: normalizeAst(next),
+        note: '补集容斥拆分 $[\\gcd(a,b) \\neq k] = 1 - [\\gcd(a,b) = k]$',
+      };
+    },
+  },
+
+  /* 18. shift-lower-bound */
+  {
+    id: 'shift-lower-bound',
+    name: '下界归位容斥 (i,j≥2 → ≥1)',
+    shortDesc: '容斥去掉 $i=1$ 或 $j=1$ 的互质对，将下界统一归位到 $1$',
+    match(root, sel) {
+      const path = findNodeWithPath(root, sel.nodeId);
+      if (!path) return false;
+      const isTopOrLinearTerm =
+        path.length === 1 || (path.length === 2 && path[0].node.kind === 'linear');
+      if (!isTopOrLinearTerm) return false;
+      const outer = path[path.length - 1].node;
+      if (outer.kind !== 'sum' || outer.domain.kind !== 'range' || outer.guards.length > 0) return false;
+      if (!(outer.domain.from.kind === 'const' && outer.domain.from.value === 2)) return false;
+      const inner = getInnerSingleSum(outer);
+      if (!inner || inner.domain.kind !== 'range' || inner.guards.length > 0) return false;
+      if (!(inner.domain.from.kind === 'const' && inner.domain.from.value === 2)) return false;
+      if (inner.body.factors.length !== 1) return false;
+      const f = inner.body.factors[0];
+      if (f.kind !== 'guard_indicator' || f.guard.kind !== 'gcd_eq') return false;
+      if (!(f.guard.value.kind === 'const' && f.guard.value.value === 1)) return false;
+      return (
+        (isSimpleVar(f.guard.a, outer.variable) && isSimpleVar(f.guard.b, inner.variable)) ||
+        (isSimpleVar(f.guard.a, inner.variable) && isSimpleVar(f.guard.b, outer.variable))
+      );
+    },
+    apply(root, sel) {
+      const { root: next, replaced } = replaceSumWithRootById(root, sel.nodeId, (outer) => {
+        const inner = getInnerSingleSum(outer);
+        if (!inner || outer.domain.kind !== 'range' || inner.domain.kind !== 'range') {
+          throw new Error('shift-lower-bound: expected nested range sum starting from 2.');
+        }
+        const U = cloneIntExpr(outer.domain.to);
+        const V = cloneIntExpr(inner.domain.to);
+        const fullSum: SumNode = {
+          ...outer,
+          domain: { kind: 'range', from: c(1), to: cloneIntExpr(U) },
+          body: prod([
+            {
+              ...inner,
+              domain: { kind: 'range', from: c(1), to: cloneIntExpr(V) },
+              body: prod(inner.body.factors.map(cloneFactor)),
+            },
+          ]),
+        };
+        return linear([
+          { sign: 1, expr: fullSum },
+          { sign: -1, expr: prod([closedSum('S0', cloneIntExpr(U))]) },
+          { sign: -1, expr: prod([closedSum('S0', cloneIntExpr(V))]) },
+          { sign: 1, expr: prod([intAtom(c(1))]) },
+        ]);
+      });
+      if (!replaced) throw new Error('shift-lower-bound: node not found.');
+      return {
+        ast: normalizeAst(next),
+        note: '容斥补全 $i=1$ 与 $j=1$（再加回重复扣除的 $(1,1)$），将下界归位到 $1$',
       };
     },
   },

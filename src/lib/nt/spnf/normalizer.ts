@@ -7,14 +7,18 @@ import {
   intExprEquals,
   mul,
   powNode,
+  prod,
   type BigProdNode,
   type ExponentExpr,
   type Factor,
   type Guard,
   type IntExpr,
+  type LinearNode,
+  type LinearTerm,
   type PowNode,
   type ProdNode,
   type SpnfRoot,
+  type SpnfTerm,
   type SumNode,
 } from './ast';
 
@@ -174,6 +178,15 @@ export function normalizeIntExpr(expr: IntExpr): IntExpr {
       return { kind: 'floorDiv', num, den };
     }
 
+    case 'mod': {
+      const num = normalizeIntExpr(expr.num);
+      const den = normalizeIntExpr(expr.den);
+      if (num.kind === 'const' && den.kind === 'const' && den.value > 0) {
+        return c(((num.value % den.value) + den.value) % den.value);
+      }
+      return { kind: 'mod', num, den };
+    }
+
     case 'sqrt_floor': {
       const arg = normalizeIntExpr(expr.arg);
       if (arg.kind === 'const' && arg.value >= 0) {
@@ -253,6 +266,13 @@ export function normalizeGuard(g: Guard): Guard {
     case 'gcd_eq':
       return {
         kind: 'gcd_eq',
+        a: normalizeIntExpr(g.a),
+        b: normalizeIntExpr(g.b),
+        value: normalizeIntExpr(g.value),
+      };
+    case 'gcd_neq':
+      return {
+        kind: 'gcd_neq',
         a: normalizeIntExpr(g.a),
         b: normalizeIntExpr(g.b),
         value: normalizeIntExpr(g.value),
@@ -499,11 +519,48 @@ export function normalizeBigProd(node: BigProdNode): BigProdNode {
   };
 }
 
+function isZeroTerm(term: SpnfTerm): boolean {
+  return (
+    term.kind === 'prod' &&
+    term.factors.length === 1 &&
+    term.factors[0].kind === 'int_atom' &&
+    term.factors[0].expr.kind === 'const' &&
+    term.factors[0].expr.value === 0
+  );
+}
+
+export function normalizeLinear(node: LinearNode): SpnfRoot {
+  const flatTerms: LinearTerm[] = [];
+  for (const term of node.terms) {
+    const normExpr: SpnfTerm =
+      term.expr.kind === 'sum'
+        ? normalizeSum(term.expr)
+        : term.expr.kind === 'big_prod'
+          ? normalizeBigProd(term.expr)
+          : normalizeProd(term.expr);
+    if (isZeroTerm(normExpr)) continue;
+    flatTerms.push({ sign: term.sign, expr: normExpr });
+  }
+  if (flatTerms.length === 0) {
+    return prod([intAtom(c(0))]);
+  }
+  if (flatTerms.length === 1 && flatTerms[0].sign === 1) {
+    return flatTerms[0].expr;
+  }
+  return {
+    kind: 'linear',
+    id: node.id,
+    terms: flatTerms,
+  };
+}
+
 export function normalizeAst(node: SumNode): SumNode;
 export function normalizeAst(node: BigProdNode): BigProdNode;
 export function normalizeAst(node: ProdNode): ProdNode;
+export function normalizeAst(node: LinearNode): SpnfRoot;
 export function normalizeAst(node: SpnfRoot): SpnfRoot;
 export function normalizeAst(node: SpnfRoot): SpnfRoot {
+  if (node.kind === 'linear') return ensureUniqueIds(normalizeLinear(node));
   if (node.kind === 'sum') return ensureUniqueIds(normalizeSum(node));
   if (node.kind === 'big_prod') return ensureUniqueIds(normalizeBigProd(node));
   return ensureUniqueIds(normalizeProd(node));

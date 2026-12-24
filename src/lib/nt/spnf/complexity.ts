@@ -38,7 +38,7 @@ function maxComplexity(a: ComplexityClass, b: ComplexityClass): ComplexityClass 
   return COMPLEXITY_RANK[a] >= COMPLEXITY_RANK[b] ? a : b;
 }
 
-function containsFloorDivByVar(expr: IntExpr, varName: string): boolean {
+export function containsFloorDivByVar(expr: IntExpr, varName: string): boolean {
   if (expr.kind === 'floorDiv') {
     const numVars = collectExprVars(expr.num);
     const denVars = collectExprVars(expr.den);
@@ -55,6 +55,7 @@ function containsFloorDivByVar(expr: IntExpr, varName: string): boolean {
       return containsFloorDivByVar(expr.left, varName) || containsFloorDivByVar(expr.right, varName);
     case 'div':
     case 'floorDiv':
+    case 'mod':
       return containsFloorDivByVar(expr.num, varName) || containsFloorDivByVar(expr.den, varName);
     case 'sqrt_floor':
       return containsFloorDivByVar(expr.arg, varName);
@@ -68,7 +69,7 @@ function containsFloorDivByVar(expr: IntExpr, varName: string): boolean {
   }
 }
 
-function isPureQuotientExpr(expr: IntExpr, varName: string): boolean {
+export function isPureQuotientExpr(expr: IntExpr, varName: string): boolean {
   if (!collectExprVars(expr).has(varName)) return true;
   if (expr.kind === 'floorDiv') {
     return (
@@ -151,6 +152,35 @@ function isDivisorBlockFactor(f: Factor, outerVar: string): {
       }
       if (isPureQuotientExpr(f.expr, outerVar) && containsFloorDivByVar(f.expr, outerVar)) {
         return { kind: 'quotient', precompCost: 'O(1)' };
+      }
+      // Handle multiplicative products such as i * floor(K / i)
+      if (f.expr.kind === 'mul') {
+        const parts: IntExpr[] = [];
+        const flatten = (e: IntExpr) => {
+          if (e.kind === 'mul') {
+            flatten(e.left);
+            flatten(e.right);
+          } else {
+            parts.push(e);
+          }
+        };
+        flatten(f.expr);
+        let hasQ = false;
+        let allOk = true;
+        for (const part of parts) {
+          if (!collectExprVars(part).has(outerVar) || isPurePolyOfVar(part, outerVar)) {
+            continue;
+          }
+          if (isPureQuotientExpr(part, outerVar) && containsFloorDivByVar(part, outerVar)) {
+            hasQ = true;
+            continue;
+          }
+          allOk = false;
+          break;
+        }
+        if (allOk && hasQ) {
+          return { kind: 'quotient', precompCost: 'O(1)' };
+        }
       }
       return { kind: 'other', precompCost: 'O(1)' };
     }
@@ -370,6 +400,36 @@ function estimateProdNodeComplexity(root: ProdNode): ComplexityEstimate {
  * Win detection relies strictly on this estimator — zero hardcoded step scripts.
  */
 export function estimateComplexity(root: SpnfRoot): ComplexityEstimate {
+  if (root.kind === 'linear') {
+    if (root.terms.length === 0) {
+      return {
+        precomp: 'O(1)',
+        query: 'O(1)',
+        isDivisorBlockForm: false,
+        explanation: '空表达式恒为 $0$。',
+      };
+    }
+    let precomp: ComplexityClass = 'O(1)';
+    let query: ComplexityClass = 'O(1)';
+    let anyBlock = false;
+    let allBlockOrConst = true;
+    for (const term of root.terms) {
+      const est = estimateComplexity(term.expr);
+      precomp = maxComplexity(precomp, est.precomp);
+      query = maxComplexity(query, est.query);
+      if (est.isDivisorBlockForm) anyBlock = true;
+      else if (est.query !== 'O(1)') allBlockOrConst = false;
+    }
+    const isDivisorBlockForm = anyBlock && allBlockOrConst;
+    return {
+      precomp,
+      query,
+      isDivisorBlockForm,
+      explanation: isDivisorBlockForm
+        ? `线性组合中各项已化为 $O(1)$ 闭式或数论分块形态，整体预处理 $${precomp}$、查询 $${query}$。`
+        : `线性组合综合复杂度为 ($${precomp}$, $${query}$)，请继续化简各项。`,
+    };
+  }
   if (root.kind === 'prod') {
     return estimateProdNodeComplexity(root);
   }
@@ -497,9 +557,9 @@ export function estimateComplexity(root: SpnfRoot): ComplexityEstimate {
     if (root.body.factors.every((f) => !collectFactorFreeVars(f).has(root.variable))) {
       return {
         precomp: 'O(1)',
-        query: 'O(1)',
+        query: 'O(N)',
         isDivisorBlockForm: false,
-        explanation: '求和主体与循环变量无关，可直接闭式 $O(1)$ 求值。',
+        explanation: '求和主体与循环变量无关，请使用「闭式折叠」将其化为 $O(1)$ 闭式。',
       };
     }
 

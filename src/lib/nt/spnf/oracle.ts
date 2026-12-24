@@ -16,9 +16,11 @@ import type {
   Factor,
   Guard,
   IntExpr,
+  LinearNode,
   ProdNode,
   SpnfNode,
   SpnfRoot,
+  SpnfTerm,
   SumNode,
 } from './ast';
 
@@ -329,6 +331,12 @@ function evalIntExprRat(expr: IntExpr, env: Env): Rat {
       const q = divRat(evalIntExprRat(expr.num, env), evalIntExprRat(expr.den, env));
       return makeRat(floorRat(q));
     }
+    case 'mod': {
+      const a = ratToExactBigInt(evalIntExprRat(expr.num, env));
+      const b = ratToExactBigInt(evalIntExprRat(expr.den, env));
+      if (b <= 0n) throw new Error('Oracle modulo requires positive denominator.');
+      return makeRat(((a % b) + b) % b);
+    }
     case 'sqrt_floor': {
       const x = ratToExactBigInt(evalIntExprRat(expr.arg, env));
       return makeRat(isqrt(x));
@@ -369,6 +377,12 @@ function evalGuard(g: Guard, env: Env): boolean {
       const b = evalIntExprBig(g.b, env);
       const target = evalIntExprBig(g.value, env);
       return bigGcd(a, b) === target;
+    }
+    case 'gcd_neq': {
+      const a = evalIntExprBig(g.a, env);
+      const b = evalIntExprBig(g.b, env);
+      const target = evalIntExprBig(g.value, env);
+      return bigGcd(a, b) !== target;
     }
     case 'gcd_prime': {
       const a = evalIntExprBig(g.a, env);
@@ -459,6 +473,9 @@ function evalFactorRat(f: Factor, env: Env): Rat {
           return makeRat(bigLcm(args[0], args[1]));
         case 'fib':
           return makeRat(evalFib(args[0]));
+        case 'pow2':
+          if (args[0] < 0n) throw new Error('Oracle pow2 requires non-negative exponent.');
+          return makeRat(1n << args[0]);
       }
     }
 
@@ -538,6 +555,21 @@ function evalBigProdRat(node: BigProdNode, env: Env): Rat {
   return acc;
 }
 
+function evalTermRat(term: SpnfTerm, env: Env): Rat {
+  if (term.kind === 'sum') return evalSumRat(term, env);
+  if (term.kind === 'big_prod') return evalBigProdRat(term, env);
+  return evalProdRat(term, env);
+}
+
+function evalLinearRat(node: LinearNode, env: Env): Rat {
+  let acc = makeRat(0n);
+  for (const term of node.terms) {
+    const val = evalTermRat(term.expr, env);
+    acc = term.sign === 1 ? addRat(acc, val) : subRat(acc, val);
+  }
+  return acc;
+}
+
 /* ------------------------- Dual-Prime Modular Evaluator ------------------------ */
 
 function evalRatMod(r: Rat, mod: bigint): bigint {
@@ -589,6 +621,9 @@ function evalFactorMod(f: Factor, env: Env, mod: bigint): bigint {
           return posMod(bigLcm(args[0], args[1]), mod);
         case 'fib':
           return evalFibMod(args[0], mod);
+        case 'pow2':
+          if (args[0] < 0n) throw new Error('Oracle pow2 requires non-negative exponent.');
+          return modPow(2n, args[0], mod);
       }
     }
 
@@ -669,15 +704,32 @@ function evalBigProdMod(node: BigProdNode, env: Env, mod: bigint): bigint {
   return acc;
 }
 
+function evalTermMod(term: SpnfTerm, env: Env, mod: bigint): bigint {
+  if (term.kind === 'sum') return evalSumMod(term, env, mod);
+  if (term.kind === 'big_prod') return evalBigProdMod(term, env, mod);
+  return evalProdMod(term, env, mod);
+}
+
+function evalLinearMod(node: LinearNode, env: Env, mod: bigint): bigint {
+  let acc = 0n;
+  for (const term of node.terms) {
+    const val = evalTermMod(term.expr, env, mod);
+    acc = term.sign === 1 ? (acc + val) % mod : posMod(acc - val, mod);
+  }
+  return acc;
+}
+
 function evalRootMod(root: SpnfRoot, env: Env, mod: bigint): bigint {
-  if (root.kind === 'sum') return evalSumMod(root, env, mod);
-  if (root.kind === 'big_prod') return evalBigProdMod(root, env, mod);
-  return evalProdMod(root, env, mod);
+  if (root.kind === 'linear') return evalLinearMod(root, env, mod);
+  return evalTermMod(root, env, mod);
 }
 
 /* ----------------------------- Mode Detection & API ---------------------------- */
 
 export function usesModularOracle(node: SpnfNode): boolean {
+  if (node.kind === 'linear') {
+    return node.terms.some((t) => usesModularOracle(t.expr));
+  }
   if (
     node.kind === 'big_prod' ||
     node.kind === 'pow' ||
@@ -717,6 +769,7 @@ export function evaluateAst(
     const r2 = evalRootMod(ast, env, ORACLE_MOD_2);
     return r1 * ORACLE_MOD_2 + r2;
   }
+  if (ast.kind === 'linear') return ratToExactBigInt(evalLinearRat(ast, env));
   if (ast.kind === 'sum') return ratToExactBigInt(evalSumRat(ast, env));
   if (ast.kind === 'prod') return ratToExactBigInt(evalProdRat(ast, env));
   return ratToExactBigInt(evalBigProdRat(ast, env));

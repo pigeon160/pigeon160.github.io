@@ -156,6 +156,33 @@ const DEFAULT_META: Record<TacticId, TacticCardMeta> = {
     what: '利用无平方因子数容斥公式展开 $\\mu^2(x)$，仅需枚举至 $\\lfloor\\sqrt{x}\\rfloor$。',
     why: '将无平方因子判定转化为可换序的平方整除守卫。',
   },
+  'mod-expand': {
+    id: 'mod-expand',
+    title: '取模展开',
+    category: '恒等变形',
+    beforeLatex: 'a \\bmod b',
+    afterLatex: 'a - b \\cdot \\lfloor a/b \\rfloor',
+    what: '利用带余除法定义把取模运算拆为常数/线性项减去「除数 × 商」。',
+    why: '消除不可直接求和的取模符，让第二项立刻化为 $O(\\sqrt{N})$ 整除分块形态。',
+  },
+  'complement-guard': {
+    id: 'complement-guard',
+    title: '补集容斥拆分',
+    category: '容斥变形',
+    beforeLatex: '[\\gcd(a,b) \\neq k]',
+    afterLatex: '1 - [\\gcd(a,b) = k]',
+    what: '利用补集恒等式把否定条件拆解为全集减去等值条件。',
+    why: '将难以直接反演的「非互质」化归为熟悉的标准 $[\\gcd = 1]$ 莫比乌斯反演问题。',
+  },
+  'shift-lower-bound': {
+    id: 'shift-lower-bound',
+    title: '下界归位容斥',
+    category: '容斥变形',
+    beforeLatex: '\\sum_{i=2}^{N}\\sum_{j=2}^{M} [\\gcd(i,j)=1]',
+    afterLatex: '\\sum_{i=1}^{N}\\sum_{j=1}^{M}[\\gcd=1] - S_0(N) - S_0(M) + 1',
+    what: '先补齐 $i=1$ 与 $j=1$ 的互质对（各 $S_0(M)$、$S_0(N)$ 对），再加回重复扣除的 $(1,1)$。',
+    why: '统一求和下界到 $1$ 后，才能安全执行倍数代换并套用标准莫反流程。',
+  },
 };
 
 export const ALL_TACTIC_GUIDE: readonly TacticCardMeta[] = [
@@ -174,6 +201,9 @@ export const ALL_TACTIC_GUIDE: readonly TacticCardMeta[] = [
   DEFAULT_META['prod-split'],
   DEFAULT_META['prod-merge-T'],
   DEFAULT_META['squarefree-expand'],
+  DEFAULT_META['mod-expand'],
+  DEFAULT_META['complement-guard'],
+  DEFAULT_META['shift-lower-bound'],
 ];
 
 export function getTacticTitle(id: TacticId): string {
@@ -193,6 +223,8 @@ function exprTexSimple(expr: IntExpr): string {
       return `\\mathrm{lcm}(${exprTexSimple(expr.a)}, ${exprTexSimple(expr.b)})`;
     case 'floorDiv':
       return `\\lfloor ${exprTexSimple(expr.num)} / ${exprTexSimple(expr.den)} \\rfloor`;
+    case 'mod':
+      return `${exprTexSimple(expr.num)} \\bmod ${exprTexSimple(expr.den)}`;
     case 'sqrt_floor':
       return `\\lfloor \\sqrt{${exprTexSimple(expr.arg)}} \\rfloor`;
     default:
@@ -497,6 +529,17 @@ export function getContextualTacticMeta(
           why: '彻底消除这一层内循环，把这一项的查询耗时降为 $O(1)$。',
         };
       }
+      if (factors.every((f) => !JSON.stringify(f).includes(`"name":"${node.variable}"`))) {
+        return {
+          ...base,
+          title: '折叠无关常量项求和',
+          category: '闭式化简',
+          beforeLatex: `\\sum_{${node.variable}=1}^{U} C`,
+          afterLatex: 'C \\cdot S_0(U)',
+          what: `被加项与循环变量 $${node.variable}$ 无关，直接乘以区间长度 $S_0(U) = U$。`,
+          why: '彻底消除这一层显式循环，将耗时降至 $O(1)$。',
+        };
+      }
       if (factors.length === 1 && factors[0].kind === 'int_atom') {
         const e = factors[0].expr;
         if (e.kind === 'var' && e.name === node.variable) {
@@ -550,7 +593,19 @@ export function getContextualTacticMeta(
       const hasD = node.body.factors.some((f) => f.kind === 'prim' && f.fn === 'd');
       const hasSigma = node.body.factors.some((f) => f.kind === 'prim' && f.fn === 'sigma');
       const hasMu = node.body.factors.some((f) => f.kind === 'prim' && f.fn === 'mu');
+      const hasPow2 = node.body.factors.some((f) => f.kind === 'prim' && f.fn === 'pow2');
       const hasPhi = node.body.factors.some((f) => f.kind === 'prim' && f.fn === 'phi');
+      if (hasMu && hasPow2 && node.body.factors.length === 2) {
+        return {
+          ...base,
+          title: `折叠最短周期计数 $f_{\\mathrm{cyc}}(${tVar})$`,
+          category: '卷积折叠',
+          beforeLatex: `\\sum_{d \\mid ${tVar}} \\mu(d)\\,2^{${tVar}/d}`,
+          afterLatex: `f_{\\mathrm{cyc}}(${tVar})`,
+          what: `由反演关系 $(f_{\\mathrm{cyc}} * \\mathbf{1})(n) = 2^n$ 可知该约数和正是长度为 $${tVar}$ 且最短周期为 $${tVar}$ 的二进制串个数。`,
+          why: '打包后即可在外层对 $f_{\\mathrm{cyc}}$ 直接套用杜教筛（配对 $g = \\mathbf{1}$，前缀和 $2^{n+1}-2$）降至 $O(N^{2/3})$。',
+        };
+      }
       if (hasMu && hasD && node.body.factors.length === 2) {
         return {
           ...base,

@@ -1,9 +1,12 @@
 import {
   bigProd,
   c,
+  div,
+  floorDiv,
   gcdExpr,
   guardInd,
   intAtom,
+  modExpr,
   mul,
   p,
   powNode,
@@ -16,13 +19,14 @@ import {
 } from './ast';
 import type { ComplexityPair } from './complexity';
 
-export type MobiusLevelTier = 'basic' | 'advanced' | 'dujiao' | 'advanced-prod';
+export type MobiusLevelTier = 'basic' | 'advanced' | 'dujiao' | 'advanced-prod' | 'blog-notes';
 
 export interface MobiusLevelDefinition {
   id: string;
   index: number;
   tier: MobiusLevelTier;
   sourceTag: string;
+  relatedNoteSlug?: string;
   title: string;
   subtitle: string;
   latexPrompt: string;
@@ -39,6 +43,7 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
     index: 1,
     tier: 'basic',
     sourceTag: '莫反入门模板',
+    relatedNoteSlug: 'mobius-formula-tricks',
     title: 'Coprime Pairs',
     subtitle: '互质对计数',
     latexPrompt: '\\sum_{i=1}^N \\sum_{j=1}^M [\\gcd(i, j) = 1]',
@@ -128,6 +133,7 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
     index: 5,
     tier: 'basic',
     sourceTag: '洛谷 P2303 · SDOI 2012',
+    relatedNoteSlug: 'nt-derivation-tricks-1',
     title: "Longge's Problem",
     subtitle: '单维 $\\sum \\gcd(i, N)$',
     latexPrompt: '\\sum_{i=1}^N \\gcd(i, N)',
@@ -577,6 +583,105 @@ export const MOBIUS_LEVELS: readonly MobiusLevelDefinition[] = [
       '选中外层 $\\sum_i$，使用「数论恒等式」枚举质数 $p = \\gcd(i, j) \\in \\mathbb{P}$。',
       '对内层 $\\sum_i$ 执行「公约数缩放」，化为 $\\sum_{i=1}^{\\lfloor N/p \\rfloor}\\sum_{j=1}^{\\lfloor N/p \\rfloor}[\\gcd(i,j)=1]$。',
       '直接对该方阵互质双求和执行「闭式/卷积折叠」，坍缩为 $2S_{\\varphi}(\\lfloor N/p \\rfloor) - 1$！',
+    ],
+  },
+
+  /* --------------------------- 博客题单精选 (L25–L28) --------------------------- */
+  {
+    id: 'blog-mod-sum',
+    index: 25,
+    tier: 'blog-notes',
+    sourceTag: '博客 · 推柿子套路其二 / CQOI 2007',
+    relatedNoteSlug: 'nt-derivation-tricks-2',
+    title: 'Modulus Sum (P2261)',
+    subtitle: '余数求和与取模拆分',
+    latexPrompt: '\\sum_{i=1}^N (K \\bmod i)',
+    buildInitialAst: () => {
+      resetNodeIdCounter();
+      return sum('i', { kind: 'range', from: c(1), to: p('N') }, [
+        intAtom(modExpr(p('K'), v('i'))),
+      ]);
+    },
+    targetComplexity: { precomp: 'O(1)', query: 'O(sqrt(N))' },
+    extraParams: { K: 7 },
+    hints: [
+      '点击 $K \\bmod i$，使用「取模展开」拆成 $\\sum_{i=1}^N K - \\sum_{i=1}^N i \\cdot \\lfloor K/i \\rfloor$。',
+      '选中第一项 $\\sum_{i=1}^N K$，执行「闭式/卷积折叠」化为 $K \\cdot S_0(N)$。',
+      '第二项 $\\sum_{i=1}^N i \\cdot \\lfloor K/i \\rfloor$ 已是零预处理整除分块形态，$O(\\sqrt{N})$ 直接求解！',
+    ],
+  },
+  {
+    id: 'blog-gcd-permutation',
+    index: 26,
+    tier: 'blog-notes',
+    sourceTag: '博客 · ABC230 G',
+    relatedNoteSlug: 'gcd-permutation',
+    title: 'GCD Permutation Core',
+    subtitle: '非互质数对补集容斥',
+    latexPrompt: '\\sum_{i=1}^N \\sum_{j=1}^M [\\gcd(i, j) \\neq 1]',
+    buildInitialAst: () => {
+      resetNodeIdCounter();
+      return sum('i', { kind: 'range', from: c(1), to: p('N') }, [
+        sum('j', { kind: 'range', from: c(1), to: p('M') }, [
+          guardInd({ kind: 'gcd_neq', a: v('i'), b: v('j'), value: c(1) }),
+        ]),
+      ]);
+    },
+    targetComplexity: { precomp: 'O(N)', query: 'O(sqrt(N))' },
+    hints: [
+      '点击 $[\\gcd(i,j) \\neq 1]$，使用「补集容斥拆分」化为 $\\sum_i\\sum_j 1 - \\sum_i\\sum_j [\\gcd(i,j)=1]$。',
+      '将第一项的两层常数求和依次折叠为 $S_0(N) \\cdot S_0(M)$。',
+      '对第二项互质对执行标准莫比乌斯反演（展开 → 拆整除 → 换序 → 倍数代换 → 折叠为 $S_0$）。',
+    ],
+  },
+  {
+    id: 'blog-cycle-binary',
+    index: 27,
+    tier: 'blog-notes',
+    sourceTag: '博客 · HDU 6987',
+    relatedNoteSlug: 'cycle-binary',
+    title: 'Cycle Binary (Shortest Period)',
+    subtitle: '最短周期反演与杜教筛',
+    latexPrompt: '\\sum_{i=1}^N \\lfloor N/i \\rfloor \\sum_{d \\mid i} \\mu(d)\\,2^{i/d}',
+    buildInitialAst: () => {
+      resetNodeIdCounter();
+      return sum('i', { kind: 'range', from: c(1), to: p('N') }, [
+        intAtom(floorDiv(p('N'), v('i'))),
+        sum('d', { kind: 'divisors', of: v('i') }, [
+          prim('mu', [v('d')]),
+          prim('pow2', [div(v('i'), v('d'))]),
+        ]),
+      ]);
+    },
+    targetComplexity: { precomp: 'O(N^(2/3))', query: 'O(sqrt(N))' },
+    hints: [
+      '先选中内层约数和 $\\sum_{d \\mid i} \\mu(d)\\,2^{i/d}$，使用「闭式/卷积折叠」打包为最短周期计数函数 $f_{\\mathrm{cyc}}(i)$。',
+      '再选中外层 $\\sum_{i=1}^N \\lfloor N/i \\rfloor f_{\\mathrm{cyc}}(i)$，执行「杜教筛降维」。',
+      '杜教筛配对 $g = \\mathbf{1}$，利用 $f_{\\mathrm{cyc}} * \\mathbf{1} = 2^{\\mathrm{id}}$（前缀和 $2^{n+1}-2$）即可将 $N \\le 10^{10}$ 降至 $O(N^{2/3})$！',
+    ],
+  },
+  {
+    id: 'blog-the-hermit',
+    index: 28,
+    tier: 'blog-notes',
+    sourceTag: '博客 · QOJ 9553 / CCPC',
+    relatedNoteSlug: 'the-hermit',
+    title: 'The Hermit Core',
+    subtitle: '无 1 集合互质对下界归位',
+    latexPrompt: '\\sum_{i=2}^N \\sum_{j=2}^M [\\gcd(i, j) = 1]',
+    buildInitialAst: () => {
+      resetNodeIdCounter();
+      return sum('i', { kind: 'range', from: c(2), to: p('N') }, [
+        sum('j', { kind: 'range', from: c(2), to: p('M') }, [
+          guardInd({ kind: 'gcd_eq', a: v('i'), b: v('j'), value: c(1) }),
+        ]),
+      ]);
+    },
+    targetComplexity: { precomp: 'O(N)', query: 'O(sqrt(N))' },
+    hints: [
+      '选中外层 $\\sum_{i=2}^N$，先使用「下界归位容斥」把双层下界补回 $1$：得到 $\\sum_{i,j=1} [\\gcd=1] - S_0(N) - S_0(M) + 1$。',
+      '注意下界为 $2$ 时不能直接做倍数代换，归位后即可对第一项执行标准莫比乌斯反演。',
+      '完成展开、拆整除、换序、倍数代换并折叠为 $S_0(\\lfloor N/d \\rfloor)\\cdot S_0(\\lfloor M/d \\rfloor)$ 即可通关。',
     ],
   },
 ];

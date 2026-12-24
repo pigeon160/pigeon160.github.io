@@ -11,6 +11,7 @@ import {
   type FoldedProdConvFactor,
   type Guard,
   type IntExpr,
+  type LinearNode,
   type PowNode,
   type PrimCallFactor,
   type PrimFnName,
@@ -63,6 +64,7 @@ const PRIM_TEX: Record<PrimFnName, string> = {
   gcd: '\\gcd',
   lcm: '\\mathrm{lcm}',
   fib: '\\mathrm{Fib}',
+  pow2: '2',
 };
 
 const CLOSED_SUM_META: Record<ClosedSumFn, { tex: string; title: string }> = {
@@ -98,6 +100,10 @@ function intExprToTex(expr: IntExpr, parentPrec = 0): string {
       return `\\frac{${intExprToTex(expr.num, 0)}}{${intExprToTex(expr.den, 0)}}`;
     case 'floorDiv':
       return `\\lfloor ${intExprToTex(expr.num, 2)} / ${intExprToTex(expr.den, 2)} \\rfloor`;
+    case 'mod': {
+      const s = `${intExprToTex(expr.num, 2)} \\bmod ${intExprToTex(expr.den, 2)}`;
+      return parentPrec > 2 ? `(${s})` : s;
+    }
     case 'sqrt_floor':
       return `\\lfloor \\sqrt{${intExprToTex(expr.arg, 0)}} \\rfloor`;
     case 'sum_pair_pow':
@@ -196,6 +202,24 @@ function renderIntExpr(expr: IntExpr, parentPrec = 0): ReactNode {
           <KatexAtom tex={'\\rfloor'} className="text-[1.08em]" />
         </span>
       );
+    case 'mod': {
+      const inner = (
+        <span className="inline-flex items-center gap-1">
+          {renderIntExpr(expr.num, 2)}
+          <KatexAtom tex={'\\bmod'} className="text-[0.92em]" />
+          {renderIntExpr(expr.den, 2)}
+        </span>
+      );
+      return parentPrec > 2 ? (
+        <span className="inline-flex items-center">
+          <KatexAtom tex="(" />
+          {inner}
+          <KatexAtom tex=")" />
+        </span>
+      ) : (
+        inner
+      );
+    }
     case 'min':
       return (
         <span className="inline-flex items-center gap-0.5">
@@ -255,6 +279,19 @@ function renderGuardContent(guard: Guard): ReactNode {
           {renderIntExpr(guard.b, 0)}
           <KatexAtom tex=")" />
           <KatexAtom tex="=" className="mx-0.5" />
+          {renderIntExpr(guard.value, 0)}
+        </span>
+      );
+    case 'gcd_neq':
+      return (
+        <span className="inline-flex items-center gap-0.5">
+          <KatexAtom tex={'\\gcd'} />
+          <KatexAtom tex="(" />
+          {renderIntExpr(guard.a, 0)}
+          <KatexAtom tex="," className="mr-0.5" />
+          {renderIntExpr(guard.b, 0)}
+          <KatexAtom tex=")" />
+          <KatexAtom tex={'\\neq'} className="mx-0.5" />
           {renderIntExpr(guard.value, 0)}
         </span>
       );
@@ -368,6 +405,22 @@ function PrimCallView({ node, ctx }: { node: PrimCallFactor; ctx: NodeInteractio
   const secondary = ctx.secondaryId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
+
+  if (node.fn === 'pow2' && node.args.length === 1) {
+    return (
+      <span
+        role="button"
+        tabIndex={0}
+        aria-pressed={selected}
+        data-node-id={node.id}
+        className={getInteractiveBoxClass({ selected, secondary, hovered })}
+        title="指数函数因子 2^(...)"
+        {...handlers}
+      >
+        <KatexAtom tex={`2^{${intExprToTex(node.args[0], 0)}}`} />
+      </span>
+    );
+  }
 
   return (
     <span
@@ -861,6 +914,36 @@ function SumView({ node, ctx }: { node: SumNode; ctx: NodeInteractionProps }) {
   );
 }
 
+function LinearView({ node, ctx }: { node: LinearNode; ctx: NodeInteractionProps }) {
+  if (node.terms.length === 0) {
+    return <KatexAtom tex="0" />;
+  }
+
+  return (
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2.5">
+      {node.terms.map((term, idx) => (
+        <span key={`${term.expr.id}-${idx}`} className="inline-flex items-center gap-x-2">
+          {(idx > 0 || term.sign === -1) && (
+            <span
+              className="px-0.5 font-mono text-[1.1em] font-semibold text-[var(--accent)] select-none"
+              aria-hidden="true"
+            >
+              <KatexAtom tex={term.sign === 1 ? '+' : '-'} />
+            </span>
+          )}
+          {term.expr.kind === 'sum' ? (
+            <SumView node={term.expr} ctx={ctx} />
+          ) : term.expr.kind === 'big_prod' ? (
+            <BigProdView node={term.expr} ctx={ctx} />
+          ) : (
+            <ProdView node={term.expr} ctx={ctx} />
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default function SemanticFormula({
   root,
   selectedId,
@@ -890,7 +973,9 @@ export default function SemanticFormula({
       onMouseLeave={() => onHover(null)}
     >
       <div className="inline-flex min-w-full items-center justify-center py-1 text-[var(--text-primary)]">
-        {root.kind === 'sum' ? (
+        {root.kind === 'linear' ? (
+          <LinearView node={root} ctx={ctx} />
+        ) : root.kind === 'sum' ? (
           <SumView node={root} ctx={ctx} />
         ) : root.kind === 'big_prod' ? (
           <BigProdView node={root} ctx={ctx} />

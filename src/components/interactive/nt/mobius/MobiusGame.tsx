@@ -451,6 +451,7 @@ export default function MobiusGame({
                   { tier: 'advanced', label: '省选进阶' },
                   { tier: 'dujiao', label: '杜教筛 10¹⁰' },
                   { tier: 'advanced-prod', label: '连乘进阶' },
+                  { tier: 'blog-notes', label: '博客专题' },
                 ] as const
               ).map((group) => {
                 const groupLevels = MOBIUS_LEVELS.filter((lv) => lv.tier === group.tier);
@@ -748,11 +749,21 @@ export default function MobiusGame({
           <span className={feedback?.kind === 'err' ? 'text-[var(--signal)]' : 'text-[var(--text-secondary)]'}>
             <MathText text={feedback ? feedback.text : complexity.explanation} />
           </span>
-          {currentLevel.extraParams?.K !== undefined && (
-            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
-              Oracle 采样参数 K={currentLevel.extraParams.K}
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {currentLevel.relatedNoteSlug && (
+              <a
+                href={`/notes/${currentLevel.relatedNoteSlug}/`}
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--accent)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+              >
+                原题笔记 ↗
+              </a>
+            )}
+            {currentLevel.extraParams?.K !== undefined && (
+              <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+                Oracle 采样参数 K={currentLevel.extraParams.K}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Contextual Available Tactic Cards (shown strictly for the selected node) */}
@@ -771,7 +782,7 @@ export default function MobiusGame({
                   onClick={() => setShowTacticGuide((v) => !v)}
                   className="cursor-pointer font-mono text-[11px] text-[var(--accent)] underline-offset-2 hover:underline"
                 >
-                  {showTacticGuide ? '收起速查 ▲' : '全部 15 张战术速查 ▼'}
+                  {showTacticGuide ? '收起速查 ▲' : `全部 ${ALL_TACTIC_GUIDE.length} 张战术速查 ▼`}
                 </button>
               </div>
             )}
