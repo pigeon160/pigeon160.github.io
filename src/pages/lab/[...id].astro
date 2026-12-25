@@ -15,6 +15,8 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const needsMath =
+  entry.id === 'mobius-tactics' || entry.id === 'lights-out' || /\$/.test(entry.body ?? '');
 ---
 
 <CanvasLayout
@@ -23,6 +25,7 @@ const { Content } = await render(entry);
   difficulty={entry.data.difficulty}
   kind={entry.data.kind}
   relatedNoteId={entry.data.relatedNote?.id}
+  math={needsMath}
 >
   <div class="flex w-full flex-col items-center gap-6">
     {entry.id === 'lights-out' && (

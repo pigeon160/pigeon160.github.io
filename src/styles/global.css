@@ -84,14 +84,28 @@
   background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
 }
 
-/* Full-site depth-layered pixel snow canvas */
+/* Background pixel snow canvas (behind main content so cards never composite over animated snow) */
 #pixel-snow-canvas {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 20;
+  z-index: 1;
+  image-rendering: pixelated;
+}
+
+/* Keep inner reading pages completely calm & pause offscreen/hidden backdrop animations */
+html:not([data-route="home"]) #global-sky-backdrop .shimeji-cloud,
+html:not([data-route="home"]) #global-sky-backdrop .shimeji-sky-fish,
+html:not([data-route="home"]) #global-sky-backdrop .glt-biplane {
+  display: none !important;
+}
+
+html:not([data-route="home"]) #global-sky-backdrop *,
+html.bg-anim-paused #global-sky-backdrop *,
+html.bg-anim-paused [data-moonlight-stage] * {
+  animation-play-state: paused !important;
 }
 
 /* Shimeji Simulation manga cross-hatch offset frame & shadow */
@@ -147,29 +161,12 @@
   color: var(--text-primary);
 }
 
-.shimeji-sky-fish-sm {
-  position: absolute;
-  left: 0;
-  top: 23%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.2;
-  animation: skyFishSwim 62s linear infinite;
-  animation-delay: -26s;
-  color: var(--accent);
-}
-
 [data-theme="dark"] .shimeji-sky-fish {
   opacity: 0.24;
   color: var(--accent);
 }
 
-[data-theme="dark"] .shimeji-sky-fish-sm {
-  opacity: 0.2;
-  color: var(--celeste-berry);
-}
-
-/* Stepped pixel clouds drifting across the sky */
+/* Stepped pixel cloud drifting across the sky */
 @keyframes cloudDrift {
   0% { transform: translate3d(-180px, 0, 0); }
   100% { transform: translate3d(calc(100vw + 180px), 0, 0); }
@@ -190,35 +187,6 @@
   color: #9ba5c9;
 }
 
-/* Reverse-gliding tiny pixel birds */
-@keyframes birdGlide {
-  0% { transform: translate3d(calc(100vw + 120px), 0, 0); }
-  50% { transform: translate3d(48vw, -12px, 0); }
-  100% { transform: translate3d(-140px, 4px, 0); }
-}
-
-.shimeji-birds {
-  position: absolute;
-  left: 0;
-  top: 30%;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.34;
-  color: var(--text-secondary);
-  animation: birdGlide 38s linear infinite;
-}
-
-/* Surreal floating simulation cubes along side margins */
-@keyframes cubeBob {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -10px, 0); }
-}
-
-.shimeji-float-cube {
-  pointer-events: none;
-  animation: cubeBob 6s ease-in-out infinite;
-}
-
 /* Void pixel clock ticking in discrete 12 steps */
 @keyframes clockTick {
   from { transform: rotate(0deg); }
@@ -237,16 +205,16 @@
   animation: clockTick 144s steps(12, end) infinite;
 }
 
-/* Twinkling 4-point pixel stars (prominent in dark mode) */
+/* Twinkling 4-point pixel stars (discrete 2-step opacity, dark mode only) */
 @keyframes starTwinkle {
-  0%, 100% { opacity: 0.28; transform: scale(1); }
-  50% { opacity: 0.92; transform: scale(1.18); }
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.92; }
 }
 
 .shimeji-star-twinkle {
   display: none;
   pointer-events: none;
-  animation: starTwinkle 4.2s ease-in-out infinite;
+  animation: starTwinkle 4.4s steps(2, end) infinite;
 }
 
 [data-theme="dark"] .shimeji-star-twinkle {
@@ -629,19 +597,8 @@ html.theme-transitioning::view-transition-new(root) {
   animation: celestialRise 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes moonHaloBreath {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.62;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 0.88;
-  }
-}
-
 .moon-halo-breath {
-  animation: moonHaloBreath 6s ease-in-out infinite;
+  opacity: 0.78;
 }
 
 @keyframes moonHaloPulse {
@@ -661,7 +618,7 @@ html.theme-transitioning::view-transition-new(root) {
 
 @keyframes nukoMoonGlow {
   0%, 100% {
-    opacity: 0.72;
+    opacity: 0.74;
   }
   50% {
     opacity: 1;
@@ -669,22 +626,22 @@ html.theme-transitioning::view-transition-new(root) {
 }
 
 .nuko-moon-glow {
-  animation: nukoMoonGlow 3.4s ease-in-out infinite;
+  animation: nukoMoonGlow 3.6s steps(2, end) infinite;
 }
 
-/* Gentle, clearly visible synchronized tipsy sway for seated moonlight back-view */
+/* Discrete 4-frame pixel tipsy sway for seated moonlight back-view */
 @keyframes tipsySway {
-  0%, 100% { transform: rotate(-4.5deg); }
-  50% { transform: rotate(4.5deg); }
+  0%, 100% { transform: rotate(-3.8deg); }
+  50% { transform: rotate(3.8deg); }
 }
 
 .tipsy-sway {
   transform-box: fill-box;
   transform-origin: center bottom;
-  animation: tipsySway 4.4s ease-in-out infinite;
+  animation: tipsySway 3.6s steps(4, end) infinite;
 }
 
-/* Global persistent MusicPlayer mini 4-bar pixel equalizer */
+/* Global persistent MusicPlayer mini 4-bar pixel equalizer (only animates while playing) */
 @keyframes musicEqBar {
   0%, 100% { transform: scaleY(0.28); }
   50% { transform: scaleY(1); }
@@ -692,30 +649,27 @@ html.theme-transitioning::view-transition-new(root) {
 
 .music-eq-bar {
   transform-origin: bottom center;
-  animation: musicEqBar 0.7s steps(3, end) infinite;
-}
-
-.music-eq-paused .music-eq-bar {
-  animation-play-state: paused;
+  animation: none;
   transform: scaleY(0.32);
   opacity: 0.55;
 }
 
+.music-eq-playing .music-eq-bar {
+  animation: musicEqBar 0.7s steps(3, end) infinite;
+  opacity: 1;
+}
+
 @keyframes sunRayPulse {
   0%, 100% {
-    opacity: 0.72;
-    transform: scale(1);
+    opacity: 0.74;
   }
   50% {
     opacity: 1;
-    transform: scale(1.06);
   }
 }
 
 .sun-ray-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sunRayPulse 4.2s ease-in-out infinite;
+  animation: sunRayPulse 3.6s steps(2, end) infinite;
 }
 
 /* Klotski track & edge slide wings */
@@ -958,7 +912,6 @@ html.zen-sky-mode [data-zen-toggle] {
   background: linear-gradient(90deg, var(--celeste-berry), var(--accent), var(--shimeji-sage), var(--celeste-gold));
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
   pointer-events: none;
-  will-change: transform;
 }
 
 /* Expressive Code frame polish */
@@ -1104,9 +1057,20 @@ html.zen-sky-mode [data-zen-toggle] {
 .prose-tech tbody tr:last-child td { border-bottom: none; }
 .prose-tech tbody tr:nth-child(even) { background-color: var(--bg-subtle); }
 
+.prose-tech .katex {
+  font-size: 1.04em;
+  color: var(--text-primary);
+}
+
+.prose-tech h2 .katex,
+.prose-tech h3 .katex {
+  font-weight: 400;
+  font-size: 0.96em;
+}
+
 .prose-tech .katex-display {
   margin: 1.4rem 0;
-  padding: 1.05rem 1.25rem;
+  padding: 1.15rem 1.35rem;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
@@ -1114,10 +1078,22 @@ html.zen-sky-mode [data-zen-toggle] {
   border: 1.5px solid var(--border-subtle);
   background-color: var(--bg-surface);
   box-shadow: var(--shadow-pixel-sm);
+  scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
-.prose-tech .katex-display > .katex { white-space: nowrap; }
+.prose-tech .katex-display > .katex {
+  display: inline-block;
+  padding: 0.25rem 0;
+  white-space: nowrap;
+}
+
+.toc-math .katex {
+  font-size: 0.92em;
+  line-height: 1.25;
+  color: inherit;
+  font-weight: 400;
+}
 
 .prose-writing { font-family: var(--font-serif); color: var(--text-primary); font-size: 1.08rem; line-height: 1.85; letter-spacing: 0.012em; }
 .prose-writing[data-font="sans"] { font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.85; }
@@ -1141,10 +1117,7 @@ html.zen-sky-mode [data-zen-toggle] {
   .pixel-flake,
   .celeste-dream-block,
   .shimeji-sky-fish,
-  .shimeji-sky-fish-sm,
   .shimeji-cloud,
-  .shimeji-birds,
-  .shimeji-float-cube,
   .shimeji-clock-hand,
   .shimeji-clock-hand-slow,
   .shimeji-star-twinkle,
@@ -1157,13 +1130,12 @@ html.zen-sky-mode [data-zen-toggle] {
   .glt-note-float,
   .glt-ration-bite,
   .celestial-rise,
-  .moon-halo-breath,
   .moon-halo-pulse,
   .nuko-moon-glow,
   .tipsy-sway,
   .music-eq-bar,
   .sun-ray-pulse { animation: none !important; }
-  .pixel-flake, .shimeji-sky-fish, .shimeji-sky-fish-sm, .shimeji-birds, .glt-biplane { display: none; }
+  .pixel-flake, .shimeji-sky-fish, .glt-biplane { display: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -120,7 +120,7 @@ const TRACK = {
   <div class="surface-card flex items-center gap-2 px-2.5 py-1.5">
     <span
       data-music-eq
-      class="music-eq-paused inline-flex h-3.5 items-end gap-[2px] px-0.5"
+      class="inline-flex h-3.5 items-end gap-[2px] px-0.5"
       aria-hidden="true"
     >
       <span class="music-eq-bar h-3 w-[3px] bg-[var(--accent)]" style="animation-delay:0s;" />
@@ -272,7 +272,7 @@ const TRACK = {
 
       const syncPlayUI = () => {
         const playing = !audio.paused && !audio.ended;
-        if (eq) eq.classList.toggle('music-eq-paused', !playing);
+        if (eq) eq.classList.toggle('music-eq-playing', playing);
         if (miniIcon) miniIcon.textContent = playing ? '⏸' : '▶';
         if (playLabel) playLabel.textContent = playing ? '⏸ 暂停' : '▶ 播放';
         if (toggleMiniBtn) toggleMiniBtn.setAttribute('aria-label', playing ? '暂停音乐' : '播放音乐');

@@ -8,14 +8,14 @@ math: true
 draft: false
 ---
 
-### 求 $\sum\limits_{i=1}^n gcd(i,n)$
+### 求 $\sum_{i=1}^n \gcd(i,n)$
 
 $$
 \begin{aligned}
 & \phantom{=} \sum_{i=1}^{n} \gcd(i, n) \\
-&= \sum_{i=1}^{n} \sum_{d|n} d[\gcd(i, n) = d] = \sum_{d|n} d \sum_{i=1}^{n} [\gcd(i, n) = d] \\
-&= \sum_{d|n} d \sum_{i=1}^{\lfloor \frac{n}{d} \rfloor} [\gcd(id, n) = d] = \sum_{d|n} d \sum_{i=1}^{\lfloor \frac{n}{d} \rfloor} [\gcd(i, \frac{n}{d}) = 1] \\
-&= \sum_{d|n} d \varphi(\frac{n}{d})
+&= \sum_{i=1}^{n} \sum_{d \mid n} d[\gcd(i, n) = d] = \sum_{d \mid n} d \sum_{i=1}^{n} [\gcd(i, n) = d] \\
+&= \sum_{d \mid n} d \sum_{i=1}^{\left\lfloor \frac{n}{d} \right\rfloor} [\gcd(id, n) = d] = \sum_{d \mid n} d \sum_{i=1}^{\left\lfloor \frac{n}{d} \right\rfloor} \left[\gcd\left(i, \frac{n}{d}\right) = 1\right] \\
+&= \sum_{d \mid n} d \varphi\left(\frac{n}{d}\right)
 \end{aligned}
 $$
 
@@ -23,8 +23,8 @@ $$
 
 $$
 \begin{aligned}
- & \phantom{=} \sum_{d|n} d \varphi(\frac{n}{d}) = \sum_{d|n} \frac n d \varphi(d) \\
-&= \sum_{d|n} \frac n d (d \prod\limits_{p|d} \frac {p-1}p) =  n\sum_{d|n} \prod\limits_{p|d} \frac {p-1}p
+& \phantom{=} \sum_{d \mid n} d \varphi\left(\frac{n}{d}\right) = \sum_{d \mid n} \frac{n}{d} \varphi(d) \\
+&= \sum_{d \mid n} \frac{n}{d} \left(d \prod_{p \mid d} \frac{p-1}{p}\right) = n \sum_{d \mid n} \prod_{p \mid d} \frac{p-1}{p}
 \end{aligned}
 $$
 

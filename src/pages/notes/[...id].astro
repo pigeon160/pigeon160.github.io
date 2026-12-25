@@ -20,7 +20,11 @@ export async function getStaticPaths() {
 }
 
 const { entry, prevNote, nextNote } = Astro.props;
-const { Content, headings } = await render(entry);
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const headingRawMap = remarkPluginFrontmatter?.__headingRawMap as
+  | Record<string, string>
+  | undefined;
+const needsMath = Boolean(entry.data.math) || /\$/.test(entry.body ?? '');
 const allNotes = (await getCollection('notes', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .map((n) => ({
@@ -43,11 +47,12 @@ const readingMinutes = Math.max(1, Math.ceil(cjkCount / 320 + wordCount / 200));
   updatedDate={entry.data.updatedDate}
   category={entry.data.category}
   tags={entry.data.tags}
-  math={entry.data.math}
+  math={needsMath}
   readingMinutes={readingMinutes}
   prevNote={prevNote}
   nextNote={nextNote}
   headings={headings}
+  headingRawMap={headingRawMap}
   allNotes={allNotes}
   currentId={entry.id}
 >

@@ -21,7 +21,11 @@ $$
 $\quad$ 我们试图把式子中含 $i+r$ 和 $i-r$ 的部分统一成同一个形式：
 
 $$
-2 \times (A_{i+r}-A_{i-r})=2kr+2b\\2 \times (A_{i+r}-A_{i-r})=k(i+r-i+r)+2b\\2 \times (A_{i+r}-A_{i-r})=k(i+r-i+r)+2b\\2A_{i+r}-k(i+r)-2A_{i-r}+k(i-r)=2b
+\begin{aligned}
+2 \times (A_{i+r}-A_{i-r}) &= 2kr+2b \\
+2 \times (A_{i+r}-A_{i-r}) &= k\bigl((i+r)-(i-r)\bigr)+2b \\
+2A_{i+r}-k(i+r)-2A_{i-r}+k(i-r) &= 2b
+\end{aligned}
 $$
 
 $\quad$ 令 $C_i=2A_i-ki$ ，则有：
@@ -30,7 +34,7 @@ $$
 C_{i+r}-C_{i-r}=2b
 $$
 
-$\quad$ 接下来令 $D_i=C_i-C_{i-1}$ ，则 $\text{rad}(x)$ 满足： $\forall 1 \le r \le \text{rad}(x)$ ， $\sum\limits_{i=x-r+1}^{x+r} D_i=2b$ 。
+$\quad$ 接下来令 $D_i=C_i-C_{i-1}$ ，则 $\text{rad}(x)$ 满足： $\forall 1 \le r \le \text{rad}(x)$ ， $\sum_{i=x-r+1}^{x+r} D_i=2b$ 。
 
 $\quad$ 当 $r=1$ 时： $D_x+D_{x+1}=2b$ 。
 
@@ -38,14 +42,14 @@ $\quad$ 当 $r>1$ 时有： $D_{x-r+1}+D_{x+r}=0$ 。不难发现 $x-r+1$ 与 $x
 
 $\quad$ 当询问 $\text{rad}(x)$ 时，应先判断 $D_x+D_{x+1}=2b$ 是否成立，若不成立则 $\text{rad}(x)$ 自然为0，若成立则找到最大的 $len$ 使逆序段 $[x-len+1,x]$ 与正序段 $[x+1,x+len]$ 完全相同。考虑用二分答案+哈希来解决这个问题。
 
-$\quad$ 因此，需要维护一个数据结构，要求单点修改差分序列以及维护正序、逆序的区间哈希值，可以用线段树实现，单词修改的时间复杂度为 $O(logn)$，单次查询的时间复杂度是 $O(log^2n)$ 。
+$\quad$ 因此，需要维护一个数据结构，要求单点修改差分序列以及维护正序、逆序的区间哈希值，可以用线段树实现，单词修改的时间复杂度为 $O(\log n)$，单次查询的时间复杂度是 $O(\log^2 n)$ 。
 
 ### [E](https://codeforces.com/gym/105471/problem/E)
 
 $\quad$ 竞赛图中离心率 $\le 2$ 的点通常称为king。另记：
 
 $$
-N ^−(x)={u:u→x}
+N^-(x) = \{u : u \to x\}
 $$
 
 $\quad$ 即所有“打败”  $x$ 的顶点集合。
@@ -60,9 +64,9 @@ $\quad$ 当竞赛图有 $k$ 个点且存在king时，设其中一个king为 $a$ 
 
 $\quad$ 1.`a->d` ，显然 $d\in B$ ，在这个 $k+1$ 个点的竞赛图中 $a$ 仍然是king。
 
-$\quad$ 2. `d->a`且 $\exist\ b \in B$ 使得 `b->d` ，则 $a$ 可以通过 $b$ 两步到达 $d$ ，即 $d \in C$ ，在这个 $k+1$ 个点的竞赛图中 $a$ 仍然是king。
+$\quad$ 2. `d->a`且 $\exists\, b \in B$ 使得 `b->d` ，则 $a$ 可以通过 $b$ 两步到达 $d$ ，即 $d \in C$ ，在这个 $k+1$ 个点的竞赛图中 $a$ 仍然是king。
 
-$\quad$ 3. `d->a`且 $\forall\ b \in B$ 使得 `d->b` ，则令 $B'=B\bigcup {a}$ ， $C'=C$ ，$d$ 作为这个 $k+1$ 个点的竞赛图的king。
+$\quad$ 3. `d->a`且 $\forall\, b \in B$ 使得 `d->b` ，则令 $B' = B \cup \{a\}$ ， $C'=C$ ，$d$ 作为这个 $k+1$ 个点的竞赛图的king。
 
 $\quad$ 因此可以证明：竞赛图一定存在一个king。
 
@@ -77,24 +81,27 @@ $\quad$ 令 $x'=y$ ，以此法还能再找到一个king $z$ ，因为 $z \in N^
 $\quad$ 先对 $n$ 进行质因数分解：
 
 $$
-n=a_1^{d_1} \times a_2^{d_2} \times a_3^{d_3} \times ... \times a_m^{d_m}
+n=a_1^{d_1} \times a_2^{d_2} \times a_3^{d_3} \times \cdots \times a_m^{d_m}
 $$
 
 $\quad$ 再将 $p$ 和 $q$ 以同样的方式表示：
 
 $$
-p=a_1^{b_1} \times a_2^{b_2} \times a_3^{b_3} \times ... \times a_m^{b_m}\\q=a_1^{c_1} \times a_2^{c_2} \times a_3^{c_3} \times ... \times a_m^{c_m}
+\begin{aligned}
+p &= a_1^{b_1} \times a_2^{b_2} \times a_3^{b_3} \times \cdots \times a_m^{b_m} \\
+q &= a_1^{c_1} \times a_2^{c_2} \times a_3^{c_3} \times \cdots \times a_m^{c_m}
+\end{aligned}
 $$
 
 $\quad$ 显然 $b_i+c_i \le d_i$ ，且有：
 
 $$
-r=a_1^{b_1-c_1} \times a_2^{b_2-c_2} \times a_3^{b_3-c_3} \times ... \times a_m^{b_m-c_m}
+r=a_1^{b_1-c_1} \times a_2^{b_2-c_2} \times a_3^{b_3-c_3} \times \cdots \times a_m^{b_m-c_m}
 $$
 
-$\quad$ 可以注意到 $b_i-c_i$ 是独立的，且 $b_i-c_i \in [-d_i,\ d_i]$ ，可以在这个区间内任取，由乘法原理可得， $r$ 的不同值个数为 $\prod\limits_{i=1}^m2d_i+1$ ……吗？
+$\quad$ 可以注意到 $b_i-c_i$ 是独立的，且 $b_i-c_i \in [-d_i, d_i]$ ，可以在这个区间内任取，由乘法原理可得， $r$ 的不同值个数为 $\prod_{i=1}^m (2d_i+1)$ ……吗？
 
-$\quad$ 显然不是，因为有 $p\leq q$ 的限制存在，应该先排除 $p=q$ 的情况再加上剩下情况数的一半，答案为： $\frac{(\prod\limits_{i=1}^m2d_i+1)+1}{2}$ 。
+$\quad$ 显然不是，因为有 $p\leq q$ 的限制存在，应该先排除 $p=q$ 的情况再加上剩下情况数的一半，答案为： $\frac{\left(\prod_{i=1}^m (2d_i+1)\right)+1}{2}$ 。
 
 ### [H](https://codeforces.com/gym/105471/problem/H)
 

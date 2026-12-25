@@ -8,15 +8,22 @@ interface Props {
   difficulty: number;
   kind: string;
   relatedNoteId?: string;
+  math?: boolean;
 }
 
-const { title, summary, difficulty, kind, relatedNoteId } = Astro.props;
+const { title, summary, difficulty, kind, relatedNoteId, math = false } = Astro.props;
 ---
 
-<BaseLayout title={`${title} · Lab · ${SITE.name}`} description={summary} minimalHeader={true} hideFooter={true}>
+<BaseLayout
+  title={`${title} · Lab · ${SITE.name}`}
+  description={summary}
+  math={math}
+  minimalHeader={true}
+  hideFooter={true}
+>
   <div class="flex min-h-[calc(100vh-3.5rem)] flex-col">
     <!-- Instrument Control Bar -->
-    <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+    <div class="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6 lg:px-8">
       <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-3">
           <a

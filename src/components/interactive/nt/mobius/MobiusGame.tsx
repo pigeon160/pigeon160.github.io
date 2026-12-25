@@ -8,6 +8,7 @@ import {
   estimateComplexity,
   meetsTargetComplexity,
 } from '@/lib/nt/spnf/complexity';
+import { computeNextStepHint, type NextStepHint } from '@/lib/nt/spnf/hint';
 import { MOBIUS_LEVELS, type MobiusLevelDefinition } from '@/lib/nt/spnf/levels';
 import {
   evaluateAstModular,
@@ -125,6 +126,8 @@ export default function MobiusGame({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [secondaryId, setSecondaryId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hintStage, setHintStage] = useState<0 | 1 | 2>(0);
+  const [activeHint, setActiveHint] = useState<NextStepHint | null>(null);
   const [unlockedHints, setUnlockedHints] = useState<number>(0);
   const [showOracleDetails, setShowOracleDetails] = useState<boolean>(false);
   const [showHistory, setShowHistory] = useState<boolean>(false);
@@ -282,6 +285,11 @@ export default function MobiusGame({
     return getApplicableTactics(currentAst, selection);
   }, [currentAst, selection]);
 
+  const clearHint = useCallback(() => {
+    setHintStage(0);
+    setActiveHint(null);
+  }, []);
+
   const handleSelectLevel = (idx: number) => {
     const lv = MOBIUS_LEVELS[idx];
     if (!lv) return;
@@ -292,6 +300,7 @@ export default function MobiusGame({
     setSelectedId(null);
     setSecondaryId(null);
     setHoveredId(null);
+    clearHint();
     setUnlockedHints(0);
     setShowRecap(false);
     setShowLevelPicker(false);
@@ -310,10 +319,11 @@ export default function MobiusGame({
     setSelectedId(null);
     setSecondaryId(null);
     setHoveredId(null);
+    clearHint();
     setShowRecap(false);
     wasSolvedRef.current = false;
     setFeedback({ kind: 'ok', text: '已重置当前关卡到初始表达式，请点击公式中的一项开始推导。' });
-  }, [currentLevel]);
+  }, [currentLevel, clearHint]);
 
   const handleUndo = useCallback(() => {
     if (historyIndex <= 0) return;
@@ -322,8 +332,9 @@ export default function MobiusGame({
     setHistoryIndex(nextIdx);
     setSecondaryId(null);
     setSelectedId((prev) => (prev && findNodeById(targetAst, prev) ? prev : targetAst.id));
+    clearHint();
     setFeedback(null);
-  }, [historyIndex, history]);
+  }, [historyIndex, history, clearHint]);
 
   const handleRedo = useCallback(() => {
     if (historyIndex >= history.length - 1) return;
@@ -332,8 +343,60 @@ export default function MobiusGame({
     setHistoryIndex(nextIdx);
     setSecondaryId(null);
     setSelectedId((prev) => (prev && findNodeById(targetAst, prev) ? prev : targetAst.id));
+    clearHint();
     setFeedback(null);
-  }, [historyIndex, history]);
+  }, [historyIndex, history, clearHint]);
+
+  const handleRequestHint = useCallback(() => {
+    if (isSolved) return;
+    if (hintStage === 0) {
+      const nextHint = computeNextStepHint(currentAst, currentLevel.targetComplexity);
+      if (!nextHint) {
+        setFeedback({ kind: 'err', text: '暂未找到从当前状态直达目标的提示路径，可尝试撤销几步或查看思路大纲。' });
+        return;
+      }
+      setActiveHint(nextHint);
+      setHintStage(1);
+      setFeedback(null);
+    } else if (hintStage === 1 && activeHint) {
+      setHintStage(2);
+      setSelectedId(activeHint.nodeId);
+      setSecondaryId(null);
+    } else {
+      clearHint();
+    }
+  }, [isSolved, hintStage, activeHint, currentAst, currentLevel.targetComplexity, clearHint]);
+
+  const handleExecuteHint = useCallback(() => {
+    if (!activeHint) return;
+    try {
+      const result = applyTacticVerified(
+        currentAst,
+        activeHint.tacticId,
+        { nodeId: activeHint.nodeId },
+        currentLevel.extraParams
+      );
+      const nextHistory = [
+        ...history.slice(0, historyIndex + 1),
+        { ast: result.ast, note: result.note, tacticId: activeHint.tacticId },
+      ];
+      setHistory(nextHistory);
+      setHistoryIndex(nextHistory.length - 1);
+      setSelectedId(null);
+      setSecondaryId(null);
+      setHoveredId(null);
+      clearHint();
+      setFeedback({ kind: 'ok', text: `提示执行成功 · ${result.note}` });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '提示步骤执行失败。';
+      setFeedback({ kind: 'err', text: msg });
+    }
+  }, [activeHint, currentAst, currentLevel.extraParams, history, historyIndex, clearHint]);
+
+  const hintMeta = useMemo(() => {
+    if (!activeHint) return null;
+    return getContextualTacticMeta(activeHint.tacticId, currentAst, { nodeId: activeHint.nodeId });
+  }, [activeHint, currentAst]);
 
   // Keyboard shortcuts in full mode
   useEffect(() => {
@@ -348,14 +411,18 @@ export default function MobiusGame({
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         handleRedo();
+      } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        handleRequestHint();
       } else if (e.key === 'Escape') {
         setSelectedId(null);
         setSecondaryId(null);
+        clearHint();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isCompact, handleUndo, handleRedo]);
+  }, [isCompact, handleUndo, handleRedo, handleRequestHint, clearHint]);
 
   const handleNodeSelect = (nodeId: string, opts: { shiftKey: boolean }) => {
     if (opts.shiftKey && selectedId && selectedId !== nodeId) {
@@ -405,6 +472,7 @@ export default function MobiusGame({
       setSelectedId(null);
       setSecondaryId(null);
       setHoveredId(null);
+      clearHint();
       setFeedback({ kind: 'ok', text: `Oracle 校验通过 · ${result.note}（请继续点选下一项）` });
     } catch (err) {
       const msg = err instanceof Error ? err.message : '战术执行失败。';
@@ -758,6 +826,21 @@ export default function MobiusGame({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                onClick={handleRequestHint}
+                disabled={isSolved}
+                aria-pressed={hintStage > 0}
+                className={[
+                  'kinetic-btn cursor-pointer rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none',
+                  hintStage > 0
+                    ? 'border-[var(--warning)] bg-[var(--warning)]/15 font-semibold text-[var(--warning)]'
+                    : 'border-[var(--warning)]/45 bg-[var(--bg-canvas)] text-[var(--warning)] hover:border-[var(--warning)] hover:bg-[var(--warning)]/10',
+                ].join(' ')}
+                title={isCompact ? '智能提示下一步' : '智能提示下一步 (快捷键 H)'}
+              >
+                {hintStage === 0 ? '💡 提示' : hintStage === 1 ? '💡 看战术' : '收起提示'}
+              </button>
+              <button
+                type="button"
                 onClick={handleUndo}
                 disabled={historyIndex <= 0}
                 className="kinetic-btn cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
@@ -806,6 +889,7 @@ export default function MobiusGame({
             root={currentAst}
             selectedId={selectedId}
             secondaryId={secondaryId}
+            hintedId={hintStage > 0 && activeHint ? activeHint.nodeId : null}
             hoveredId={hoveredId}
             onSelect={handleNodeSelect}
             onHover={setHoveredId}
@@ -815,6 +899,95 @@ export default function MobiusGame({
             }}
             compact={isCompact}
           />
+
+          {/* Real-time Smart Hint Banner (Stage 1: highlight node / Stage 2: reveal tactic & quick apply) */}
+          {hintStage > 0 && activeHint && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-[var(--warning)]/55 bg-[var(--warning)]/10 px-3.5 py-2.5 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="shrink-0 rounded border border-[var(--warning)]/50 bg-[var(--bg-canvas)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--warning)] tabular-nums">
+                    提示 {hintStage}/2
+                  </span>
+                  <span className="text-[var(--text-primary)]">
+                    建议关注：<MathText text={activeHint.targetLabel} />
+                  </span>
+                  <span className="rounded bg-[var(--bg-canvas)]/70 px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+                    预计约 {activeHint.remainingSteps} 步达标
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {hintStage === 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(activeHint.nodeId);
+                          setSecondaryId(null);
+                        }}
+                        className="kinetic-btn cursor-pointer rounded-md border border-[var(--warning)]/50 bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-primary)] hover:border-[var(--warning)] hover:text-[var(--warning)]"
+                      >
+                        选中该项
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleRequestHint}
+                        className="kinetic-btn cursor-pointer rounded-md border border-[var(--warning)] bg-[var(--warning)]/20 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--warning)] hover:bg-[var(--warning)]/30"
+                      >
+                        揭示具体战术 (2/2)
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleExecuteHint}
+                      className="kinetic-btn cursor-pointer rounded-md border border-[var(--warning)] bg-[var(--warning)]/20 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--warning)] hover:bg-[var(--warning)]/30"
+                    >
+                      执行这一步 →
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={clearHint}
+                    className="cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    aria-label="关闭提示"
+                  >
+                    关闭 ×
+                  </button>
+                </div>
+              </div>
+
+              {hintStage === 1 ? (
+                <p className="mt-1.5 text-[var(--text-secondary)]">
+                  思路方向：<MathText text={activeHint.reason} />
+                </p>
+              ) : (
+                hintMeta && (
+                  <div className="mt-2 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2 text-[var(--text-primary)]">
+                      <span className="font-semibold text-[var(--warning)]">
+                        ★ 推荐战术：<MathText text={hintMeta.title} />
+                      </span>
+                      <span className="text-[var(--text-secondary)]">
+                        <MathText text={hintMeta.what} />
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-[var(--warning)]/30 bg-[var(--bg-canvas)]/85 px-2.5 py-1.5 text-[var(--text-primary)]">
+                      <div className="inline-flex flex-wrap items-center gap-2 text-[12.5px]">
+                        <KatexInline tex={hintMeta.beforeLatex} />
+                        <span className="font-mono text-[10px] text-[var(--warning)]">⟶</span>
+                        <KatexInline tex={hintMeta.afterLatex} />
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          )}
         </div>
 
         {/* Synced Parent-Chain Breadcrumb Selector */}
@@ -880,14 +1053,25 @@ export default function MobiusGame({
               <div className="flex flex-wrap gap-1.5">
                 {applicableTactics.map((tactic) => {
                   const meta = getContextualTacticMeta(tactic.id, currentAst, selection);
+                  const isRecommended =
+                    hintStage === 2 &&
+                    activeHint !== null &&
+                    selection.nodeId === activeHint.nodeId &&
+                    tactic.id === activeHint.tacticId;
                   return (
                     <button
                       key={tactic.id}
                       type="button"
                       onClick={() => handleApplyTactic(tactic.id)}
                       title={`${stripMathDelimiters(meta.what)}\n${stripMathDelimiters(meta.why)}`}
-                      className="kinetic-btn cursor-pointer rounded-lg border border-[var(--accent)]/55 bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent)] transition-all hover:border-[var(--accent)] motion-reduce:transition-none"
+                      className={[
+                        'kinetic-btn cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-all motion-reduce:transition-none',
+                        isRecommended
+                          ? 'border-[var(--warning)] bg-[var(--warning)]/18 text-[var(--warning)] shadow-[0_0_0_1px_var(--warning)]'
+                          : 'border-[var(--accent)]/55 bg-[var(--accent-soft)] text-[var(--accent)] hover:border-[var(--accent)]',
+                      ].join(' ')}
                     >
+                      {isRecommended && <span className="mr-1">★</span>}
                       <MathText text={meta.title} />
                     </button>
                   );
@@ -896,13 +1080,24 @@ export default function MobiusGame({
               <div className="space-y-1.5">
                 {applicableTactics.map((tactic) => {
                   const meta = getContextualTacticMeta(tactic.id, currentAst, selection);
+                  const isRecommended =
+                    hintStage === 2 &&
+                    activeHint !== null &&
+                    selection.nodeId === activeHint.nodeId &&
+                    tactic.id === activeHint.tacticId;
                   return (
                     <div
                       key={`${tactic.id}-preview`}
-                      className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]"
+                      className={[
+                        'overflow-x-auto rounded-lg border px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]',
+                        isRecommended
+                          ? 'border-[var(--warning)]/65 bg-[var(--warning)]/10'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70',
+                      ].join(' ')}
                     >
                       <div className="flex flex-wrap items-center gap-1.5 text-[var(--text-primary)]">
-                        <span className="font-semibold text-[var(--accent)]">
+                        <span className={isRecommended ? 'font-semibold text-[var(--warning)]' : 'font-semibold text-[var(--accent)]'}>
+                          {isRecommended && '★ 推荐 · '}
                           <MathText text={meta.title} />：
                         </span>
                         <KatexInline tex={meta.beforeLatex} className="text-[12px]" />
@@ -926,23 +1121,43 @@ export default function MobiusGame({
             >
               {applicableTactics.map((tactic) => {
                 const meta = getContextualTacticMeta(tactic.id, currentAst, selection);
+                const isRecommended =
+                  hintStage === 2 &&
+                  activeHint !== null &&
+                  selection.nodeId === activeHint.nodeId &&
+                  tactic.id === activeHint.tacticId;
                 return (
                   <button
                     key={tactic.id}
                     type="button"
                     onClick={() => handleApplyTactic(tactic.id)}
-                    className="kinetic-btn group flex cursor-pointer flex-col items-stretch rounded-xl border border-[var(--accent)]/45 bg-[var(--bg-surface-elevated)]/75 p-4 text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/70 hover:shadow-[0_0_0_1px_var(--accent-soft)] motion-reduce:transition-none"
+                    className={[
+                      'kinetic-btn group flex cursor-pointer flex-col items-stretch rounded-xl border p-4 text-left transition-all motion-reduce:transition-none',
+                      isRecommended
+                        ? 'border-[var(--warning)] bg-[var(--warning)]/10 shadow-[0_0_0_1px_var(--warning)] hover:bg-[var(--warning)]/15'
+                        : 'border-[var(--accent)]/45 bg-[var(--bg-surface-elevated)]/75 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/70 hover:shadow-[0_0_0_1px_var(--accent-soft)]',
+                    ].join(' ')}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
                           <MathText text={meta.title} />
                         </span>
                         <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent)]">
                           {meta.category}
                         </span>
+                        {isRecommended && (
+                          <span className="rounded-md border border-[var(--warning)]/60 bg-[var(--warning)]/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--warning)]">
+                            ★ 推荐下一步
+                          </span>
+                        )}
                       </div>
-                      <span className="font-mono text-[11px] font-medium text-[var(--accent)] opacity-80 group-hover:opacity-100">
+                      <span
+                        className={[
+                          'font-mono text-[11px] font-medium opacity-80 group-hover:opacity-100',
+                          isRecommended ? 'text-[var(--warning)]' : 'text-[var(--accent)]',
+                        ].join(' ')}
+                      >
                         点击执行 ↵
                       </span>
                     </div>
@@ -1032,7 +1247,7 @@ export default function MobiusGame({
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/60 p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                  渐进提示 ({unlockedHints}/{currentLevel.hints.length})
+                  全局思路大纲 ({unlockedHints}/{currentLevel.hints.length})
                 </span>
                 {unlockedHints < currentLevel.hints.length && (
                   <button

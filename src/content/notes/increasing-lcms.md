@@ -10,7 +10,7 @@ draft: false
 
 [**Increasing LCMs**](https://atcoder.jp/contests/arc122/tasks/arc122_e)
 
-$\quad$ 现在有 $n$ 个数，如果存在一个 $a_i$ 满足 $a_i\not| \ \operatorname{lcm}(a_1,a_2,\dots ,a_{i-1},a_{i+1},\dots ,a_n)$ ，则可以注意到，不管最终的排列如何，将这个数放在最后一位一定是不劣的，同时，如果不存在这样的 $a_i$ ，则显然一定不存在合法的排列。
+$\quad$ 现在有 $n$ 个数，如果存在一个 $a_i$ 满足 $a_i \nmid \operatorname{lcm}(a_1,a_2,\dots,a_{i-1},a_{i+1},\dots,a_n)$ ，则可以注意到，不管最终的排列如何，将这个数放在最后一位一定是不劣的，同时，如果不存在这样的 $a_i$ ，则显然一定不存在合法的排列。
 
 $\quad$ 好的上面就是这道题的核心观察了，接下来只需要循环 $n$ 次每次找一个合法的 $a_i$ 即可。（不要问我怎么找到核心观察的，我也是看了题解才会的，我认为这是一个不太显然的trick）。
 

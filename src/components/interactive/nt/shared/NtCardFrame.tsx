@@ -53,7 +53,7 @@ export default function NtCardFrame({
     <section
       className={[
         'w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]',
-        'shadow-[var(--shadow-card)] backdrop-blur-sm transition-colors motion-reduce:transition-none',
+        'shadow-[var(--shadow-card)] transition-colors motion-reduce:transition-none',
         isCompact ? 'my-4' : '',
       ].join(' ')}
     >

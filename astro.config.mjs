@@ -5,6 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 import expressiveCode from 'astro-expressive-code';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import {
+  rehypeCollectCleanHeadingMath,
+  rehypeKatexPagefindIgnore,
+} from './src/lib/markdown/math-plugins.mjs';
 
 export default defineConfig({
   site: 'https://pigeon-blog-4es.pages.dev',
@@ -42,6 +46,10 @@ export default defineConfig({
   ],
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [
+      rehypeCollectCleanHeadingMath,
+      rehypeKatex,
+      rehypeKatexPagefindIgnore,
+    ],
   },
 });

@@ -1,5 +1,4 @@
 import katex from 'katex';
-import 'katex/dist/katex.min.css';
 import { memo, useMemo } from 'react';
 import type { ComplexityClass } from '@/lib/nt/spnf/ast';
 
@@ -34,11 +33,16 @@ export const KatexInline = memo(function KatexInline({
 }) {
   const html = useMemo(
     () =>
-      katex.renderToString(tex, {
-        throwOnError: false,
-        displayMode: false,
-        strict: 'ignore',
-      }),
+      katex
+        .renderToString(tex, {
+          throwOnError: false,
+          displayMode: false,
+          strict: 'ignore',
+        })
+        .replace(
+          '<span class="katex-mathml">',
+          '<span class="katex-mathml" data-pagefind-ignore="all">'
+        ),
     [tex]
   );
 
@@ -59,11 +63,16 @@ export const KatexBlock = memo(function KatexBlock({
 }) {
   const html = useMemo(
     () =>
-      katex.renderToString(tex, {
-        throwOnError: false,
-        displayMode: true,
-        strict: 'ignore',
-      }),
+      katex
+        .renderToString(tex, {
+          throwOnError: false,
+          displayMode: true,
+          strict: 'ignore',
+        })
+        .replace(
+          '<span class="katex-mathml">',
+          '<span class="katex-mathml" data-pagefind-ignore="all">'
+        ),
     [tex]
   );
 

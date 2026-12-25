@@ -2649,7 +2649,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
           aria-modal="true"
           aria-labelledby="top-layer-title"
           onClick={() => setShowTopModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--dialog-backdrop)] p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--dialog-backdrop)] p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

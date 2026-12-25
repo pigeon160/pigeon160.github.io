@@ -16,7 +16,7 @@ $\quad$ 究极傻逼的大模拟题，因为金牌名额数与“至少通过一
 
 ### [D](https://qoj.ac/contest/1516/problem/8233)
 
-$\quad$ 左式为连加，右式为连乘，因此我们优先考虑将中间的项都变成1，考虑让 $a_2=a_4=...=a_{2n-2}=-2,a3=a5=...=a_{2n-1}=-1$，则左式等于 $2a_1-2n+4-a_{2n}$ ，而右式等于 $a_1a_{2n}$ ，容易构造出 $a_1=2n-3,a_{2n}=1$ 的特解。
+$\quad$ 左式为连加，右式为连乘，因此我们优先考虑将中间的项都变成1，考虑让 $a_2=a_4=\dots=a_{2n-2}=-2,\; a_3=a_5=\dots=a_{2n-1}=-1$，则左式等于 $2a_1-2n+4-a_{2n}$ ，而右式等于 $a_1a_{2n}$ ，容易构造出 $a_1=2n-3,a_{2n}=1$ 的特解。
 
 ### [E](https://qoj.ac/contest/1516/problem/8234)
 
@@ -30,7 +30,7 @@ $\quad$ 根据这两个东西，我们可以推得 $s_{i-1}$ 的长度为 $last$
 
 $\quad$ 显而易见地，若确定 $s_i$ 的某个前缀的字符组成是确定的，就也能依此法更新出 $s_{i-1}$ 的某个前缀的字符组成状态。又因为所有的字符串都可以由 $s_1$ 递归得到，因此只需要找到一个合法的 $s_1$ 即可。
 
-$\quad$ 知道了所有串的组成状态，可以从后往前推知每一个串应符合的所有前缀状态，注意到所有串的前缀状态数加起来不会超过 O( $\sum |s_i|$ ) 级别。注意要时刻判断状态合法性。
+$\quad$ 知道了所有串的组成状态，可以从后往前推知每一个串应符合的所有前缀状态，注意到所有串的前缀状态数加起来不会超过 $O(\sum |s_i|)$ 级别。注意要时刻判断状态合法性。
 
 ### [F](https://qoj.ac/contest/1516/problem/8235)
 
@@ -39,13 +39,16 @@ $\quad$ 一个很有用的结论：对于一棵子树，若某个点距离这颗
 $\quad$ 尝试简略证明这个结论：令子树为 $T$ ，这个点为 $x$ ，直径端点分别为 $d_1$ 和 $d_2$ ，并设点 $y$ 为 $x$ 到两个直径端点的路径中第一个经过的子树上的点，则有：
 
 $$
-dist(x,d_1)=dist(x,y)+dist(y,d_1) \le k\\dist(x,d_2)=dist(x,y)+dist(y,d_2) \le k
+\begin{aligned}
+\operatorname{dist}(x,d_1) &= \operatorname{dist}(x,y)+\operatorname{dist}(y,d_1) \le k \\
+\operatorname{dist}(x,d_2) &= \operatorname{dist}(x,y)+\operatorname{dist}(y,d_2) \le k
+\end{aligned}
 $$
 
-$\quad$ 又根据直径的定义得 $\forall x \in T,dist(x,y) \le max{dist(d_1,y),dist(d_2,y)}$ ，因此：
+$\quad$ 又根据直径的定义得 $\forall x \in T,\; \operatorname{dist}(x,y) \le \max\{\operatorname{dist}(d_1,y), \operatorname{dist}(d_2,y)\}$ ，因此：
 
 $$
-\forall z \in T,dist(x,z)=dist(x,y)+dist(y,z) \le dist(x,y)+max\{dist(d_1,y),dist(d_2,y)\} \le k
+\forall z \in T,\; \operatorname{dist}(x,z)=\operatorname{dist}(x,y)+\operatorname{dist}(y,z) \le \operatorname{dist}(x,y)+\max\{\operatorname{dist}(d_1,y),\operatorname{dist}(d_2,y)\} \le k
 $$
 
 $\quad$ 由此，先不考虑整棵树的权值mex，我们考虑把节点按权值由小到大排序，依次构建出权值最大值 $w_i$ 的树并找出他们的直径端点，注意到权值最大值更大的子树是完全包含权值最小值更大的子树的，因此对于每次查询可以用二分答案的方法来判断被询问的点是否离某棵子树的所有节点的距离都小于等于 $k$ ,由此把第一个没有出现的权值与整棵树权值的mex向比较即可。
@@ -68,7 +71,7 @@ $\quad$ 因此，我们只需要求区间 $[dfn[x],dfn[y]]$ 中深度最小的�
 
 ### [G](https://qoj.ac/contest/1516/problem/8236)
 
-$\quad$ 假设一个点是蛇身的一部分，则令他是从尾到头第 $a_i$ 段，且蛇头到这个点的距离为 $d_i$ （考虑其他蛇身的影响），那么蛇头到达这个点的最短时间为 $max{d_i, a_i}$ 。当不存在 $a_i$ 或者 $d_i \ge a_i$ 时可以直接用普通队列存入并用bfs的处理方式，当 $d_i < a_i$ 时则用优先队列存入并用dijkstra的处理方式，每次优先比较队列和优先队列的队头谁的距离更小，选择更小的那个更新即可。
+$\quad$ 假设一个点是蛇身的一部分，则令他是从尾到头第 $a_i$ 段，且蛇头到这个点的距离为 $d_i$ （考虑其他蛇身的影响），那么蛇头到达这个点的最短时间为 $\max\{d_i, a_i\}$ 。当不存在 $a_i$ 或者 $d_i \ge a_i$ 时可以直接用普通队列存入并用bfs的处理方式，当 $d_i < a_i$ 时则用优先队列存入并用dijkstra的处理方式，每次优先比较队列和优先队列的队头谁的距离更小，选择更小的那个更新即可。
 
 ### [H](https://qoj.ac/contest/1516/problem/8237)
 
@@ -99,7 +102,11 @@ $\quad$ 设谷底及左侧共有 $k$ 个数，和为 $s$ ，右边数的前缀�
 $\quad$ 考虑二分答案，当期望平均数为 $c$ 时，有：
 
 $$
-\frac{s+ps_i}{i+k} \ge c\\\implies s+ps_i \ge (i+k)c\\\implies ps_i-ic\ge kc-s
+\begin{aligned}
+\frac{s+ps_i}{i+k} &\ge c \\
+\implies s+ps_i &\ge (i+k)c \\
+\implies ps_i-ic &\ge kc-s
+\end{aligned}
 $$
 
 ，我们发现在 $c$ 固定的情况下， $i$ 的选取与 $k$ 和 $s$ 没有任何关系，无论如何取最大的判断即可，因此每次check的时候先求出最大的 $ps_i-ic$ ，再枚举左侧数的个数判断是否成立即可。

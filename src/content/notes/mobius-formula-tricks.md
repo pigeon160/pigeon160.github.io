@@ -8,15 +8,14 @@ math: true
 draft: false
 ---
 
-### 求 $\sum\limits_{i=1}^n \sum\limits_{i=1}^m [gcd(i,j)=1]$
+### 求 $\sum_{i=1}^n \sum_{j=1}^m [\gcd(i,j)=1]$
 
 $$
 \begin{aligned}
-& \sum_{i=1}^{n} \sum_{j=1}^{m} [\gcd(i, j) = 1] \\
-= \ & \sum_{i=1}^{n} \sum_{j=1}^{m} \sum_{d \mid \gcd(i, j)} \mu(d) \\
-=& \sum_{i=1}^{\left\lfloor \frac{n}{d} \right\rfloor} \sum_{j=1}^{\left\lfloor \frac{m}{d} \right\rfloor} \mu(d)
-= \sum_{d=1}^{n} \mu(d) \sum_{i=1}^{\left\lfloor \frac{n}{d} \right\rfloor} \sum_{j=1}^{\left\lfloor \frac{m}{d} \right\rfloor} 1 \\
-= \ & \sum_{d=1}^{n} \mu(d) \left\lfloor \frac{n}{d} \right\rfloor \left\lfloor \frac{m}{d} \right\rfloor
+& \phantom{=} \sum_{i=1}^{n} \sum_{j=1}^{m} [\gcd(i, j) = 1] \\
+&= \sum_{i=1}^{n} \sum_{j=1}^{m} \sum_{d \mid \gcd(i, j)} \mu(d) \\
+&= \sum_{d=1}^{n} \mu(d) \sum_{i=1}^{\left\lfloor \frac{n}{d} \right\rfloor} \sum_{j=1}^{\left\lfloor \frac{m}{d} \right\rfloor} 1 \\
+&= \sum_{d=1}^{n} \mu(d) \left\lfloor \frac{n}{d} \right\rfloor \left\lfloor \frac{m}{d} \right\rfloor
 \end{aligned}
 $$
 

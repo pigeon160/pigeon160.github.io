@@ -8,12 +8,12 @@ math: true
 draft: false
 ---
 
-### 求 $\sum\limits_{i=1}^n k \bmod i$
+### 求 $\sum_{i=1}^n k \bmod i$
 
 $$
 \begin{aligned}
 & \phantom{=} \sum_{i=1}^{n} k \bmod i \\
-&= \sum_{i=1}^n k - \sum_{i=1}^n i \times \lfloor \frac ki \rfloor = nk - \sum_{i=1}^n i \times \lfloor \frac ki \rfloor
+&= \sum_{i=1}^n k - \sum_{i=1}^n i \times \left\lfloor \frac{k}{i} \right\rfloor = nk - \sum_{i=1}^n i \times \left\lfloor \frac{k}{i} \right\rfloor
 \end{aligned}
 $$
 

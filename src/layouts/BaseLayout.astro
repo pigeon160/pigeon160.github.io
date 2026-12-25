@@ -54,8 +54,12 @@ const emailAddr = SITE.social.email.trim();
           } catch (_) {}
           return 'dark';
         }
-        function applyTheme(doc) {
+        function isHomePath(pathname) {
+          return pathname === '/' || pathname === '/index.html';
+        }
+        function applyTheme(doc, pathname) {
           doc.documentElement.dataset.theme = resolveTheme();
+          doc.documentElement.dataset.route = isHomePath(pathname) ? 'home' : 'inner';
           try {
             const raw = localStorage.getItem('blog_home_v1:klotski');
             const parsed = raw ? JSON.parse(raw) : null;
@@ -69,7 +73,7 @@ const emailAddr = SITE.social.email.trim();
             delete doc.documentElement.dataset.palette;
           }
         }
-        applyTheme(document);
+        applyTheme(document, window.location.pathname);
         // One-click relic reset query param (?reset-relics=1)
         try {
           const sp = new URLSearchParams(window.location.search);
@@ -89,7 +93,13 @@ const emailAddr = SITE.social.email.trim();
         if (!window.__themeSwapBound) {
           window.__themeSwapBound = true;
           document.addEventListener('astro:before-swap', (e) => {
-            if (e && e.newDocument) applyTheme(e.newDocument);
+            if (e && e.newDocument) {
+              const nextPath = (e.to && e.to.pathname) || window.location.pathname;
+              applyTheme(e.newDocument, nextPath);
+            }
+          });
+          document.addEventListener('astro:page-load', () => {
+            document.documentElement.dataset.route = isHomePath(window.location.pathname) ? 'home' : 'inner';
           });
         }
       })();
@@ -199,16 +209,23 @@ const emailAddr = SITE.social.email.trim();
     <script is:inline>
       (function () {
         let state = {
-          rafId: 0,
+          timerId: 0,
           onResize: null,
           onMove: null,
-          onToggle: null,
           refreshColors: null,
           resume: null,
           flakes: [],
           wind: 0,
           targetWind: 0,
         };
+
+        const SCALE = 0.5;
+        const FRAME_MS = 66; // ~15fps discrete pixel snow (zero 60/120Hz VSync spin)
+
+        function isHomeRoute() {
+          const p = window.location.pathname;
+          return p === '/' || p === '/index.html';
+        }
 
         function prefersReduced() {
           try {
@@ -224,7 +241,7 @@ const emailAddr = SITE.social.email.trim();
             if (saved === 'on') return true;
             if (saved === 'off') return false;
           } catch (_) {}
-          return !prefersReduced();
+          return isHomeRoute() && !prefersReduced();
         }
 
         function setSnowEnabled(on) {
@@ -247,9 +264,9 @@ const emailAddr = SITE.social.email.trim();
         }
 
         function cleanupSnow() {
-          if (state.rafId) {
-            window.cancelAnimationFrame(state.rafId);
-            state.rafId = 0;
+          if (state.timerId) {
+            window.clearTimeout(state.timerId);
+            state.timerId = 0;
           }
           if (state.onResize) {
             window.removeEventListener('resize', state.onResize);
@@ -340,44 +357,49 @@ const emailAddr = SITE.social.email.trim();
           });
 
           if (!canvas) return;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return;
 
           if (!on) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Completely release GPU backing store when snow is disabled
+            canvas.width = 0;
+            canvas.height = 0;
+            canvas.style.display = 'none';
             return;
           }
 
+          canvas.style.display = 'block';
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
           let width = 0;
           let height = 0;
-          const isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
-          const count = isHome ? 48 : 16;
-          const alphaScale = isHome ? 1 : 0.55;
+          const isHome = isHomeRoute();
+          const count = isHome ? 26 : 12;
+          const alphaScale = isHome ? 0.95 : 0.52;
 
           const resize = () => {
-            // 1x DPR for crisp pixel snow and ~75% lower GPU fill cost
-            width = window.innerWidth;
-            height = window.innerHeight;
+            // 0.5x buffer scaled up with image-rendering: pixelated -> 75% lower VRAM & fill cost
+            width = Math.max(1, Math.ceil(window.innerWidth * SCALE));
+            height = Math.max(1, Math.ceil(window.innerHeight * SCALE));
             canvas.width = width;
             canvas.height = height;
           };
 
           const makeFlake = (randomY) => {
             const r = Math.random();
-            // layer 0: far dot (2px), layer 1: mid square (3-4px), layer 2: crisp 5x5 pixel cross flake (22%)
-            const layer = r < 0.44 ? 0 : r < 0.78 ? 1 : 2;
-            const size = layer === 0 ? 2 : layer === 1 ? (Math.random() < 0.5 ? 3 : 4) : 2;
+            // 0.5x logical sizes: 1px -> 2px crisp dot, 2px -> 4px square, cross arm 1px -> 3x3 cross (6px visual)
+            const layer = r < 0.48 ? 0 : r < 0.82 ? 1 : 2;
+            const size = layer === 0 ? 1 : layer === 1 ? 2 : 1;
             const tint = Math.random() < 0.35 ? 'pink' : 'cyan';
             return {
-              x: Math.random() * (width || 1440),
-              y: randomY ? Math.random() * (height || 900) : -16 - Math.random() * 60,
+              x: Math.random() * (width || 720),
+              y: randomY ? Math.random() * (height || 450) : -8 - Math.random() * 30,
               layer,
               size,
               tint,
-              vy: layer === 0 ? 0.38 + Math.random() * 0.25 : layer === 1 ? 0.68 + Math.random() * 0.46 : 0.98 + Math.random() * 0.58,
+              vy: layer === 0 ? 0.78 + Math.random() * 0.42 : layer === 1 ? 1.25 + Math.random() * 0.65 : 1.7 + Math.random() * 0.75,
               phase: Math.random() * Math.PI * 2,
-              sway: layer === 0 ? 0.16 : layer === 1 ? 0.38 : 0.58,
-              alpha: (layer === 0 ? 0.44 : layer === 1 ? 0.72 : 0.9) * alphaScale,
+              sway: layer === 0 ? 0.25 : layer === 1 ? 0.48 : 0.72,
+              alpha: (layer === 0 ? 0.44 : layer === 1 ? 0.72 : 0.88) * alphaScale,
             };
           };
 
@@ -387,11 +409,16 @@ const emailAddr = SITE.social.email.trim();
           state.onResize = resize;
           window.addEventListener('resize', state.onResize, { passive: true });
 
-          state.onMove = (e) => {
-            const ratio = width > 0 ? e.clientX / width - 0.5 : 0;
-            state.targetWind = ratio * 0.85;
-          };
-          window.addEventListener('pointermove', state.onMove, { passive: true });
+          if (isHome) {
+            state.onMove = (e) => {
+              const ratio = window.innerWidth > 0 ? e.clientX / window.innerWidth - 0.5 : 0;
+              state.targetWind = ratio * 0.9;
+            };
+            window.addEventListener('pointermove', state.onMove, { passive: true });
+          } else {
+            state.wind = 0;
+            state.targetWind = 0;
+          }
 
           const readColors = () => {
             const cs = getComputedStyle(document.documentElement);
@@ -411,10 +438,10 @@ const emailAddr = SITE.social.email.trim();
             const ry = Math.round(y);
             if (isLight) {
               ctx.fillStyle = stroke;
-              ctx.fillRect(rx - 1, ry - px - 1, px + 2, px * 3 + 2);
-              ctx.fillRect(rx - px - 1, ry - 1, px * 3 + 2, px + 2);
-            } else {
-              ctx.fillStyle = tint === 'pink' ? 'rgba(232, 139, 156, 0.38)' : stroke;
+              ctx.fillRect(rx, ry - px, px, px * 3);
+              ctx.fillRect(rx - px, ry, px * 3, px);
+            } else if (tint === 'pink') {
+              ctx.fillStyle = 'rgba(232, 139, 156, 0.35)';
               ctx.fillRect(rx - px, ry - px, px * 3, px * 3);
             }
             ctx.fillStyle = fill;
@@ -423,35 +450,26 @@ const emailAddr = SITE.social.email.trim();
             ctx.fillRect(rx, ry + px, px, px);
           };
 
-          let lastDraw = 0;
-          const FRAME_MS = 33; // ~30fps cap for calm CPU/GPU usage
+          const tick = () => {
+            state.timerId = 0;
+            if (document.hidden || !isSnowEnabled()) return;
 
-          const tick = (now) => {
-            if (document.hidden) {
-              state.rafId = 0;
-              return;
-            }
-            state.rafId = window.requestAnimationFrame(tick);
-            if (lastDraw && now - lastDraw < FRAME_MS) return;
-            const stepScale = lastDraw ? Math.min(2.5, (now - lastDraw) / 16.67) : 1;
-            lastDraw = now;
-
-            state.wind += (state.targetWind - state.wind) * (0.03 * stepScale);
+            state.wind += (state.targetWind - state.wind) * 0.08;
             ctx.clearRect(0, 0, width, height);
             const { fill, stroke, isLight } = cachedColors;
 
             for (let i = 0; i < state.flakes.length; i++) {
               const f = state.flakes[i];
-              f.phase += (0.015 + f.layer * 0.006) * stepScale;
-              f.y += f.vy * stepScale;
-              f.x += (Math.sin(f.phase) * f.sway + state.wind * (0.45 + f.layer * 0.35)) * stepScale;
+              f.phase += 0.06 + f.layer * 0.025;
+              f.y += f.vy;
+              f.x += Math.sin(f.phase) * f.sway + state.wind * (0.45 + f.layer * 0.35);
 
-              if (f.y > height + 18) {
+              if (f.y > height + 10) {
                 state.flakes[i] = makeFlake(false);
                 continue;
               }
-              if (f.x > width + 18) f.x = -14;
-              if (f.x < -18) f.x = width + 14;
+              if (f.x > width + 10) f.x = -8;
+              if (f.x < -10) f.x = width + 8;
 
               ctx.globalAlpha = f.alpha;
               if (weatherMode === 'spores') {
@@ -459,10 +477,10 @@ const emailAddr = SITE.social.email.trim();
                 const col = sporeColors[f.layer === 2 ? 0 : (f.tint === 'pink' ? 3 : f.layer + 1)];
                 const rx = Math.round(f.x);
                 const ry = Math.round(f.y);
-                const s = f.layer === 2 ? 4 : f.layer === 1 ? 3 : 2;
-                ctx.globalAlpha = f.alpha * (0.65 + 0.35 * Math.sin(f.phase * 2));
+                const s = f.layer === 2 ? 2 : 1;
+                ctx.globalAlpha = f.alpha * (0.65 + 0.35 * Math.sin(f.phase * 1.5));
                 ctx.fillStyle = col;
-                ctx.fillRect(rx - 1, ry - 1, s + 2, s + 2);
+                ctx.fillRect(rx, ry, s + 1, s + 1);
                 ctx.globalAlpha = f.alpha;
                 ctx.fillStyle = '#fff9e6';
                 ctx.fillRect(rx, ry, s, s);
@@ -473,18 +491,18 @@ const emailAddr = SITE.social.email.trim();
                 const ry = Math.round(f.y);
                 ctx.fillStyle = col;
                 if (f.layer === 2) {
-                  ctx.fillRect(rx, ry, 5, 2);
-                  ctx.fillRect(rx + 1, ry - 1, 3, 4);
+                  ctx.fillRect(rx, ry, 3, 1);
+                  ctx.fillRect(rx + 1, ry - 1, 1, 3);
                 } else {
-                  ctx.fillRect(rx, ry, 4, 2);
-                  ctx.fillRect(rx + 1, ry + 2, 2, 1);
+                  ctx.fillRect(rx, ry, 2, 1);
+                  ctx.fillRect(rx + 1, ry + 1, 1, 1);
                 }
               } else if (f.layer === 2) {
                 drawCross(f.x, f.y, f.size, fill, stroke, isLight, f.tint);
               } else {
                 const rx = Math.round(f.x);
                 const ry = Math.round(f.y);
-                if (isLight) {
+                if (isLight && f.layer === 1) {
                   ctx.fillStyle = stroke;
                   ctx.fillRect(rx - 1, ry - 1, f.size + 2, f.size + 2);
                 }
@@ -493,17 +511,17 @@ const emailAddr = SITE.social.email.trim();
               }
             }
             ctx.globalAlpha = 1;
+            state.timerId = window.setTimeout(tick, FRAME_MS);
           };
 
           state.resume = () => {
-            if (!state.rafId && !document.hidden && isSnowEnabled()) {
-              lastDraw = 0;
-              state.rafId = window.requestAnimationFrame(tick);
+            if (!state.timerId && !document.hidden && isSnowEnabled()) {
+              state.timerId = window.setTimeout(tick, FRAME_MS);
             }
           };
 
           if (!document.hidden) {
-            state.rafId = window.requestAnimationFrame(tick);
+            tick();
           }
         }
 
@@ -519,9 +537,9 @@ const emailAddr = SITE.social.email.trim();
           });
           document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
-              if (state.rafId) {
-                window.cancelAnimationFrame(state.rafId);
-                state.rafId = 0;
+              if (state.timerId) {
+                window.clearTimeout(state.timerId);
+                state.timerId = 0;
               }
             } else if (state.resume) {
               state.resume();

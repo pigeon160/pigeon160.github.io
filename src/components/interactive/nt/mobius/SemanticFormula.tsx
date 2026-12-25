@@ -1,5 +1,4 @@
 import katex from 'katex';
-import 'katex/dist/katex.min.css';
 import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import {
   isExponentIntExpr,
@@ -24,6 +23,7 @@ export interface SemanticFormulaProps {
   root: SpnfRoot;
   selectedId: string | null;
   secondaryId?: string | null;
+  hintedId?: string | null;
   hoveredId: string | null;
   onSelect: (nodeId: string, opts: { shiftKey: boolean }) => void;
   onHover: (nodeId: string | null) => void;
@@ -38,11 +38,16 @@ const KatexAtom = memo(function KatexAtom({
   tex: string;
   className?: string;
 }) {
-  const html = katex.renderToString(tex, {
-    throwOnError: false,
-    displayMode: false,
-    strict: 'ignore',
-  });
+  const html = katex
+    .renderToString(tex, {
+      throwOnError: false,
+      displayMode: false,
+      strict: 'ignore',
+    })
+    .replace(
+      '<span class="katex-mathml">',
+      '<span class="katex-mathml" data-pagefind-ignore="all">'
+    );
   return (
     <span
       className={`inline-flex items-center leading-none select-none ${className}`}
@@ -338,6 +343,7 @@ function renderGuardContent(guard: Guard): ReactNode {
 function getInteractiveBoxClass(opts: {
   selected: boolean;
   secondary: boolean;
+  hinted?: boolean;
   hovered: boolean;
   isSum?: boolean;
   isBigProd?: boolean;
@@ -363,6 +369,9 @@ function getInteractiveBoxClass(opts: {
   if (opts.secondary) {
     return `${base} ${pad} border-dashed border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)]`;
   }
+  if (opts.hinted) {
+    return `${base} ${pad} border-dashed border-[var(--warning)] bg-[var(--warning)]/12 shadow-[0_0_0_2px_color-mix(in_srgb,var(--warning)_28%,transparent)]`;
+  }
   if (opts.hovered) {
     return `${base} ${pad} border-[var(--border-hover)] bg-[var(--bg-surface-hover)]`;
   }
@@ -375,6 +384,7 @@ function getInteractiveBoxClass(opts: {
 interface NodeInteractionProps {
   selectedId: string | null;
   secondaryId?: string | null;
+  hintedId?: string | null;
   hoveredId: string | null;
   onSelect: (nodeId: string, opts: { shiftKey: boolean }) => void;
   onHover: (nodeId: string | null) => void;
@@ -410,6 +420,7 @@ function useNodeHandlers(id: string, ctx: NodeInteractionProps) {
 function PrimCallView({ node, ctx }: { node: PrimCallFactor; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -420,7 +431,7 @@ function PrimCallView({ node, ctx }: { node: PrimCallFactor; ctx: NodeInteractio
         tabIndex={0}
         aria-pressed={selected}
         data-node-id={node.id}
-        className={getInteractiveBoxClass({ selected, secondary, hovered })}
+        className={getInteractiveBoxClass({ selected, secondary, hinted, hovered })}
         title="指数函数因子 2^(...)"
         {...handlers}
       >
@@ -435,7 +446,7 @@ function PrimCallView({ node, ctx }: { node: PrimCallFactor; ctx: NodeInteractio
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={getInteractiveBoxClass({ selected, secondary, hovered })}
+      className={getInteractiveBoxClass({ selected, secondary, hinted, hovered })}
       title={`函数因子 ${node.fn}(...)`}
       {...handlers}
     >
@@ -455,6 +466,7 @@ function PrimCallView({ node, ctx }: { node: PrimCallFactor; ctx: NodeInteractio
 function FoldedConvView({ node, ctx }: { node: FoldedConvFactor; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -464,7 +476,7 @@ function FoldedConvView({ node, ctx }: { node: FoldedConvFactor; ctx: NodeIntera
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={`${getInteractiveBoxClass({ selected, secondary, hovered })} gap-1 border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)]/50`}
+      className={`${getInteractiveBoxClass({ selected, secondary, hinted, hovered })} gap-1 border-[var(--accent-secondary)]/35 bg-[var(--accent-secondary-soft)]/50`}
       title={`已折叠卷积 ${node.label} · 预处理复杂度 ${node.precompCost}`}
       {...handlers}
     >
@@ -487,6 +499,7 @@ function FoldedProdConvView({
 }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -496,7 +509,7 @@ function FoldedProdConvView({
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={`${getInteractiveBoxClass({ selected, secondary, hovered })} gap-1 border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)]/55`}
+      className={`${getInteractiveBoxClass({ selected, secondary, hinted, hovered })} gap-1 border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)]/55`}
       title={`已折叠连乘卷积 ${node.label} · 预处理复杂度 ${node.precompCost}`}
       {...handlers}
     >
@@ -513,6 +526,7 @@ function FoldedProdConvView({
 function ClosedSumView({ node, ctx }: { node: ClosedSumFactor; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
   const meta = CLOSED_SUM_META[node.fn];
@@ -567,7 +581,7 @@ function ClosedSumView({ node, ctx }: { node: ClosedSumFactor; ctx: NodeInteract
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={`${getInteractiveBoxClass({ selected, secondary, hovered })} border-[var(--success)]/30 bg-[var(--success-soft)]/50`}
+      className={`${getInteractiveBoxClass({ selected, secondary, hinted, hovered })} border-[var(--success)]/30 bg-[var(--success-soft)]/50`}
       title={meta.title}
       {...handlers}
     >
@@ -585,6 +599,7 @@ function IntAtomView({
 }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -594,7 +609,7 @@ function IntAtomView({
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={getInteractiveBoxClass({ selected, secondary, hovered })}
+      className={getInteractiveBoxClass({ selected, secondary, hinted, hovered })}
       title="整数表达式因子"
       {...handlers}
     >
@@ -612,6 +627,7 @@ function GuardIndicatorView({
 }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -621,7 +637,7 @@ function GuardIndicatorView({
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={`${getInteractiveBoxClass({ selected, secondary, hovered })} text-[var(--text-primary)]`}
+      className={`${getInteractiveBoxClass({ selected, secondary, hinted, hovered })} text-[var(--text-primary)]`}
       title="艾弗森指示括号"
       {...handlers}
     >
@@ -635,6 +651,7 @@ function GuardIndicatorView({
 function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
 
@@ -668,6 +685,7 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
       className={`${getInteractiveBoxClass({
         selected,
         secondary,
+        hinted,
         hovered,
         align: isLargeBase ? 'start' : 'end',
       })} px-2 py-1.5`}
@@ -829,6 +847,7 @@ function renderDomainBounds(variable: string, domain: SumNode['domain'] | BigPro
 function BigProdView({ node, ctx }: { node: BigProdNode; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
   const { upperNode, lowerNode } = renderDomainBounds(node.variable, node.domain);
@@ -839,7 +858,7 @@ function BigProdView({ node, ctx }: { node: BigProdNode; ctx: NodeInteractionPro
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={getInteractiveBoxClass({ selected, secondary, hovered, isBigProd: true })}
+      className={getInteractiveBoxClass({ selected, secondary, hinted, hovered, isBigProd: true })}
       title={`连乘节点 ∏_${node.variable}（点击查看连乘拆分/转幂/换元战术）`}
       {...handlers}
     >
@@ -884,6 +903,7 @@ function BigProdView({ node, ctx }: { node: BigProdNode; ctx: NodeInteractionPro
 function SumView({ node, ctx }: { node: SumNode; ctx: NodeInteractionProps }) {
   const selected = ctx.selectedId === node.id;
   const secondary = ctx.secondaryId === node.id;
+  const hinted = ctx.hintedId === node.id;
   const hovered = ctx.hoveredId === node.id;
   const handlers = useNodeHandlers(node.id, ctx);
   const { upperNode, lowerNode } = renderDomainBounds(node.variable, node.domain);
@@ -894,7 +914,7 @@ function SumView({ node, ctx }: { node: SumNode; ctx: NodeInteractionProps }) {
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={getInteractiveBoxClass({ selected, secondary, hovered, isSum: true })}
+      className={getInteractiveBoxClass({ selected, secondary, hinted, hovered, isSum: true })}
       title={`求和节点 ∑_${node.variable}（Shift+点击可与相邻求和双选）`}
       {...handlers}
     >
@@ -967,6 +987,7 @@ export default function SemanticFormula({
   root,
   selectedId,
   secondaryId = null,
+  hintedId = null,
   hoveredId,
   onSelect,
   onHover,
@@ -976,6 +997,7 @@ export default function SemanticFormula({
   const ctx: NodeInteractionProps = {
     selectedId,
     secondaryId,
+    hintedId,
     hoveredId,
     onSelect,
     onHover,
