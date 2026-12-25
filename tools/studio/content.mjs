@@ -7,8 +7,10 @@ export const REPO_ROOT = path.resolve(__dirname, '../..');
 export const CONTENT_DIR = path.join(REPO_ROOT, 'src/content');
 export const MEDIA_FILE = path.join(CONTENT_DIR, 'media.json');
 export const FRIENDS_FILE = path.join(CONTENT_DIR, 'friends.json');
-export const PUBLIC_IMAGES_DIR = path.join(REPO_ROOT, 'public/images');
+export const PUBLIC_DIR = path.join(REPO_ROOT, 'public');
+export const PUBLIC_IMAGES_DIR = path.join(PUBLIC_DIR, 'images');
 export const UPLOAD_IMAGES_DIR = path.join(PUBLIC_IMAGES_DIR, 'uploads');
+export const SITE_CONFIG_FILE = path.join(REPO_ROOT, 'src/config/site.ts');
 
 export const COLLECTIONS = ['notes', 'writing', 'garden', 'projects'];
 const NOTE_CATEGORIES = ['tech', 'paper', 'algorithm'];
@@ -16,6 +18,8 @@ const WRITING_KINDS = ['essay', 'fiction', 'worldbuilding'];
 const MEDIA_TYPES = ['book', 'anime', 'film', 'game'];
 const MEDIA_STATUSES = ['watching', 'completed', 'recommended'];
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
+const AVATAR_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 export function assertSafeId(id) {
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,80}$/.test(id)) {
@@ -621,5 +625,170 @@ export function parseFriendIssue(issue) {
       ...(tags.length ? { tags } : {}),
       ...(rss ? { rss } : {}),
     },
+  };
+}
+
+function unescapeTsString(quote, body) {
+  let out = '';
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (ch === '\\' && i + 1 < body.length) {
+      const next = body[i + 1];
+      if (next === 'n') out += '\n';
+      else if (next === 'r') out += '\r';
+      else if (next === 't') out += '\t';
+      else if (next === '\\') out += '\\';
+      else if (next === quote) out += quote;
+      else out += next;
+      i += 1;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function extractTsStringField(block, key, fallback = '') {
+  const re = new RegExp(`(?:^|[,{\\s])${key}\\s*:\\s*(['"])((?:\\\\.|(?!\\1).)*)\\1`, 'm');
+  const m = block.match(re);
+  if (!m) return fallback;
+  return unescapeTsString(m[1], m[2]);
+}
+
+function tsSingleQuote(val) {
+  const s = String(val ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, '')
+    .replace(/\n/g, '\\n');
+  return `'${s}'`;
+}
+
+export function readSiteConfig() {
+  const defaults = {
+    name: 'pigeon的拟态日常',
+    author: 'Pigeon',
+    tagline: '',
+    description: '',
+    avatar: '/avatar.jpg',
+    url: 'https://pigeon-blog-4es.pages.dev',
+    repoUrl: 'https://github.com/pigeon160/pigeon160.github.io',
+    locale: 'zh-CN',
+    social: {
+      github: '',
+      email: '',
+    },
+  };
+  if (!fs.existsSync(SITE_CONFIG_FILE)) return defaults;
+
+  const text = fs.readFileSync(SITE_CONFIG_FILE, 'utf8');
+  const siteBlockMatch = text.match(/export\s+const\s+SITE(?:\s*:\s*SiteConfig)?\s*=\s*\{([\s\S]*?)\};/);
+  const block = siteBlockMatch ? siteBlockMatch[1] : text;
+  const socialMatch = block.match(/social\s*:\s*\{([\s\S]*?)\}/);
+  const socialBlock = socialMatch ? socialMatch[1] : '';
+
+  return {
+    name: extractTsStringField(block, 'name', defaults.name),
+    author: extractTsStringField(block, 'author', defaults.author),
+    tagline: extractTsStringField(block, 'tagline', defaults.tagline),
+    description: extractTsStringField(block, 'description', defaults.description),
+    avatar: extractTsStringField(block, 'avatar', defaults.avatar),
+    url: extractTsStringField(block, 'url', defaults.url),
+    repoUrl: extractTsStringField(block, 'repoUrl', defaults.repoUrl),
+    locale: extractTsStringField(block, 'locale', defaults.locale),
+    social: {
+      github: extractTsStringField(socialBlock, 'github', defaults.social.github),
+      email: extractTsStringField(socialBlock, 'email', defaults.social.email),
+    },
+  };
+}
+
+export function writeSiteConfig(input = {}) {
+  const current = readSiteConfig();
+  const name = String(input.name ?? current.name).trim();
+  const author = String(input.author ?? current.author).trim();
+  const tagline = String(input.tagline ?? current.tagline).trim();
+  const description = String(input.description ?? current.description).trim();
+  const avatar = String(input.avatar ?? current.avatar).trim() || '/avatar.jpg';
+  const url = String(input.url ?? current.url).trim();
+  const repoUrl = String(input.repoUrl ?? current.repoUrl).trim();
+  const locale = String(input.locale ?? current.locale).trim() || 'zh-CN';
+  const socialInput = input.social && typeof input.social === 'object' ? input.social : {};
+  const github = String(socialInput.github ?? current.social.github).trim();
+  const email = String(socialInput.email ?? current.social.email).trim();
+
+  if (!name) throw new Error('站点名称 (name) 不能为空。');
+  if (!author) throw new Error('作者名 (author) 不能为空。');
+  if (!isHttpUrl(url)) throw new Error('线上地址 (url) 必须为合法的 http/https 链接。');
+  if (!isHttpUrl(repoUrl)) throw new Error('仓库地址 (repoUrl) 必须为合法的 http/https 链接。');
+  if (github && !isHttpUrl(github)) throw new Error('GitHub 链接必须为合法的 http/https 链接。');
+  if (email && (!email.includes('@') || /\s/.test(email))) {
+    throw new Error('邮箱格式不合法。');
+  }
+
+  const output = [
+    'export interface SiteConfig {',
+    '  name: string;',
+    '  author: string;',
+    '  tagline: string;',
+    '  description: string;',
+    '  avatar: string;',
+    '  url: string;',
+    '  repoUrl: string;',
+    '  locale: string;',
+    '  social: {',
+    '    // 留空字符串即可自动隐藏对应图标，不留死链',
+    '    github: string;',
+    '    email: string;',
+    '  };',
+    '}',
+    '',
+    'export const SITE: SiteConfig = {',
+    `  name: ${tsSingleQuote(name)},`,
+    `  author: ${tsSingleQuote(author)},`,
+    `  tagline: ${tsSingleQuote(tagline)},`,
+    `  description: ${tsSingleQuote(description)},`,
+    `  avatar: ${tsSingleQuote(avatar)},`,
+    `  url: ${tsSingleQuote(url)},`,
+    `  repoUrl: ${tsSingleQuote(repoUrl)},`,
+    `  locale: ${tsSingleQuote(locale)},`,
+    '  social: {',
+    `    github: ${tsSingleQuote(github)},`,
+    `    email: ${tsSingleQuote(email)},`,
+    '  },',
+    '};',
+    '',
+  ].join('\n');
+
+  fs.mkdirSync(path.dirname(SITE_CONFIG_FILE), { recursive: true });
+  fs.writeFileSync(SITE_CONFIG_FILE, output, 'utf8');
+  return readSiteConfig();
+}
+
+export function saveSiteAvatar(filename, dataBase64) {
+  const rawName = String(filename || 'avatar.jpg').trim();
+  const data = String(dataBase64 || '').trim();
+  if (!data) throw new Error('头像图片数据为空。');
+
+  const rawExt = path.extname(rawName).toLowerCase();
+  const ext = AVATAR_EXTS.has(rawExt) ? rawExt : '.jpg';
+  const savedExt = ext === '.jpeg' ? '.jpg' : ext;
+
+  const pureB64 = data.replace(/^data:[^;]+;base64,/, '');
+  const buf = globalThis.Buffer.from(pureB64, 'base64');
+  if (!buf.length) throw new Error('头像图片解析为空。');
+  if (buf.length > MAX_AVATAR_BYTES) throw new Error('头像体积超过 5MB 上限。');
+
+  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  const targetName = `avatar${savedExt}`;
+  const targetPath = safeResolve(PUBLIC_DIR, targetName);
+  fs.writeFileSync(targetPath, buf);
+
+  const avatarUrl = `/${targetName}`;
+  const site = writeSiteConfig({ ...readSiteConfig(), avatar: avatarUrl });
+  return {
+    avatar: avatarUrl,
+    bytes: buf.length,
+    site,
   };
 }

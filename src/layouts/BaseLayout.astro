@@ -1,10 +1,14 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import katexCssUrl from 'katex/dist/katex.min.css?url';
+import '@fontsource/silkscreen/400.css';
+import '@fontsource/silkscreen/700.css';
+import '@fontsource/dotgothic16/400.css';
 import '@/styles/global.css';
 import { SITE } from '@/config/site';
 import Header from '@/components/common/Header.astro';
 import SearchModal from '@/components/common/SearchModal.astro';
+import MusicPlayer from '@/components/common/MusicPlayer.astro';
 
 interface Props {
   title: string;
@@ -66,6 +70,7 @@ const emailAddr = SITE.social.email.trim();
     <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
+    <canvas id="pixel-snow-canvas" aria-hidden="true"></canvas>
     <Header minimal={minimalHeader} />
 
     <main class="flex-1" data-pagefind-body>
@@ -73,11 +78,62 @@ const emailAddr = SITE.social.email.trim();
     </main>
 
     {!hideFooter && (
-      <footer class="mt-16 border-t border-[var(--border-subtle)] py-6 text-xs text-[var(--text-muted)]">
-        <div class="mx-auto flex max-w-[90rem] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6 lg:px-8">
-          <div class="flex items-center gap-2">
-            <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+      <footer class="mt-16 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-6 text-xs text-[var(--text-muted)]">
+        <div class="mx-auto flex max-w-[90rem] flex-col items-center justify-between gap-2.5 px-4 sm:flex-row sm:px-6 lg:px-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Mini pixel mushroom + fried egg pair -->
+            <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="2" width="4" height="1" fill="#8a6449" />
+              <rect x="1" y="3" width="6" height="2" fill="#b08968" />
+              <rect x="3" y="5" width="2" height="5" fill="#f2efe9" />
+              <rect x="8" y="5" width="2" height="1" fill="#8a6449" />
+              <rect x="7" y="6" width="4" height="2" fill="#b08968" />
+              <rect x="8" y="8" width="2" height="2" fill="#f2efe9" />
+              <rect x="1" y="10" width="10" height="1" fill="#98c1a9" />
+            </svg>
+            <svg width="14" height="14" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="2" width="6" height="6" fill="#fdfbf5" />
+              <rect x="1" y="3" width="8" height="4" fill="#fdfbf5" />
+              <rect x="3" y="1" width="4" height="8" fill="#fdfbf5" />
+              <rect x="4" y="4" width="3" height="3" fill="#f2cc8f" />
+              <rect x="4" y="4" width="1" height="1" fill="#fff7d6" />
+            </svg>
+            <button
+              type="button"
+              data-helmet-chime
+              title="点一下钢盔听雨滴声♪"
+              aria-label="点击钢盔播放雨滴音符"
+              class="relative inline-flex cursor-pointer items-center border border-transparent bg-transparent p-0.5 hover:border-[var(--shimeji-sage)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            >
+              <svg width="15" height="15" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="3" y="2" width="6" height="2" fill="#6b806e" />
+                <rect x="2" y="4" width="8" height="3" fill="#586b5c" />
+                <rect x="1" y="7" width="10" height="2" fill="#46564a" />
+                <rect x="3" y="3" width="2" height="1" fill="#98c1a9" />
+                <rect x="3" y="9" width="1" height="1" fill="#2d2b2a" />
+                <rect x="8" y="9" width="1" height="1" fill="#2d2b2a" />
+              </svg>
+              <span
+                data-helmet-note
+                class="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[var(--border-strong)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-pixel-zh text-[10px] text-[var(--accent)] opacity-0 transition-opacity duration-200"
+              >
+                ♪ 叮咚…
+              </span>
+            </button>
+            <svg width="15" height="15" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="1" width="2" height="5" fill="#f2efe9" />
+              <rect x="8" y="1" width="2" height="5" fill="#f2efe9" />
+              <rect x="3" y="5" width="6" height="5" fill="#f2efe9" />
+              <rect x="2" y="6" width="8" height="3" fill="#f2efe9" />
+              <rect x="4" y="7" width="1" height="1" fill="#232533" />
+              <rect x="7" y="7" width="1" height="1" fill="#232533" />
+              <rect x="3" y="10" width="2" height="1" fill="#dfd9cd" />
+              <rect x="7" y="10" width="2" height="1" fill="#dfd9cd" />
+            </svg>
             <span>© {year} {SITE.author} · {SITE.name}</span>
+            <span class="hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1.5 py-0.5 font-pixel-zh text-[10px] text-[var(--text-muted)] md:inline">
+              穴掘り部 · SHIMEJI × GLT × CELESTE
+            </span>
           </div>
           <div class="flex flex-wrap items-center gap-4 font-mono tabular-nums">
             {githubUrl && (
@@ -107,5 +163,276 @@ const emailAddr = SITE.social.email.trim();
     )}
 
     <SearchModal />
+    <MusicPlayer />
+
+    <!-- Full-site 3-layer depth pixel snow engine (View Transitions safe) -->
+    <script is:inline>
+      (function () {
+        let state = {
+          rafId: 0,
+          onResize: null,
+          onMove: null,
+          onToggle: null,
+          flakes: [],
+          wind: 0,
+          targetWind: 0,
+        };
+
+        function prefersReduced() {
+          try {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function isSnowEnabled() {
+          try {
+            const saved = localStorage.getItem('pixel-snow');
+            if (saved === 'on') return true;
+            if (saved === 'off') return false;
+          } catch (_) {}
+          return !prefersReduced();
+        }
+
+        function setSnowEnabled(on) {
+          window.__pixelSnowEnabled = on;
+          try {
+            localStorage.setItem('pixel-snow', on ? 'on' : 'off');
+          } catch (_) {}
+          window.dispatchEvent(new CustomEvent('pixel-snow-change', { detail: { enabled: on } }));
+        }
+
+        function syncToggleButtons(on) {
+          document.querySelectorAll('[data-snow-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('title', on ? '关闭背景雪花' : '开启背景雪花');
+            btn.classList.toggle('is-snow-on', on);
+            btn.style.color = on ? 'var(--accent)' : 'var(--text-muted)';
+            btn.style.borderColor = on ? 'var(--accent)' : '';
+            btn.style.opacity = on ? '1' : '0.62';
+          });
+        }
+
+        function cleanupSnow() {
+          if (state.rafId) {
+            window.cancelAnimationFrame(state.rafId);
+            state.rafId = 0;
+          }
+          if (state.onResize) {
+            window.removeEventListener('resize', state.onResize);
+            state.onResize = null;
+          }
+          if (state.onMove) {
+            window.removeEventListener('pointermove', state.onMove);
+            state.onMove = null;
+          }
+        }
+
+        function initSnow() {
+          cleanupSnow();
+          const canvas = document.getElementById('pixel-snow-canvas');
+          const on = isSnowEnabled();
+          window.__pixelSnowEnabled = on;
+          syncToggleButtons(on);
+
+          document.querySelectorAll('[data-snow-toggle]').forEach((btn) => {
+            btn.onclick = () => {
+              const next = !isSnowEnabled();
+              setSnowEnabled(next);
+              initSnow();
+            };
+          });
+
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          if (!on) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            return;
+          }
+
+          let width = 0;
+          let height = 0;
+          const isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
+          const count = isHome ? 96 : 24;
+          const alphaScale = isHome ? 1 : 0.55;
+
+          const resize = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          };
+
+          const makeFlake = (randomY) => {
+            const r = Math.random();
+            // layer 0: far dot (2px), layer 1: mid square (3-4px), layer 2: crisp 5x5 pixel cross flake (22%)
+            const layer = r < 0.44 ? 0 : r < 0.78 ? 1 : 2;
+            const size = layer === 0 ? 2 : layer === 1 ? (Math.random() < 0.5 ? 3 : 4) : 2;
+            const tint = Math.random() < 0.35 ? 'pink' : 'cyan';
+            return {
+              x: Math.random() * (width || 1440),
+              y: randomY ? Math.random() * (height || 900) : -16 - Math.random() * 60,
+              layer,
+              size,
+              tint,
+              vy: layer === 0 ? 0.38 + Math.random() * 0.25 : layer === 1 ? 0.68 + Math.random() * 0.46 : 0.98 + Math.random() * 0.58,
+              phase: Math.random() * Math.PI * 2,
+              sway: layer === 0 ? 0.16 : layer === 1 ? 0.38 : 0.58,
+              alpha: (layer === 0 ? 0.44 : layer === 1 ? 0.72 : 0.9) * alphaScale,
+            };
+          };
+
+          resize();
+          state.flakes = Array.from({ length: count }, () => makeFlake(true));
+
+          state.onResize = resize;
+          window.addEventListener('resize', state.onResize, { passive: true });
+
+          state.onMove = (e) => {
+            const ratio = width > 0 ? e.clientX / width - 0.5 : 0;
+            state.targetWind = ratio * 0.85;
+          };
+          window.addEventListener('pointermove', state.onMove, { passive: true });
+
+          const readColors = () => {
+            const cs = getComputedStyle(document.documentElement);
+            return {
+              fill: (cs.getPropertyValue('--snow-fill') || '#f4f1ea').trim(),
+              stroke: (cs.getPropertyValue('--snow-stroke') || 'rgba(126,200,227,0.45)').trim(),
+              isLight: document.documentElement.dataset.theme === 'light',
+            };
+          };
+
+          const drawCross = (x, y, px, fill, stroke, isLight, tint) => {
+            const rx = Math.round(x);
+            const ry = Math.round(y);
+            if (isLight) {
+              ctx.fillStyle = stroke;
+              ctx.fillRect(rx - 1, ry - px - 1, px + 2, px * 3 + 2);
+              ctx.fillRect(rx - px - 1, ry - 1, px * 3 + 2, px + 2);
+            } else {
+              ctx.fillStyle = tint === 'pink' ? 'rgba(232, 139, 156, 0.38)' : stroke;
+              ctx.fillRect(rx - px, ry - px, px * 3, px * 3);
+            }
+            ctx.fillStyle = fill;
+            ctx.fillRect(rx, ry - px, px, px);
+            ctx.fillRect(rx - px, ry, px * 3, px);
+            ctx.fillRect(rx, ry + px, px, px);
+          };
+
+          const tick = () => {
+            state.wind += (state.targetWind - state.wind) * 0.03;
+            ctx.clearRect(0, 0, width, height);
+            const { fill, stroke, isLight } = readColors();
+
+            for (let i = 0; i < state.flakes.length; i++) {
+              const f = state.flakes[i];
+              f.phase += 0.015 + f.layer * 0.006;
+              f.y += f.vy;
+              f.x += Math.sin(f.phase) * f.sway + state.wind * (0.45 + f.layer * 0.35);
+
+              if (f.y > height + 18) {
+                state.flakes[i] = makeFlake(false);
+                continue;
+              }
+              if (f.x > width + 18) f.x = -14;
+              if (f.x < -18) f.x = width + 14;
+
+              ctx.globalAlpha = f.alpha;
+              if (f.layer === 2) {
+                drawCross(f.x, f.y, f.size, fill, stroke, isLight, f.tint);
+              } else {
+                const rx = Math.round(f.x);
+                const ry = Math.round(f.y);
+                if (isLight) {
+                  ctx.fillStyle = stroke;
+                  ctx.fillRect(rx - 1, ry - 1, f.size + 2, f.size + 2);
+                }
+                ctx.fillStyle = fill;
+                ctx.fillRect(rx, ry, f.size, f.size);
+              }
+            }
+            ctx.globalAlpha = 1;
+            state.rafId = window.requestAnimationFrame(tick);
+          };
+
+          state.rafId = window.requestAnimationFrame(tick);
+        }
+
+        if (!window.__pixelSnowBound) {
+          window.__pixelSnowBound = true;
+          document.addEventListener('astro:page-load', initSnow);
+          document.addEventListener('astro:before-swap', cleanupSnow);
+        }
+        initSnow();
+      })();
+    </script>
+
+    <!-- Footer steel helmet raindrop chime easter egg (View Transitions safe) -->
+    <script is:inline>
+      (function () {
+        const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        let ctx = null;
+        let timer = 0;
+
+        function playChime() {
+          try {
+            const Ctx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+            if (!Ctx) return;
+            ctx = ctx || new Ctx();
+            if (ctx.state === 'suspended') ctx.resume();
+            const freq = PENTA[Math.floor(Math.random() * PENTA.length)];
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } catch (_) {}
+        }
+
+        function bindHelmet() {
+          if (timer) {
+            clearTimeout(timer);
+            timer = 0;
+          }
+          const btn = document.querySelector('[data-helmet-chime]');
+          const note = document.querySelector('[data-helmet-note]');
+          if (!btn || !note) return;
+          btn.onclick = () => {
+            playChime();
+            note.classList.remove('opacity-0');
+            note.classList.add('opacity-100');
+            if (timer) clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              note.classList.add('opacity-0');
+              note.classList.remove('opacity-100');
+            }, 1200);
+          };
+        }
+
+        if (!window.__helmetChimeBound) {
+          window.__helmetChimeBound = true;
+          document.addEventListener('astro:page-load', bindHelmet);
+          document.addEventListener('astro:before-swap', () => {
+            if (timer) {
+              clearTimeout(timer);
+              timer = 0;
+            }
+          });
+        }
+        bindHelmet();
+      })();
+    </script>
   </body>
 </html>

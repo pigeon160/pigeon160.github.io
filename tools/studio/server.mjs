@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import {
   REPO_ROOT,
+  PUBLIC_DIR,
   PUBLIC_IMAGES_DIR,
   UPLOAD_IMAGES_DIR,
   COLLECTIONS,
@@ -26,6 +27,9 @@ import {
   writeFriends,
   normalizeFriendEntry,
   parseFriendIssue,
+  readSiteConfig,
+  writeSiteConfig,
+  saveSiteAvatar,
 } from './content.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -134,7 +138,7 @@ function readJsonBody(req) {
   });
 }
 
-function serveStaticFile(res, baseDir, relPath) {
+function serveStaticFile(res, baseDir, relPath, cacheControl = 'no-cache') {
   let target;
   try {
     target = safeResolve(baseDir, relPath);
@@ -151,7 +155,7 @@ function serveStaticFile(res, baseDir, relPath) {
   const ext = path.extname(target).toLowerCase();
   res.writeHead(200, {
     'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-    'Cache-Control': 'no-cache',
+    'Cache-Control': cacheControl,
   });
   fs.createReadStream(target).pipe(res);
 }
@@ -226,6 +230,9 @@ function suggestCommitMessage(files) {
   }
   if (paths.every((p) => p === 'src/content/media.json')) {
     return 'chore(media): update media log';
+  }
+  if (paths.every((p) => p === 'src/config/site.ts' || /^public\/avatar\.(jpg|jpeg|png|webp|gif|svg)$/i.test(p))) {
+    return 'chore(site): update site profile and avatar';
   }
   const noteMatches = paths.map((p) => p.match(/^src\/content\/notes\/([^/]+)\.(md|mdx)$/));
   if (paths.length === 1 && noteMatches[0]) {
@@ -417,6 +424,31 @@ const server = http.createServer(async (req, res) => {
     }
     if (method === 'GET' && pathname.startsWith('/images/')) {
       serveStaticFile(res, PUBLIC_IMAGES_DIR, pathname.slice('/images/'.length));
+      return;
+    }
+    if (method === 'GET' && /^\/avatar\.(jpg|jpeg|png|webp|gif|svg)$/i.test(pathname)) {
+      serveStaticFile(res, PUBLIC_DIR, pathname.slice(1), 'no-store');
+      return;
+    }
+
+    // Site config & avatar API
+    if (pathname === '/api/site') {
+      if (method === 'GET') {
+        sendJson(res, 200, readSiteConfig());
+        return;
+      }
+      if (method === 'PUT') {
+        const body = await readJsonBody(req);
+        const site = writeSiteConfig(body);
+        sendJson(res, 200, { ok: true, site });
+        return;
+      }
+    }
+
+    if (pathname === '/api/site/avatar' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const saved = saveSiteAvatar(body.filename, body.dataBase64);
+      sendJson(res, 200, { ok: true, ...saved });
       return;
     }
 

@@ -1,34 +1,73 @@
 ---
 import { SITE } from '@/config/site';
 
+interface Props {
+  stats: {
+    notes: number;
+    projects: number;
+    lab: number;
+    friends: number;
+  };
+}
+
+const { stats } = Astro.props;
 const githubUrl = SITE.social.github.trim();
 const emailAddr = SITE.social.email.trim();
 const hasSocial = Boolean(githubUrl || emailAddr);
 ---
 
-<section class="surface-card spotlight-card flex flex-col justify-between p-6 lg:col-span-5">
+<section class="surface-card spotlight-card pixel-corner flex flex-col justify-between p-6 lg:col-span-5">
   <div>
     <div class="bento-index">
       <div class="flex items-center gap-2">
-        <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+        <span class="pixel-dot bg-[var(--accent)]" aria-hidden="true" />
         <span>00 // IDENT</span>
       </div>
-      <span class="bento-crosshair" aria-hidden="true">+</span>
+      <!-- Tiny crisp pixel star icon -->
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 8 8"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+        class="text-[var(--accent)] opacity-85"
+      >
+        <rect x="3" y="0" width="2" height="2" fill="currentColor" />
+        <rect x="3" y="6" width="2" height="2" fill="currentColor" />
+        <rect x="0" y="3" width="2" height="2" fill="currentColor" />
+        <rect x="6" y="3" width="2" height="2" fill="currentColor" />
+        <rect x="2" y="2" width="4" height="4" fill="currentColor" opacity="0.35" />
+        <rect x="3" y="3" width="2" height="2" fill="var(--signal)" />
+      </svg>
     </div>
 
-    <div class="mt-5 flex items-center gap-3.5">
-      <img
-        src={SITE.avatar}
-        alt={SITE.name}
-        width="48"
-        height="48"
-        class="h-12 w-12 shrink-0 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] object-cover"
-      />
+    <div class="mt-5 flex items-center gap-4">
+      <div class="relative shrink-0 rounded-[8px] border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] p-1 shadow-[var(--shadow-pixel-sm)]">
+        <img
+          src={SITE.avatar}
+          alt={SITE.name}
+          width="76"
+          height="76"
+          class="h-[76px] w-[76px] rounded-[5px] object-cover"
+        />
+        <span
+          aria-hidden="true"
+          title="Online"
+          class="absolute -bottom-1 -right-1 h-3 w-3 rounded-[2px] border-2 border-[var(--bg-surface)] bg-[var(--success)]"
+        />
+      </div>
+
       <div class="min-w-0">
-        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)]">{SITE.name}</h1>
-        <p class="mt-0.5 truncate font-mono text-xs text-[var(--text-muted)]">
+        <h1 class="text-2xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+          {SITE.name}
+        </h1>
+        <p class="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
           {SITE.tagline}
         </p>
+        <div class="mt-2 inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]">
+          <span class="pixel-dot bg-[var(--signal)]" style="width:5px;height:5px;" aria-hidden="true" />
+          <span>{SITE.author}</span>
+        </div>
       </div>
     </div>
 
@@ -37,17 +76,22 @@ const hasSocial = Boolean(githubUrl || emailAddr);
     </p>
   </div>
 
-  <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 font-mono text-[11px]">
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-[var(--border-subtle)] pt-4 font-mono text-[11px] tabular-nums">
     <div class="flex flex-wrap items-center gap-1.5">
-      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
-        {SITE.author}
-      </span>
-      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
-        Astro v6 Static
-      </span>
-      <span class="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[var(--text-secondary)]">
-        Interactive Lab
-      </span>
+      <a href="/notes" class="pixel-tag hover:border-[var(--border-hover)] hover:text-[var(--accent)] transition-colors">
+        {String(stats.notes).padStart(2, '0')} 笔记
+      </a>
+      <a href="/projects" class="pixel-tag hover:border-[var(--border-hover)] hover:text-[var(--accent)] transition-colors">
+        {String(stats.projects).padStart(2, '0')} 项目
+      </a>
+      <a href="/lab/mobius-tactics" class="pixel-tag hover:border-[var(--border-hover)] hover:text-[var(--accent)] transition-colors">
+        28 推演关
+      </a>
+      {stats.friends > 0 && (
+        <a href="/friends" class="pixel-tag hover:border-[var(--border-hover)] hover:text-[var(--accent)] transition-colors">
+          {String(stats.friends).padStart(2, '0')} 友链
+        </a>
+      )}
     </div>
 
     {hasSocial && (
@@ -57,7 +101,7 @@ const hasSocial = Boolean(githubUrl || emailAddr);
             href={githubUrl}
             target="_blank"
             rel="noreferrer"
-            class="kinetic-btn inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            class="pixel-btn px-2.5 py-1 text-[11px]"
             aria-label="GitHub"
           >
             <span>GitHub</span>
@@ -67,7 +111,7 @@ const hasSocial = Boolean(githubUrl || emailAddr);
         {emailAddr && (
           <a
             href={`mailto:${emailAddr}`}
-            class="kinetic-btn inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            class="pixel-btn px-2.5 py-1 text-[11px]"
             aria-label="Email"
           >
             <span>Email</span>

@@ -1,6 +1,8 @@
 ---
 import { SITE } from '@/config/site';
 import ThemeToggle from './ThemeToggle.astro';
+import searchSvg from 'pixelarticons/svg/search.svg?raw';
+import rssSvg from 'pixelarticons/svg/rss.svg?raw';
 
 interface Props {
   minimal?: boolean;
@@ -31,16 +33,28 @@ const navLinks = [
     <!-- Brand -->
     <a
       href="/"
-      class="kinetic-btn flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--text-primary)] hover:text-[var(--accent)]"
+      class="kinetic-btn flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--celeste-berry)]"
     >
       <img
         src={SITE.avatar}
         alt=""
-        width="28"
-        height="28"
-        class="h-7 w-7 shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] object-cover"
+        width="30"
+        height="30"
+        class="h-[30px] w-[30px] shrink-0 rounded-none border-2 border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] object-cover shadow-[var(--shadow-pixel-sm)]"
       />
-      <span class="whitespace-nowrap">{SITE.name}</span>
+      <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" class="hidden shrink-0 sm:block">
+        <rect x="2" y="2" width="4" height="1" fill="#8a6449" />
+        <rect x="1" y="3" width="6" height="2" fill="#b08968" />
+        <rect x="3" y="5" width="2" height="5" fill="#f2efe9" />
+        <rect x="8" y="5" width="2" height="1" fill="#8a6449" />
+        <rect x="7" y="6" width="4" height="2" fill="#b08968" />
+        <rect x="8" y="8" width="2" height="2" fill="#f2efe9" />
+        <rect x="1" y="10" width="10" height="1" fill="#98c1a9" />
+      </svg>
+      <span class="font-pixel-zh text-[15px] font-normal whitespace-nowrap">{SITE.name}</span>
+      <span class="hidden border border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] px-1.5 py-0.5 font-pixel text-[8px] text-[var(--celeste-berry)] sm:inline">
+        SHIMEJI.LAB
+      </span>
     </a>
 
     <!-- Desktop Channel Navigation -->
@@ -53,9 +67,9 @@ const navLinks = [
               href={item.href}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'kinetic-btn relative rounded-lg px-3 py-1.5 text-sm whitespace-nowrap',
+                'kinetic-btn relative rounded-none px-3 py-1.5 text-sm whitespace-nowrap',
                 active
-                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                  ? 'bg-[var(--celeste-berry-soft)] font-semibold text-[var(--celeste-berry)]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]',
               ]}
             >
@@ -63,7 +77,7 @@ const navLinks = [
               {active && (
                 <span
                   aria-hidden="true"
-                  class="absolute inset-x-3 -bottom-[9px] h-[2px] rounded-full bg-[var(--accent)]"
+                  class="absolute inset-x-2 -bottom-[10px] h-[3px] rounded-none bg-[var(--celeste-berry)]"
                 />
               )}
             </a>
@@ -78,22 +92,10 @@ const navLinks = [
         <button
           type="button"
           data-search-open
-          class="kinetic-btn inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+          class="pixel-btn inline-flex h-8 items-center gap-1.5 whitespace-nowrap px-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           aria-label="打开搜索命令面板"
         >
-          <svg
-            class="h-3.5 w-3.5 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
+          <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true" set:html={searchSvg} />
           <span class="hidden sm:inline">搜索</span>
           <kbd class="hidden sm:inline rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-1 py-0.5 font-mono text-[10px] leading-none">
             ⌘K
@@ -101,29 +103,35 @@ const navLinks = [
         </button>
       )}
 
+      <button
+        type="button"
+        data-snow-toggle
+        aria-pressed="true"
+        aria-label="切换背景雪花"
+        title="关闭背景雪花"
+        class="pixel-btn inline-flex h-8 w-8 shrink-0 items-center justify-center cursor-pointer"
+      >
+        <svg width="15" height="15" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="4" y="0" width="1" height="9" fill="currentColor" />
+          <rect x="0" y="4" width="9" height="1" fill="currentColor" />
+          <rect x="2" y="2" width="1" height="1" fill="currentColor" />
+          <rect x="6" y="2" width="1" height="1" fill="currentColor" />
+          <rect x="2" y="6" width="1" height="1" fill="currentColor" />
+          <rect x="6" y="6" width="1" height="1" fill="currentColor" />
+        </svg>
+      </button>
+
       <ThemeToggle compact={true} />
 
       {!minimal && (
         <a
           href="/rss.xml"
-          title="RSS 订阅"
-          aria-label="RSS 订阅"
-          class="kinetic-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-hover)] hover:text-[var(--signal)]"
+          title="RSS 订阅源（复制链接到阅读器订阅）"
+          aria-label="RSS 订阅源"
+          class="pixel-btn inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[var(--text-muted)] hover:text-[var(--signal)]"
         >
-          <svg
-            class="h-3.5 w-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 11a9 9 0 0 1 9 9" />
-            <path d="M4 4a16 16 0 0 1 16 16" />
-            <circle cx="5" cy="19" r="1" />
-          </svg>
+          <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true" set:html={rssSvg} />
+          <span class="hidden sm:inline font-pixel text-[9px]">RSS</span>
         </a>
       )}
     </div>

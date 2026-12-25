@@ -2,21 +2,18 @@
 import { getCollection } from 'astro:content';
 import { SITE } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ProfileCard from '@/components/bento/ProfileCard.astro';
-import FeaturedProjectCard from '@/components/bento/FeaturedProjectCard.astro';
-import LatestNotesCard from '@/components/bento/LatestNotesCard.astro';
-import LiveToyCard from '@/components/bento/LiveToyCard.astro';
-import ControlCard from '@/components/bento/ControlCard.astro';
+import KlotskiBento, { type KlotskiBlogData } from '@/components/interactive/klotski-bento/KlotskiBento';
 import WritingSeriesCard from '@/components/bento/WritingSeriesCard.astro';
 import MediaWidgetCard from '@/components/bento/MediaWidgetCard.astro';
 
-const [notes, writing, garden, media, projects, lab] = await Promise.all([
+const [notes, writing, garden, media, projects, lab, friends] = await Promise.all([
   getCollection('notes', ({ data }) => !data.draft),
   getCollection('writing', ({ data }) => !data.draft),
   getCollection('garden', ({ data }) => !data.draft),
   getCollection('media'),
   getCollection('projects', ({ data }) => !data.draft),
   getCollection('lab', ({ data }) => !data.draft),
+  getCollection('friends'),
 ]);
 
 const sortedNotes = [...notes].sort(
@@ -24,137 +21,1051 @@ const sortedNotes = [...notes].sort(
 );
 const sortedWriting = [...writing].sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 const featuredProject = projects.find((p) => p.data.featured) ?? projects[0];
+const hasExtraRow = sortedWriting.length > 0 || media.length > 0;
+
+const klotskiData: KlotskiBlogData = {
+  site: {
+    name: SITE.name,
+    author: SITE.author,
+    tagline: SITE.tagline,
+    description: SITE.description,
+    avatar: SITE.avatar,
+    social: {
+      github: SITE.social.github.trim(),
+      email: SITE.social.email.trim(),
+    },
+  },
+  featuredProject: featuredProject
+    ? {
+        href: `/projects/${featuredProject.id}`,
+        eyebrow: 'FEATURED PROJECT',
+        ctaLabel: '案例复盘',
+        title: featuredProject.data.title,
+        summary: featuredProject.data.summary,
+        stack: featuredProject.data.stack,
+        cover: featuredProject.data.cover,
+      }
+    : {
+        href: '/lab/mobius-tactics',
+        eyebrow: 'FEATURED LAB',
+        ctaLabel: '进入推演',
+        title: 'Mobius Tactics · 莫反推柿子',
+        summary: '28 道经典 OI 推柿子与杜教筛好题，18 张 AST 战术卡与双模 Oracle 校验。',
+        stack: ['SPNF v2', '28 关 OI', '18 战术卡', 'C++20'],
+      },
+  latestNotes: sortedNotes.slice(0, 3).map((n) => ({
+    id: n.id,
+    title: n.data.title,
+    category: n.data.category,
+    pubDate: n.data.pubDate.toISOString().slice(0, 10),
+  })),
+  friends: friends.map((f) => ({
+    id: f.data.id,
+    name: f.data.name,
+    url: f.data.url,
+    description: f.data.description,
+    avatar: f.data.avatar,
+  })),
+  counts: {
+    notes: notes.length,
+    projects: projects.length,
+    lab: lab.length,
+    writing: writing.length,
+    garden: garden.length,
+    friends: friends.length,
+  },
+};
 ---
 
 <BaseLayout title={`${SITE.name} · 个人博客与交互实验室`}>
-  <div class="bg-dot-grid overflow-x-clip">
-    <div class="mx-auto max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 sm:py-9">
-      <!-- 12-column Precision Kinetic Bento Grid -->
-      <div
-        data-spotlight-grid
-        class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5"
+  <div class="celeste-sky overflow-hidden">
+    <!-- Layer 1: Celestial & Surreal Sky Elements -->
+    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <!-- Old small moon/sun moved to the dedicated Vol.3 Moonlight centerpiece stage above KlotskiBento -->
+
+      <!-- Twinkling 4-point pixel stars (dark mode) -->
+      <svg class="shimeji-star-twinkle absolute left-[22%] top-16 text-[#7ec8e3]" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:0s;">
+        <rect x="3" y="0" width="1" height="7" fill="currentColor" /><rect x="0" y="3" width="7" height="1" fill="currentColor" />
+      </svg>
+      <svg class="shimeji-star-twinkle absolute left-[41%] top-9 text-[#f2efe9]" width="12" height="12" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-1.4s;">
+        <rect x="3" y="1" width="1" height="5" fill="currentColor" /><rect x="1" y="3" width="5" height="1" fill="currentColor" />
+      </svg>
+      <svg class="shimeji-star-twinkle absolute right-[28%] top-20 text-[#e88b9c]" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-2.6s;">
+        <rect x="3" y="0" width="1" height="7" fill="currentColor" /><rect x="0" y="3" width="7" height="1" fill="currentColor" />
+      </svg>
+      <svg class="shimeji-star-twinkle absolute right-[15%] top-32 text-[#b89ee8]" width="10" height="10" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-0.8s;">
+        <rect x="3" y="1" width="1" height="5" fill="currentColor" /><rect x="1" y="3" width="5" height="1" fill="currentColor" />
+      </svg>
+
+      <!-- Surreal Void Pixel Clock (ticking in discrete steps) -->
+      <svg
+        class="absolute right-[5%] top-10 opacity-22 text-[var(--text-primary)]"
+        width="68"
+        height="68"
+        viewBox="0 0 18 18"
+        shape-rendering="crispEdges"
       >
-        <!-- Row 1: Profile (5) + Featured Project / Lab Anchor Card (7) -->
-        <ProfileCard />
-        {featuredProject ? (
-          <FeaturedProjectCard
-            id={featuredProject.id}
-            title={featuredProject.data.title}
-            summary={featuredProject.data.summary}
-            stack={featuredProject.data.stack}
-          />
-        ) : (
-          <FeaturedProjectCard
-            href="/lab/mobius-tactics"
-            indexLabel="01 // FEATURED LAB"
-            ctaLabel="开始推演"
-            title="Mobius Tactics · 莫反推柿子"
-            summary="覆盖 28 道 OI / 省选经典推柿子与杜教筛好题，内置 18 张 AST 战术卡、双模数值 Oracle 校验与赛场 C++20 蓝图生成。"
-            stack={['SPNF v2', '28 关 OI 题单', '18 战术卡', '双模 Oracle', 'C++20 蓝图']}
-          />
-        )}
+        <rect x="5" y="1" width="8" height="1" fill="currentColor" />
+        <rect x="5" y="16" width="8" height="1" fill="currentColor" />
+        <rect x="1" y="5" width="1" height="8" fill="currentColor" />
+        <rect x="16" y="5" width="1" height="8" fill="currentColor" />
+        <rect x="3" y="2" width="2" height="1" fill="currentColor" />
+        <rect x="13" y="2" width="2" height="1" fill="currentColor" />
+        <rect x="2" y="3" width="1" height="2" fill="currentColor" />
+        <rect x="15" y="3" width="1" height="2" fill="currentColor" />
+        <rect x="2" y="13" width="1" height="2" fill="currentColor" />
+        <rect x="15" y="13" width="1" height="2" fill="currentColor" />
+        <rect x="3" y="15" width="2" height="1" fill="currentColor" />
+        <rect x="13" y="15" width="2" height="1" fill="currentColor" />
+        <!-- Tick marks -->
+        <rect x="8.5" y="3" width="1" height="1" fill="currentColor" />
+        <rect x="8.5" y="14" width="1" height="1" fill="currentColor" />
+        <rect x="3" y="8.5" width="1" height="1" fill="currentColor" />
+        <rect x="14" y="8.5" width="1" height="1" fill="currentColor" />
+        <!-- Hands -->
+        <rect class="shimeji-clock-hand" x="8.5" y="4" width="1" height="5" fill="var(--celeste-berry)" />
+        <rect class="shimeji-clock-hand-slow" x="8.5" y="5.5" width="1" height="3.5" fill="currentColor" />
+        <rect x="8" y="8" width="2" height="2" fill="currentColor" />
+      </svg>
 
-        <!-- Row 2: Latest Notes (5) + Live Toy Lab (4) + Control Dashboard (3) -->
-        <LatestNotesCard
-          notes={sortedNotes.slice(0, 3).map((n) => ({
-            id: n.id,
-            title: n.data.title,
-            description: n.data.description,
-            category: n.data.category,
-            pubDate: n.data.pubDate,
-          }))}
-        />
-        <LiveToyCard />
-        <ControlCard
-          counts={{
-            notes: notes.length,
-            writing: writing.length,
-            garden: garden.length,
-            projects: projects.length,
-            lab: lab.length,
-          }}
-        />
+      <!-- Drifting Stepped Pixel Clouds -->
+      <svg class="shimeji-cloud top-[10%]" width="112" height="34" viewBox="0 0 28 9" shape-rendering="crispEdges" style="animation-delay:-18s;">
+        <rect x="8" y="1" width="10" height="2" fill="currentColor" />
+        <rect x="4" y="3" width="18" height="2" fill="currentColor" />
+        <rect x="1" y="5" width="26" height="3" fill="currentColor" />
+      </svg>
+      <svg class="shimeji-cloud top-[26%]" width="84" height="26" viewBox="0 0 24 8" shape-rendering="crispEdges" style="animation-duration:92s;animation-delay:-54s;">
+        <rect x="6" y="1" width="9" height="2" fill="currentColor" />
+        <rect x="2" y="3" width="20" height="4" fill="currentColor" />
+      </svg>
 
-        <!-- Row 3: Writing Series (6) + Media Widget (6) -->
-        <WritingSeriesCard
-          entries={sortedWriting.slice(0, 2).map((w) => ({
-            id: w.id,
-            title: w.data.title,
-            kind: w.data.kind,
-            series: w.data.series,
-            order: w.data.order,
-          }))}
-        />
-        <MediaWidgetCard items={media.map((m) => m.data)} />
+      <!-- Pair of Drifting Pixel Sky Fish -->
+      <svg class="shimeji-sky-fish" width="84" height="36" viewBox="0 0 21 9" shape-rendering="crispEdges">
+        <rect x="1" y="2" width="1" height="5" fill="currentColor" />
+        <rect x="2" y="3" width="2" height="3" fill="currentColor" />
+        <rect x="4" y="2" width="2" height="5" fill="currentColor" />
+        <rect x="6" y="1" width="9" height="7" fill="currentColor" />
+        <rect x="15" y="2" width="3" height="5" fill="currentColor" />
+        <rect x="18" y="3" width="2" height="3" fill="currentColor" />
+        <rect x="16" y="3" width="1" height="1" fill="var(--bg-canvas)" />
+        <rect x="9" y="0" width="3" height="1" fill="currentColor" />
+        <rect x="10" y="8" width="2" height="1" fill="currentColor" />
+      </svg>
+      <svg class="shimeji-sky-fish-sm" width="52" height="22" viewBox="0 0 21 9" shape-rendering="crispEdges">
+        <rect x="1" y="2" width="1" height="5" fill="currentColor" />
+        <rect x="2" y="3" width="2" height="3" fill="currentColor" />
+        <rect x="4" y="2" width="2" height="5" fill="currentColor" />
+        <rect x="6" y="1" width="9" height="7" fill="currentColor" />
+        <rect x="15" y="2" width="3" height="5" fill="currentColor" />
+        <rect x="18" y="3" width="2" height="3" fill="currentColor" />
+        <rect x="16" y="3" width="1" height="1" fill="var(--bg-canvas)" />
+      </svg>
+
+      <!-- Tiny Reverse-Gliding Pixel Birds -->
+      <svg class="shimeji-birds" width="76" height="24" viewBox="0 0 38 12" shape-rendering="crispEdges">
+        <path d="M2 5 H4 V4 H6 V5 H8 V6 H6 V5 H4 V6 H2 Z" fill="currentColor" />
+        <path d="M16 2 H18 V1 H20 V2 H22 V3 H20 V2 H18 V3 H16 Z" fill="currentColor" />
+        <path d="M28 7 H30 V6 H32 V7 H34 V8 H32 V7 H30 V8 H28 Z" fill="currentColor" />
+      </svg>
+
+      <!-- Ishii's Pixel Biplane gliding across the upper twilight sky -->
+      <svg class="glt-biplane" width="92" height="36" viewBox="0 0 23 9" shape-rendering="crispEdges">
+        <!-- Upper wing -->
+        <rect x="6" y="1" width="11" height="1" fill="currentColor" />
+        <!-- Wing struts -->
+        <rect x="8" y="2" width="1" height="2" fill="currentColor" opacity="0.8" />
+        <rect x="14" y="2" width="1" height="2" fill="currentColor" opacity="0.8" />
+        <!-- Propeller spinning hint on nose (flying left) -->
+        <rect x="1" y="2" width="1" height="5" fill="var(--accent)" opacity="0.7" />
+        <!-- Fuselage -->
+        <rect x="2" y="4" width="17" height="2" fill="currentColor" />
+        <!-- Pilot silhouette -->
+        <rect x="11" y="3" width="2" height="1" fill="currentColor" />
+        <!-- Lower wing -->
+        <rect x="7" y="5" width="9" height="1" fill="currentColor" opacity="0.9" />
+        <!-- Tail fin -->
+        <rect x="18" y="2" width="2" height="2" fill="currentColor" />
+        <rect x="20" y="3" width="2" height="2" fill="currentColor" opacity="0.85" />
+        <!-- Landing gear -->
+        <rect x="6" y="6" width="1" height="2" fill="currentColor" opacity="0.75" />
+        <rect x="5" y="7" width="3" height="2" fill="currentColor" />
+      </svg>
+
+      <!-- Layer 2: Wide-screen Side Margin Megastructure Pillars, Pipes, Cubes & Sunflower -->
+      <div class="hidden xl:block">
+        <!-- Left Megastructure Concrete Pillar & Pipe (Girls' Last Tour lower stratum feel) -->
+        <svg class="absolute left-0 top-0 h-full w-16 opacity-[0.2] text-[var(--border-strong)]" viewBox="0 0 16 180" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <rect x="0" y="0" width="8" height="180" fill="currentColor" />
+          <rect x="10" y="0" width="1.5" height="180" fill="currentColor" />
+          <!-- Truss crossbars -->
+          <rect x="8" y="24" width="2" height="2" fill="currentColor" />
+          <rect x="8" y="58" width="2" height="2" fill="currentColor" />
+          <rect x="8" y="92" width="2" height="2" fill="currentColor" />
+          <rect x="8" y="126" width="2" height="2" fill="currentColor" />
+          <rect x="8" y="156" width="2" height="2" fill="currentColor" />
+          <!-- Horizontal girder pipe -->
+          <rect x="0" y="42" width="15" height="2" fill="currentColor" />
+          <rect x="0" y="114" width="14" height="2.5" fill="currentColor" />
+          <!-- Subtle panel slits -->
+          <rect x="2" y="14" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
+          <rect x="2" y="72" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
+          <rect x="2" y="138" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
+        </svg>
+        <span class="absolute left-2.5 top-[48%] font-pixel text-[8px] tracking-widest text-[var(--text-muted)] opacity-35 [writing-mode:vertical-rl]">
+          B-04 // STRATUM
+        </span>
+
+        <!-- Right Megastructure Concrete Pillar & Pipe -->
+        <svg class="absolute right-0 top-0 h-full w-16 opacity-[0.19] text-[var(--border-strong)]" viewBox="0 0 16 180" preserveAspectRatio="none" shape-rendering="crispEdges">
+          <rect x="8" y="0" width="8" height="180" fill="currentColor" />
+          <rect x="4.5" y="0" width="1.5" height="180" fill="currentColor" />
+          <rect x="6" y="34" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="74" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="112" width="2" height="2" fill="currentColor" />
+          <rect x="6" y="148" width="2" height="2" fill="currentColor" />
+          <rect x="1" y="54" width="15" height="2" fill="currentColor" />
+          <rect x="2" y="128" width="14" height="2" fill="currentColor" />
+          <rect x="10" y="22" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
+          <rect x="10" y="88" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
+        </svg>
+        <span class="absolute right-2.5 top-[34%] font-pixel text-[8px] tracking-widest text-[var(--text-muted)] opacity-35 [writing-mode:vertical-rl]">
+          L-07 // SECTOR
+        </span>
+
+        <!-- Left floating simulation cubes -->
+        <svg class="shimeji-float-cube absolute left-[2.2%] top-[36%] opacity-35 text-[var(--border-strong)]" width="28" height="28" viewBox="0 0 8 8" shape-rendering="crispEdges" style="animation-delay:-1.2s;">
+          <rect x="0" y="0" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1" />
+          <rect x="2" y="2" width="4" height="4" fill="var(--accent)" opacity="0.35" />
+        </svg>
+        <svg class="shimeji-float-cube absolute left-[1.6%] top-[58%] opacity-30 text-[var(--shimeji-sage)]" width="20" height="20" viewBox="0 0 6 6" shape-rendering="crispEdges" style="animation-duration:7.4s;animation-delay:-3s;">
+          <rect x="0" y="0" width="6" height="6" fill="currentColor" opacity="0.45" />
+          <rect x="1" y="1" width="2" height="2" fill="var(--snow-fill)" opacity="0.65" />
+        </svg>
+
+        <!-- Right floating cube + tall pixel sunflower (Gardener motif) -->
+        <svg class="shimeji-float-cube absolute right-[2.2%] top-[44%] opacity-35 text-[var(--celeste-dream)]" width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" style="animation-duration:5.5s;animation-delay:-2s;">
+          <rect x="0" y="0" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1" />
+          <rect x="3" y="3" width="2" height="2" fill="var(--celeste-berry)" opacity="0.7" />
+        </svg>
+        <svg class="absolute right-[2.4%] bottom-[136px] opacity-42" width="38" height="68" viewBox="0 0 11 20" shape-rendering="crispEdges">
+          <!-- stem & leaves -->
+          <rect x="5" y="9" width="1" height="11" fill="var(--shimeji-sage)" />
+          <rect x="3" y="14" width="2" height="1" fill="var(--shimeji-sage)" />
+          <rect x="6" y="12" width="2" height="1" fill="var(--shimeji-sage)" />
+          <rect x="2" y="13" width="2" height="1" fill="var(--shimeji-sage)" />
+          <rect x="7" y="11" width="2" height="1" fill="var(--shimeji-sage)" />
+          <!-- petals -->
+          <rect x="3" y="1" width="5" height="8" fill="var(--celeste-gold)" />
+          <rect x="1" y="3" width="9" height="4" fill="var(--celeste-gold)" />
+          <rect x="2" y="2" width="7" height="6" fill="var(--celeste-gold)" />
+          <!-- center -->
+          <rect x="4" y="3" width="3" height="4" fill="var(--shimeji-brown)" />
+          <rect x="3" y="4" width="5" height="2" fill="var(--shimeji-brown)" />
+        </svg>
       </div>
     </div>
-  </div>
 
-  <!-- Lightweight native mouse-tracking Spotlight (respects fine pointer & reduced motion) -->
-  <script is:inline>
-    (function () {
-      let cleanup = null;
+    <!-- Vol.3 "Moonlight" Centerpiece Sky Stage (keeps KlotskiBento shifted neatly below the moon!) -->
+    <section
+      aria-label="月光天幕舞台"
+      class="relative z-10 mx-auto max-w-[84rem] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8"
+    >
+      <div class="relative flex h-[188px] w-full flex-col items-center justify-end overflow-hidden sm:h-[238px]">
+        <!-- Subtle top chapter badge -->
+        <div class="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 font-pixel text-[9px] tracking-[0.18em] text-[var(--text-muted)] opacity-70">
+          <span class="sky-moon">VOL.3 // MOONLIGHT</span>
+          <span class="sky-sun">DAYTIME // ROAD TRIP</span>
+        </div>
 
-      function mountSpotlight() {
-        if (cleanup) {
-          cleanup();
-          cleanup = null;
+        <!-- Centered Celestial Interactive Stage -->
+        <div data-celestial-stage class="relative flex flex-col items-center justify-end">
+          <!-- Clickable Giant Pixel Full Moon / Warm Afternoon Sun -->
+          <button
+            type="button"
+            data-celestial-btn
+            aria-label="点击月亮聆听月光和弦"
+            title="点击天体感受一下 Vol.3《月光》♪"
+            class="group relative mb-[-10px] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+          >
+            <!-- Expanding pulse wave on click -->
+            <span
+              data-celestial-pulse
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-[-12px] rounded-full opacity-0"
+              style="border: 2px solid var(--accent);"
+            />
+
+            <!-- Dark Mode: Giant Crisp Pixel Full Moon (Vol.3 Ch.22 Moonlight) -->
+            <span class="sky-moon relative h-[144px] w-[144px] sm:h-[196px] sm:w-[196px]">
+              <!-- Soft multi-layer breathing moon halo -->
+              <span
+                aria-hidden="true"
+                class="moon-halo-breath pointer-events-none absolute inset-[-28px] rounded-full"
+                style="background: radial-gradient(circle, rgba(247,244,236,0.28) 0%, rgba(165,220,240,0.14) 40%, rgba(184,158,232,0.06) 64%, transparent 76%);"
+              />
+              <svg
+                viewBox="0 0 32 32"
+                shape-rendering="crispEdges"
+                class="relative z-10 block h-full w-full drop-shadow-[0_0_22px_rgba(247,244,236,0.26)] transition-transform duration-300 group-hover:scale-[1.03]"
+                aria-hidden="true"
+              >
+                <!-- Pixel circle outer rim -->
+                <rect x="11" y="1" width="10" height="1" fill="#f7f4ec" />
+                <rect x="8" y="2" width="16" height="1" fill="#f7f4ec" />
+                <rect x="6" y="3" width="20" height="1" fill="#f7f4ec" />
+                <rect x="5" y="4" width="22" height="1" fill="#f7f4ec" />
+                <rect x="4" y="5" width="24" height="1" fill="#f7f4ec" />
+                <rect x="3" y="6" width="26" height="2" fill="#f7f4ec" />
+                <rect x="2" y="8" width="28" height="3" fill="#f7f4ec" />
+                <rect x="1" y="11" width="30" height="10" fill="#f7f4ec" />
+                <rect x="2" y="21" width="28" height="3" fill="#f7f4ec" />
+                <rect x="3" y="24" width="26" height="2" fill="#f7f4ec" />
+                <rect x="4" y="26" width="24" height="1" fill="#f7f4ec" />
+                <rect x="5" y="27" width="22" height="1" fill="#f7f4ec" />
+                <rect x="6" y="28" width="20" height="1" fill="#f7f4ec" />
+                <rect x="8" y="29" width="16" height="1" fill="#f7f4ec" />
+                <rect x="11" y="30" width="10" height="1" fill="#f7f4ec" />
+
+                <!-- Soft lunar maria shading (#d5d7e4 & #b7bcd1) -->
+                <rect x="8" y="7" width="5" height="3" fill="#d5d7e4" />
+                <rect x="6" y="10" width="6" height="4" fill="#d5d7e4" />
+                <rect x="9" y="9" width="3" height="3" fill="#b7bcd1" />
+                <rect x="16" y="8" width="6" height="4" fill="#d5d7e4" />
+                <rect x="18" y="10" width="4" height="3" fill="#b7bcd1" />
+                <rect x="14" y="14" width="7" height="5" fill="#d5d7e4" />
+                <rect x="16" y="16" width="4" height="3" fill="#b7bcd1" />
+                <rect x="6" y="18" width="5" height="4" fill="#d5d7e4" />
+                <rect x="7" y="19" width="3" height="2" fill="#b7bcd1" />
+                <rect x="22" y="15" width="4" height="4" fill="#d5d7e4" />
+                <rect x="21" y="21" width="5" height="3" fill="#d5d7e4" />
+                <rect x="22" y="22" width="3" height="2" fill="#b7bcd1" />
+                <rect x="11" y="24" width="6" height="3" fill="#d5d7e4" />
+                <rect x="13" y="25" width="3" height="2" fill="#b7bcd1" />
+
+                <!-- Subtle upper-left silver highlight crescent -->
+                <rect x="10" y="3" width="6" height="1" fill="#ffffff" />
+                <rect x="6" y="5" width="4" height="1" fill="#ffffff" />
+                <rect x="4" y="7" width="2" height="3" fill="#ffffff" />
+
+                <!-- Wispy pale cloud brushing moon edge -->
+                <rect x="0" y="16" width="8" height="1" fill="#b8bed8" opacity="0.32" />
+                <rect x="2" y="17" width="11" height="1" fill="#b8bed8" opacity="0.22" />
+                <rect x="22" y="11" width="9" height="1" fill="#b8bed8" opacity="0.26" />
+                <rect x="24" y="12" width="6" height="1" fill="#b8bed8" opacity="0.2" />
+              </svg>
+            </span>
+
+            <!-- Light Mode: Giant Radiant Warm Golden Pixel Sun with 8 crisp rays -->
+            <span class="sky-sun relative h-[144px] w-[144px] sm:h-[196px] sm:w-[196px]">
+              <span
+                aria-hidden="true"
+                class="moon-halo-breath pointer-events-none absolute inset-[-28px] rounded-full"
+                style="background: radial-gradient(circle, rgba(251,191,82,0.48) 0%, rgba(245,158,61,0.22) 42%, rgba(253,224,141,0.08) 68%, transparent 78%);"
+              />
+              <svg
+                viewBox="0 0 32 32"
+                shape-rendering="crispEdges"
+                class="relative z-10 block h-full w-full drop-shadow-[0_0_18px_rgba(245,158,61,0.32)] transition-transform duration-300 group-hover:scale-[1.03]"
+                aria-hidden="true"
+              >
+                <!-- 8 Crisp pulsing pixel sun rays -->
+                <g class="sun-ray-pulse" fill="#f59e3d">
+                  <!-- Top & Bottom -->
+                  <rect x="15" y="0" width="2" height="4" />
+                  <rect x="15" y="28" width="2" height="4" />
+                  <!-- Left & Right -->
+                  <rect x="0" y="15" width="4" height="2" />
+                  <rect x="28" y="15" width="4" height="2" />
+                  <!-- 4 Diagonal rays -->
+                  <rect x="4" y="4" width="2" height="2" />
+                  <rect x="6" y="6" width="2" height="2" fill="#fbbf52" />
+                  <rect x="26" y="4" width="2" height="2" />
+                  <rect x="24" y="6" width="2" height="2" fill="#fbbf52" />
+                  <rect x="4" y="26" width="2" height="2" />
+                  <rect x="6" y="24" width="2" height="2" fill="#fbbf52" />
+                  <rect x="26" y="26" width="2" height="2" />
+                  <rect x="24" y="24" width="2" height="2" fill="#fbbf52" />
+                </g>
+                <!-- Sun disc: warm orange rim -> amber mid -> golden core -->
+                <rect x="12" y="6" width="8" height="1" fill="#f59e3d" />
+                <rect x="10" y="7" width="12" height="1" fill="#f59e3d" />
+                <rect x="8" y="8" width="16" height="2" fill="#fbbf52" />
+                <rect x="7" y="10" width="18" height="2" fill="#fbbf52" />
+                <rect x="6" y="12" width="20" height="8" fill="#fbbf52" />
+                <rect x="7" y="20" width="18" height="2" fill="#fbbf52" />
+                <rect x="8" y="22" width="16" height="2" fill="#fbbf52" />
+                <rect x="10" y="24" width="12" height="1" fill="#f59e3d" />
+                <rect x="12" y="25" width="8" height="1" fill="#f59e3d" />
+                <!-- Inner bright sunlit core -->
+                <rect x="10" y="9" width="12" height="2" fill="#fde08d" />
+                <rect x="9" y="11" width="14" height="10" fill="#fde08d" />
+                <rect x="11" y="12" width="10" height="6" fill="#fff5cc" />
+                <!-- Subtle soft outline puffs along edge -->
+                <rect x="1" y="20" width="8" height="1.5" fill="#fffdf9" opacity="0.72" />
+                <rect x="23" y="11" width="8" height="1.5" fill="#fffdf9" opacity="0.72" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Minimal Concrete Rooftop Silhouette + Pure 2D 4-Frame Pixel Dance -->
+          <svg
+            viewBox="0 0 420 44"
+            shape-rendering="crispEdges"
+            class="pointer-events-none relative z-20 block h-10 w-[300px] sm:h-11 sm:w-[420px]"
+            aria-hidden="true"
+          >
+            <!-- Concrete rooftop parapet edge -->
+            <rect x="0" y="36" width="420" height="8" fill="var(--border-strong)" />
+            <rect x="0" y="35" width="420" height="1" fill="var(--text-muted)" opacity="0.5" />
+            <!-- Rooftop guardrail posts -->
+            <rect x="34" y="26" width="42" height="1" fill="var(--border-strong)" opacity="0.7" />
+            <rect x="36" y="27" width="1.5" height="9" fill="var(--border-strong)" opacity="0.7" />
+            <rect x="74" y="27" width="1.5" height="9" fill="var(--border-strong)" opacity="0.7" />
+            <rect x="344" y="26" width="42" height="1" fill="var(--border-strong)" opacity="0.7" />
+            <rect x="346" y="27" width="1.5" height="9" fill="var(--border-strong)" opacity="0.7" />
+            <rect x="384" y="27" width="1.5" height="9" fill="var(--border-strong)" opacity="0.7" />
+
+            <!-- Dark Mode Scene: Chito & Yuuri sitting shoulder-to-shoulder, swaying together while watching the moon -->
+            <g class="sky-moon">
+              <g class="tipsy-sway">
+                <!-- Chito (left, shifted +5px to lean closely against Yuuri) -->
+                <g transform="translate(5, 0)">
+                  <!-- Left hand resting outward holding green beer bottle -->
+                  <rect x="187" y="21" width="1.5" height="2" fill="#4a8b68" />
+                  <rect x="186" y="23" width="3.5" height="5" fill="#4a8b68" />
+                  <rect x="186" y="25" width="3.5" height="1.4" fill="#e9e2d0" />
+                  <rect x="186.5" y="23.5" width="1" height="1.5" fill="#98e0b7" />
+                  <rect x="189.5" y="25.5" width="4" height="2" fill="#556159" />
+                  <rect x="188.5" y="25" width="2" height="1.6" fill="#f2e4d5" opacity="0.85" />
+
+                  <!-- Olive steel helmet (back view with bright silver moonlight rim on top) -->
+                  <rect x="195.5" y="15" width="7" height="1" fill="#d8ede2" />
+                  <rect x="194.5" y="16" width="9" height="2" fill="#5d7863" />
+                  <rect x="193.5" y="18" width="11" height="2" fill="#465c4b" />
+                  <rect x="195" y="17" width="3" height="1" fill="#98c1a9" opacity="0.85" />
+
+                  <!-- Back of black hair draped over collar -->
+                  <rect x="194.5" y="20" width="9" height="5" fill="#1f2230" />
+                  <rect x="196" y="20.5" width="2" height="3" fill="#30354a" />
+                  <rect x="200.5" y="21" width="1.5" height="2.5" fill="#30354a" />
+                  <rect x="194" y="23" width="1.5" height="2.5" fill="#1f2230" />
+                  <rect x="202.5" y="23" width="1.5" height="2.5" fill="#1f2230" />
+
+                  <!-- Winter coat back & collar -->
+                  <rect x="194" y="24.5" width="10" height="1.2" fill="#6a786e" />
+                  <rect x="193.5" y="25.7" width="11" height="7.3" fill="#556159" />
+                  <rect x="193.5" y="30.5" width="11" height="2.5" fill="#3d4740" />
+                  <rect x="198.5" y="25.7" width="1" height="7" fill="#3d4740" opacity="0.7" />
+                  <rect x="194.5" y="25.7" width="3" height="0.8" fill="#8ea195" opacity="0.7" />
+
+                  <!-- Seated tucked base & boots resting on concrete parapet -->
+                  <rect x="192.5" y="32.5" width="13" height="2.8" fill="#232533" />
+                  <rect x="192" y="34" width="3" height="2" fill="#181a24" />
+                  <rect x="203" y="34" width="3" height="2" fill="#181a24" />
+                </g>
+
+                <!-- Yuuri (right, shifted -6px to sit right against Chito's shoulder) -->
+                <g transform="translate(-6, 0)">
+                  <!-- Right arm raised slightly holding green beer bottle to toast the moon -->
+                  <rect x="229.5" y="13.5" width="1.5" height="2" fill="#4a8b68" />
+                  <rect x="228.5" y="15.5" width="3.5" height="5" fill="#4a8b68" />
+                  <rect x="228.5" y="17.5" width="3.5" height="1.4" fill="#e9e2d0" />
+                  <rect x="229" y="16" width="1" height="1.5" fill="#98e0b7" />
+                  <rect x="226.5" y="19.5" width="3.5" height="2" fill="#6f8072" />
+                  <rect x="228.5" y="18.8" width="2" height="1.6" fill="#f2e4d5" opacity="0.85" />
+
+                  <!-- Olive steel helmet (back view with silver moonlight rim) -->
+                  <rect x="217" y="13.5" width="7" height="1" fill="#d8ede2" />
+                  <rect x="216" y="14.5" width="9" height="2" fill="#5d7863" />
+                  <rect x="215" y="16.5" width="11" height="2" fill="#465c4b" />
+                  <rect x="218" y="15.5" width="3" height="1" fill="#98c1a9" opacity="0.85" />
+
+                  <!-- Flowing golden hair back view -->
+                  <rect x="215.5" y="18.5" width="10" height="6.5" fill="#f2cc8f" />
+                  <rect x="216" y="19" width="2.5" height="4.5" fill="#f7dfab" />
+                  <rect x="222.5" y="19" width="2.5" height="5" fill="#d9aa5b" />
+                  <rect x="215" y="21" width="1.5" height="4" fill="#d9aa5b" />
+                  <rect x="224.5" y="21" width="1.5" height="4" fill="#d9aa5b" />
+
+                  <!-- Sage-olive winter coat back & shoulder -->
+                  <rect x="215.5" y="24.2" width="10" height="1.2" fill="#8fa393" />
+                  <rect x="215" y="25.4" width="11" height="7.6" fill="#6f8072" />
+                  <rect x="215" y="30.5" width="11" height="2.5" fill="#526155" />
+                  <rect x="220" y="25.4" width="1" height="7" fill="#526155" opacity="0.65" />
+                  <rect x="219" y="25.4" width="4" height="0.8" fill="#adc2b2" opacity="0.72" />
+
+                  <!-- Seated tucked base & boots resting on concrete parapet -->
+                  <rect x="214" y="32.5" width="13" height="2.8" fill="#232533" />
+                  <rect x="213.5" y="34" width="3" height="2" fill="#181a24" />
+                  <rect x="224.5" y="34" width="3" height="2" fill="#181a24" />
+                </g>
+
+                <!-- Quiet floating music note swaying softly with them -->
+                <text x="206" y="10" font-size="5.5" fill="#f2cc8f" opacity="0.78">♪</text>
+              </g>
+
+              <!-- Scattered empty green bottles & tilted tin can on rooftop ledge -->
+              <rect x="168" y="32" width="2" height="4" fill="#4a8b68" />
+              <rect x="168.5" y="30" width="1" height="2" fill="#4a8b68" />
+              <rect x="246" y="33" width="2" height="3" fill="#4a8b68" />
+              <rect x="251" y="34" width="4" height="2" fill="#9ea6ba" />
+
+              <!-- 3 softly glowing Nuko watching / dancing under moonlight -->
+              <g class="nuko-moon-glow" transform="translate(138,25)">
+                <rect x="2" y="0" width="2" height="4" fill="#f7f4ec" />
+                <rect x="6" y="0" width="2" height="4" fill="#f7f4ec" />
+                <rect x="2" y="4" width="6" height="6" fill="#f7f4ec" />
+                <rect x="3" y="6" width="1" height="1" fill="#141622" />
+                <rect x="6" y="6" width="1" height="1" fill="#141622" />
+              </g>
+              <g class="nuko-moon-glow" style="animation-delay:-1.1s;" transform="translate(264,26)">
+                <rect x="2" y="0" width="2" height="3" fill="#f7f4ec" />
+                <rect x="6" y="0" width="2" height="3" fill="#f7f4ec" />
+                <rect x="2" y="3" width="6" height="6" fill="#f7f4ec" />
+                <rect x="3" y="5" width="1" height="1" fill="#141622" />
+                <rect x="6" y="5" width="1" height="1" fill="#141622" />
+              </g>
+              <g class="nuko-moon-glow" style="animation-delay:-2.2s;" transform="translate(284,27)">
+                <rect x="1.5" y="0" width="1.5" height="3" fill="#e0f7ff" />
+                <rect x="5" y="0" width="1.5" height="3" fill="#e0f7ff" />
+                <rect x="1.5" y="3" width="5" height="5" fill="#e0f7ff" />
+                <rect x="2.5" y="5" width="1" height="1" fill="#141622" />
+                <rect x="4.5" y="5" width="1" height="1" fill="#141622" />
+              </g>
+            </g>
+
+            <!-- Light Mode Scene: Quiet empty rooftop (Chito & Yuuri are driving below!) + basking mushrooms -->
+            <g class="sky-sun">
+              <rect x="164" y="28" width="6" height="2" fill="#8a6449" />
+              <rect x="162" y="30" width="10" height="2" fill="#b08968" />
+              <rect x="166" y="32" width="2" height="4" fill="#f2efe9" />
+              <rect x="242" y="30" width="5" height="1.5" fill="#8a6449" />
+              <rect x="240" y="31.5" width="9" height="1.5" fill="#b08968" />
+              <rect x="243.5" y="33" width="2" height="3" fill="#f2efe9" />
+              <rect x="196" y="33" width="1.5" height="3" fill="var(--shimeji-sage)" />
+              <rect x="199" y="34" width="1.5" height="2" fill="var(--shimeji-sage)" />
+              <rect x="224" y="32.5" width="1.5" height="3.5" fill="var(--shimeji-sage)" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Moonlight / Afternoon Toast Quote -->
+        <div
+          data-celestial-toast
+          role="status"
+          aria-live="polite"
+          class="pointer-events-none absolute bottom-11 left-1/2 z-30 max-w-[92vw] -translate-x-1/2 whitespace-nowrap border-2 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-3 py-1 font-pixel-zh text-xs text-[var(--text-primary)] opacity-0 shadow-[3px_3px_0_rgba(10,11,18,0.45)] transition-all duration-200 translate-y-1"
+        >
+          <span data-celestial-text></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Klotski Bento Container (neatly shifted below the giant moon!) -->
+    <div class="relative z-10 mx-auto max-w-[84rem] px-4 pt-2 pb-6 sm:px-6 sm:pt-3 sm:pb-8 lg:px-8">
+      <KlotskiBento client:load data={klotskiData} />
+
+      {hasExtraRow && (
+        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+          {sortedWriting.length > 0 && (
+            <WritingSeriesCard
+              entries={sortedWriting.slice(0, 2).map((w) => ({
+                id: w.id,
+                title: w.data.title,
+                kind: w.data.kind,
+                series: w.data.series,
+                order: w.data.order,
+              }))}
+            />
+          )}
+          {media.length > 0 && (
+            <MediaWidgetCard items={media.map((m) => m.data)} />
+          )}
+        </div>
+      )}
+    </div>
+
+    <!-- Layer 3 & 4: Full-Width Panoramic Shimeji × GLT × Celeste Horizon + Cruising Kettenkrad -->
+    <div class="relative -mt-12 w-full overflow-hidden">
+      <svg
+        class="pointer-events-none relative z-0 block h-44 w-full opacity-38 sm:h-48"
+        viewBox="0 0 320 48"
+        preserveAspectRatio="none"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+      >
+        <!-- Distant faint Celeste mountain range -->
+        <path
+          d="M0 48 V34 H12 V28 H24 V22 H36 V16 H50 V20 H64 V27 H82 V33 H98 V26 H112 V19 H126 V13 H140 V19 H154 V27 H172 V32 H320 V48 Z"
+          fill="var(--border-strong)"
+          opacity="0.42"
+        />
+        <path d="M36 16 H50 V19 H36 Z M126 13 H140 V16 H126 Z" fill="var(--snow-color)" opacity="0.65" />
+
+        <!-- Top-layer Black Cube Obelisk silhouette on the highest distant peak -->
+        <rect x="130" y="6" width="6" height="7" fill="#0d0e17" opacity="0.88" />
+        <rect x="130" y="6" width="6" height="1" fill="var(--snow-color)" opacity="0.72" />
+
+        <!-- Overpass / suspended viaduct piers on left horizon -->
+        <rect x="0" y="25" width="58" height="2" fill="var(--border-strong)" opacity="0.52" />
+        <rect x="8" y="27" width="3" height="15" fill="var(--border-strong)" opacity="0.45" />
+        <rect x="40" y="27" width="3" height="15" fill="var(--border-strong)" opacity="0.45" />
+
+        <!-- Near silhouette ground & surreal stepped blocks -->
+        <path
+          d="M0 48 V40 H26 V36 H46 V38 H74 V41 H320 V48 Z"
+          fill="var(--border-strong)"
+        />
+
+        <!-- Giant Civilization Relic Stone Head Statue (left-mid ruins) -->
+        <rect x="46" y="21" width="11" height="17" fill="var(--border-strong)" opacity="0.92" />
+        <rect x="48" y="19" width="7" height="2" fill="var(--border-strong)" opacity="0.9" />
+        <!-- Eyes & nose ridge -->
+        <rect x="48" y="26" width="2" height="1.5" fill="var(--bg-canvas)" opacity="0.6" />
+        <rect x="53" y="26" width="2" height="1.5" fill="var(--bg-canvas)" opacity="0.6" />
+        <rect x="51" y="28" width="1" height="3" fill="var(--bg-canvas)" opacity="0.45" />
+        <rect x="49" y="33" width="5" height="1" fill="var(--bg-canvas)" opacity="0.45" />
+        <!-- Snow cap on statue head -->
+        <rect x="48" y="18.5" width="7" height="1" fill="var(--snow-color)" opacity="0.75" />
+
+        <!-- School building + rooftop wire railing + water tower -->
+        <rect x="118" y="25" width="46" height="17" fill="var(--border-strong)" />
+        <rect x="122" y="29" width="4" height="4" fill="var(--celeste-gold)" opacity="0.6" />
+        <rect x="130" y="29" width="4" height="4" fill="var(--bg-canvas)" opacity="0.3" />
+        <rect x="138" y="29" width="4" height="4" fill="var(--celeste-gold)" opacity="0.45" />
+        <rect x="146" y="29" width="4" height="4" fill="var(--bg-canvas)" opacity="0.25" />
+        <rect x="154" y="29" width="4" height="4" fill="var(--celeste-gold)" opacity="0.55" />
+        <rect x="122" y="36" width="4" height="3" fill="var(--bg-canvas)" opacity="0.25" />
+        <rect x="146" y="36" width="4" height="3" fill="var(--celeste-gold)" opacity="0.4" />
+        <!-- Rooftop railing -->
+        <rect x="118" y="21" width="46" height="1" fill="var(--border-strong)" />
+        <rect x="122" y="22" width="1" height="3" fill="var(--border-strong)" />
+        <rect x="132" y="22" width="1" height="3" fill="var(--border-strong)" />
+        <rect x="142" y="22" width="1" height="3" fill="var(--border-strong)" />
+        <rect x="152" y="22" width="1" height="3" fill="var(--border-strong)" />
+        <rect x="162" y="22" width="1" height="3" fill="var(--border-strong)" />
+        <!-- Water tower -->
+        <rect x="126" y="13" width="8" height="7" fill="var(--border-strong)" />
+        <rect x="127" y="20" width="1" height="5" fill="var(--border-strong)" />
+        <rect x="132" y="20" width="1" height="5" fill="var(--border-strong)" />
+
+        <!-- Spiral Elevator Tower / Ruined Staircase Tower (mid-right) -->
+        <rect x="172" y="12" width="10" height="30" fill="var(--border-strong)" opacity="0.72" />
+        <rect x="170" y="11" width="14" height="1.5" fill="var(--border-strong)" />
+        <rect x="173" y="17" width="8" height="1.2" fill="var(--bg-canvas)" opacity="0.5" />
+        <rect x="173" y="23" width="8" height="1.2" fill="var(--bg-canvas)" opacity="0.5" />
+        <rect x="173" y="29" width="8" height="1.2" fill="var(--bg-canvas)" opacity="0.5" />
+        <rect x="173" y="35" width="8" height="1.2" fill="var(--bg-canvas)" opacity="0.5" />
+        <!-- Glowing elevator beacon -->
+        <rect x="176" y="8" width="2" height="3" fill="var(--accent)" opacity="0.75" />
+
+        <!-- Library building (warm window glow) -->
+        <rect x="64" y="29" width="32" height="13" fill="var(--border-strong)" />
+        <rect x="62" y="28" width="36" height="1" fill="var(--border-strong)" />
+        <rect x="68" y="32" width="4" height="5" fill="var(--celeste-gold)" opacity="0.6" />
+        <rect x="76" y="32" width="4" height="5" fill="var(--celeste-gold)" opacity="0.65" />
+        <rect x="84" y="32" width="4" height="5" fill="var(--celeste-gold)" opacity="0.5" />
+
+        <!-- Floating tiny surreal cube above town -->
+        <rect x="206" y="14" width="6" height="6" fill="var(--accent)" opacity="0.5" />
+        <rect x="207" y="15" width="4" height="4" fill="var(--bg-canvas)" opacity="0.4" />
+
+        <!-- Twin Japanese utility poles + sagging wires + perched tiny birds -->
+        <rect x="196" y="10" width="2" height="32" fill="var(--border-strong)" />
+        <rect x="188" y="14" width="18" height="1.2" fill="var(--border-strong)" />
+        <rect x="190" y="18" width="14" height="1.2" fill="var(--border-strong)" />
+        <rect x="278" y="12" width="2" height="30" fill="var(--border-strong)" />
+        <rect x="270" y="16" width="18" height="1.2" fill="var(--border-strong)" />
+        <rect x="272" y="20" width="14" height="1.2" fill="var(--border-strong)" />
+        <path
+          d="M164 25 Q180 28 190 14 M206 14 Q242 29 270 16 M288 16 Q304 26 320 20"
+          stroke="var(--border-strong)"
+          stroke-width="0.9"
+          fill="none"
+        />
+        <!-- Perched birds on power line -->
+        <rect x="228" y="20" width="2" height="2" fill="var(--border-strong)" />
+        <rect x="234" y="21" width="2" height="2" fill="var(--border-strong)" />
+
+        <!-- Streetlamp with soft warm glow -->
+        <rect x="222" y="25" width="1.5" height="17" fill="var(--border-strong)" />
+        <rect x="222" y="25" width="5" height="1.2" fill="var(--border-strong)" />
+        <rect x="226" y="26" width="2" height="2" fill="var(--celeste-gold)" opacity="0.95" />
+        <rect x="224" y="28" width="6" height="4" fill="var(--celeste-gold)" opacity="0.18" />
+
+        <!-- Digging Club (穴掘り部) pit, dirt mound & tilted pixel shovel -->
+        <rect x="242" y="40" width="14" height="4" fill="var(--bg-canvas)" opacity="0.88" />
+        <rect x="244" y="41" width="10" height="4" fill="#0e0f18" opacity="0.65" />
+        <rect x="256" y="38" width="7" height="3" fill="var(--shimeji-brown)" opacity="0.8" />
+        <rect x="258" y="36" width="4" height="2" fill="var(--shimeji-brown)" opacity="0.7" />
+        <!-- Shovel leaning into mound -->
+        <rect x="254" y="32" width="1.2" height="7" fill="var(--snow-color)" />
+        <rect x="252.5" y="31" width="4" height="1.2" fill="var(--border-strong)" />
+
+        <!-- Roadside wild pixel mushrooms -->
+        <rect x="22" y="33" width="5" height="1.5" fill="var(--shimeji-brown)" />
+        <rect x="23.5" y="34.5" width="2" height="3" fill="var(--snow-color)" />
+        <rect x="30" y="35" width="3.5" height="1.2" fill="var(--shimeji-brown)" />
+        <rect x="31" y="36.2" width="1.5" height="2" fill="var(--snow-color)" />
+        <rect x="296" y="37" width="4.5" height="1.5" fill="var(--shimeji-brown)" />
+        <rect x="297.2" y="38.5" width="2" height="2.5" fill="var(--snow-color)" />
+        <rect x="304" y="38" width="3" height="1.2" fill="var(--shimeji-brown)" />
+        <rect x="305" y="39.2" width="1.2" height="1.8" fill="var(--snow-color)" />
+      </svg>
+
+      <!-- Single Unified Pixel Kettenkrad (continuous position: drives in daylight, stops in-place at night!) -->
+      <button
+        type="button"
+        data-kettenkrad-btn
+        aria-label="点击和凯特克拉德互动"
+        title="咔哒咔哒…白天小千和尤莉正在下面开车赶路！"
+        class="pointer-events-auto absolute bottom-2 left-0 z-10 cursor-pointer border-0 bg-transparent p-1 will-change-transform focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        style="transform: translate3d(240px, 0, 0);"
+      >
+        <span data-kettenkrad-inner class="block transition-transform">
+          <svg width="108" height="44" viewBox="0 0 36 15" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- Daytime layer: Chito & Yuuri aboard + cheerful dust puffs -->
+            <g class="sky-sun">
+              <!-- Yuuri (blonde, rear seat) -->
+              <rect x="6" y="2" width="4" height="2" fill="#5d7863" />
+              <rect x="5" y="3" width="6" height="1" fill="#4f6654" />
+              <rect x="6" y="4" width="4" height="2" fill="#f2cc8f" />
+              <rect x="5" y="6" width="5" height="3" fill="#6f8072" />
+              <!-- Chito (black hair, driver) -->
+              <rect x="12" y="1" width="4" height="2" fill="#5d7863" />
+              <rect x="11" y="2" width="6" height="1" fill="#4f6654" />
+              <rect x="12" y="3" width="4" height="2" fill="#232533" />
+              <rect x="13" y="4" width="2" height="1" fill="#f2e4d5" />
+              <rect x="11" y="5" width="5" height="3" fill="#556159" />
+              <!-- Trailing daytime dust puffs -->
+              <rect x="0" y="13" width="2" height="1" fill="#c9c2b5" opacity="0.82" />
+              <rect x="2" y="12" width="1" height="1" fill="#c9c2b5" opacity="0.6" />
+            </g>
+
+            <!-- Shared Kettenkrad chassis (100% pixel-identical across day & night!) -->
+            <!-- Luggage rack / ration box -->
+            <rect x="2" y="6" width="3" height="3" fill="#b08968" />
+            <rect x="2" y="6" width="3" height="1" fill="#d4b499" />
+            <!-- Kettenkrad body -->
+            <rect x="4" y="8" width="16" height="3" fill="#6a7568" />
+            <rect x="16" y="6" width="5" height="2" fill="#7d8a7b" />
+            <rect x="20" y="7" width="3" height="2" fill="#525c51" />
+            <!-- Handlebar -->
+            <rect x="16" y="5" width="1" height="2" fill="#2b2d36" />
+            <!-- Headlight lens -->
+            <rect x="22" y="7" width="1.5" height="2" fill="#cfc9be" />
+            <!-- Caterpillar treads & road wheels -->
+            <rect x="4" y="11" width="12" height="3" fill="#2b2d36" />
+            <rect x="5" y="12" width="2" height="2" fill="#555a66" />
+            <rect x="9" y="12" width="2" height="2" fill="#555a66" />
+            <rect x="13" y="12" width="2" height="2" fill="#555a66" />
+            <!-- Front motorcycle wheel -->
+            <rect x="19" y="10" width="4" height="4" fill="#2b2d36" />
+            <rect x="20" y="11" width="2" height="2" fill="#7d8a7b" />
+
+            <!-- Nighttime layer: Empty seat + gentle snow dusting (parked right where it stopped!) -->
+            <g class="sky-moon">
+              <rect x="6" y="7" width="6" height="1" fill="#3a3f3a" />
+              <rect x="2" y="5" width="3" height="1" fill="#e9ecf2" opacity="0.86" />
+              <rect x="7" y="6.3" width="4" height="0.8" fill="#e9ecf2" opacity="0.82" />
+              <rect x="17" y="5.3" width="4" height="0.8" fill="#e9ecf2" opacity="0.86" />
+              <rect x="5" y="10.8" width="10" height="0.7" fill="#e9ecf2" opacity="0.56" />
+              <rect x="22" y="7" width="1.5" height="2" fill="#525766" />
+            </g>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Floating Dialogue Toast for Kettenkrad -->
+      <div
+        data-kettenkrad-toast
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none absolute bottom-14 left-1/2 z-20 max-w-[92vw] -translate-x-1/2 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-pixel-zh text-xs text-[var(--text-primary)] opacity-0 shadow-[4px_4px_0_rgba(10,11,18,0.45)] transition-all duration-200 translate-y-1"
+      >
+        <span data-kettenkrad-text></span>
+      </div>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const QUOTES = [
+          '小千：「再撑一下，前面好像有废墟图书馆。」 尤莉：「肚子饿了啦…」',
+          '「和绝望好好相处吧。」',
+          '「这台履带车今天也很努力呢。」',
+          '「等到晚上的时候，我们爬到天台上去看月亮吧！」',
+          '「找到半块口粮和一本数论笔记！」',
+          '「咔哒咔哒……雪地里留下了两条履带印。」',
+        ];
+        const PARKED_QUOTE = '「履带车停在这里休息了——小千和尤莉正坐在上面拿着酒瓶看月亮呢。」';
+        let idx = 0;
+        let hideTimer = 0;
+        let rafId = 0;
+        let lastTime = 0;
+        let paused = false;
+        let audioCtx = null;
+
+        function getPosX() {
+          const w = /** @type {any} */ (window);
+          if (typeof w.__kettenkradPosX !== 'number' || Number.isNaN(w.__kettenkradPosX)) {
+            w.__kettenkradPosX = Math.max(48, Math.min(window.innerWidth * 0.24, 340));
+          }
+          return w.__kettenkradPosX;
         }
 
-        const grid = document.querySelector('[data-spotlight-grid]');
-        if (!grid) return;
+        function setPosX(val) {
+          /** @type {any} */ (window).__kettenkradPosX = val;
+        }
 
-        const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!supportsFinePointer || prefersReduced) return;
+        function playHonk() {
+          try {
+            const Ctx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = audioCtx || new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            [293.66, 392.0].forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.08);
+              gain.gain.setValueAtTime(0.04, now + i * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.12);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.08);
+              osc.stop(now + i * 0.08 + 0.14);
+            });
+          } catch (_) {}
+        }
 
-        const cards = Array.from(grid.querySelectorAll('.spotlight-card'));
-        if (!cards.length) return;
-
-        let rafId = 0;
-        let lastX = 0;
-        let lastY = 0;
-
-        const update = () => {
-          rafId = 0;
-          for (let i = 0; i < cards.length; i++) {
-            const card = cards[i];
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mouse-x', `${lastX - rect.left}px`);
-            card.style.setProperty('--mouse-y', `${lastY - rect.top}px`);
+        function cleanup() {
+          if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = 0;
           }
-        };
-
-        const onPointerMove = (e) => {
-          lastX = e.clientX;
-          lastY = e.clientY;
-          if (!rafId) {
-            rafId = window.requestAnimationFrame(update);
-          }
-        };
-
-        grid.addEventListener('pointermove', onPointerMove, { passive: true });
-        cleanup = () => {
-          grid.removeEventListener('pointermove', onPointerMove);
           if (rafId) {
-            window.cancelAnimationFrame(rafId);
+            cancelAnimationFrame(rafId);
             rafId = 0;
           }
-        };
-      }
+          lastTime = 0;
+        }
 
-      if (!window.__spotlightLifecycleBound) {
-        window.__spotlightLifecycleBound = true;
-        document.addEventListener('astro:page-load', mountSpotlight);
-        document.addEventListener('astro:before-swap', () => {
-          if (cleanup) {
-            cleanup();
-            cleanup = null;
+        function showToast(toast, text, message) {
+          text.textContent = message;
+          toast.classList.remove('opacity-0', 'translate-y-1');
+          toast.classList.add('opacity-100', 'translate-y-0');
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = window.setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-1');
+            toast.classList.remove('opacity-100', 'translate-y-0');
+          }, 3500);
+        }
+
+        function syncLabels(btn) {
+          if (!btn) return;
+          const isLight = document.documentElement.dataset.theme === 'light';
+          btn.setAttribute(
+            'title',
+            isLight
+              ? '咔哒咔哒…白天小千和尤莉正在下面开车赶路！'
+              : '履带车停在这里休息了，两人正坐在上面拿着酒瓶看月亮…'
+          );
+          btn.setAttribute(
+            'aria-label',
+            isLight ? '点击和正在开车的千与尤打招呼' : '点击查看停在路边的凯特克拉德'
+          );
+        }
+
+        function bindKettenkrad() {
+          cleanup();
+          const btn = /** @type {HTMLElement | null} */ (document.querySelector('[data-kettenkrad-btn]'));
+          const inner = /** @type {HTMLElement | null} */ (document.querySelector('[data-kettenkrad-inner]'));
+          const toast = document.querySelector('[data-kettenkrad-toast]');
+          const text = document.querySelector('[data-kettenkrad-text]');
+          if (!btn || !inner || !toast || !text) return;
+
+          const applyPos = (x) => {
+            btn.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+          };
+
+          applyPos(getPosX());
+          syncLabels(btn);
+
+          btn.onmouseenter = () => {
+            paused = true;
+          };
+          btn.onmouseleave = () => {
+            paused = false;
+          };
+          btn.onfocus = () => {
+            paused = true;
+          };
+          btn.onblur = () => {
+            paused = false;
+          };
+
+          btn.onclick = () => {
+            playHonk();
+            inner.classList.remove('glt-kettenkrad-hop');
+            void inner.offsetWidth;
+            inner.classList.add('glt-kettenkrad-hop');
+            const isLight = document.documentElement.dataset.theme === 'light';
+            if (isLight) {
+              showToast(toast, text, QUOTES[idx % QUOTES.length]);
+              idx += 1;
+            } else {
+              showToast(toast, text, PARKED_QUOTE);
+            }
+          };
+
+          const reduced = (() => {
+            try {
+              return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (_) {
+              return false;
+            }
+          })();
+
+          const tick = (now) => {
+            if (!lastTime) lastTime = now;
+            const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+            lastTime = now;
+
+            const isLight = document.documentElement.dataset.theme === 'light';
+            if (isLight && !paused && !reduced) {
+              let x = getPosX() + 36 * dt;
+              if (x > window.innerWidth + 110) x = -120;
+              setPosX(x);
+              applyPos(x);
+            }
+            rafId = requestAnimationFrame(tick);
+          };
+
+          rafId = requestAnimationFrame(tick);
+        }
+
+        if (!window.__kettenkradBound) {
+          window.__kettenkradBound = true;
+          document.addEventListener('astro:page-load', bindKettenkrad);
+          document.addEventListener('astro:before-swap', cleanup);
+          window.addEventListener('theme-changed', () => {
+            const btn = document.querySelector('[data-kettenkrad-btn]');
+            syncLabels(btn);
+          });
+        }
+        bindKettenkrad();
+      })();
+    </script>
+
+    <!-- Vol.3 Moonlight Stage Interaction & Theme Change Rise Link -->
+    <script is:inline>
+      (function () {
+        const MOON_QUOTES = [
+          '「月光好亮啊，小千…嗝♪」—— Vol.3《月光》',
+          '「喝醉了并肩坐在天台看月亮，废墟也很安静。」',
+          '「只要有月光和一点点酒，废墟也像节日一样。」',
+        ];
+        const SUN_QUOTES = [
+          '「天气真好！小千和尤莉正在下面开着履带车赶路呢。」',
+          '「白天沿着高架路往前开，晚上再去天台看月亮。」',
+        ];
+        let moonIdx = 0;
+        let sunIdx = 0;
+        let hideTimer = 0;
+        let audioCtx = null;
+
+        function playChord(isLight) {
+          try {
+            const Ctx = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = audioCtx || new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+            // Bright afternoon C major vs ethereal moonlight E5 - B5 - F#6
+            const notes = isLight ? [523.25, 659.25, 783.99] : [659.25, 987.77, 1479.98];
+            notes.forEach((freq, i) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = isLight ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(freq, now + i * 0.09);
+              gain.gain.setValueAtTime(0.036, now + i * 0.09);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.65);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.09);
+              osc.stop(now + i * 0.09 + 0.7);
+            });
+          } catch (_) {}
+        }
+
+        function syncCelestialLabels() {
+          const btn = document.querySelector('[data-celestial-btn]');
+          if (!btn) return;
+          const isLight = document.documentElement.dataset.theme === 'light';
+          btn.setAttribute('title', isLight ? '点击太阳听听午后晴空和弦' : '点击满月重温 Vol.3《月光》♪');
+          btn.setAttribute('aria-label', isLight ? '点击太阳播放午后晴空和弦' : '点击满月聆听月光和弦');
+        }
+
+        function triggerStageRise() {
+          syncCelestialLabels();
+          const stage = document.querySelector('[data-celestial-stage]');
+          if (!stage) return;
+          stage.classList.remove('celestial-rise');
+          void /** @type {HTMLElement} */ (stage).offsetWidth;
+          stage.classList.add('celestial-rise');
+        }
+
+        function cleanupCelestial() {
+          if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = 0;
           }
-        });
-      }
+        }
 
-      mountSpotlight();
-    })();
-  </script>
+        function bindCelestial() {
+          cleanupCelestial();
+          syncCelestialLabels();
+          const btn = document.querySelector('[data-celestial-btn]');
+          const pulse = document.querySelector('[data-celestial-pulse]');
+          const toast = document.querySelector('[data-celestial-toast]');
+          const text = document.querySelector('[data-celestial-text]');
+          if (!btn || !toast || !text) return;
+
+          btn.onclick = () => {
+            const isLight = document.documentElement.dataset.theme === 'light';
+            playChord(isLight);
+            if (pulse) {
+              pulse.classList.remove('moon-halo-pulse');
+              void /** @type {HTMLElement} */ (pulse).offsetWidth;
+              pulse.classList.add('moon-halo-pulse');
+            }
+            if (isLight) {
+              text.textContent = SUN_QUOTES[sunIdx % SUN_QUOTES.length];
+              sunIdx += 1;
+            } else {
+              text.textContent = MOON_QUOTES[moonIdx % MOON_QUOTES.length];
+              moonIdx += 1;
+            }
+            toast.classList.remove('opacity-0', 'translate-y-1');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            cleanupCelestial();
+            hideTimer = window.setTimeout(() => {
+              toast.classList.add('opacity-0', 'translate-y-1');
+              toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+          };
+        }
+
+        if (!window.__celestialBound) {
+          window.__celestialBound = true;
+          document.addEventListener('astro:page-load', bindCelestial);
+          document.addEventListener('astro:before-swap', cleanupCelestial);
+          window.addEventListener('theme-changed', triggerStageRise);
+        }
+        bindCelestial();
+      })();
+    </script>
+  </div>
 </BaseLayout>

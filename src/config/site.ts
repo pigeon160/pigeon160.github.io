@@ -24,7 +24,7 @@ export const SITE: SiteConfig = {
   repoUrl: 'https://github.com/pigeon160/pigeon160.github.io',
   locale: 'zh-CN',
   social: {
-    github: '',
+    github: 'https://github.com/pigeon160',
     email: '',
   },
 };

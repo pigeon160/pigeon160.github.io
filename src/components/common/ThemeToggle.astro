@@ -11,13 +11,13 @@ const { compact = false } = Astro.props;
   aria-label="切换明暗主题"
   title="切换明暗主题"
   class:list={[
-    'kinetic-btn inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)] cursor-pointer',
+    'pixel-btn inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap text-[var(--text-primary)] cursor-pointer',
     compact ? 'h-8 px-2.5 text-xs' : 'h-9 px-3 text-sm',
   ]}
 >
   <svg
     data-theme-icon-sun
-    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--warning)]"
+    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--warning)] transition-transform duration-300"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -38,7 +38,7 @@ const { compact = false } = Astro.props;
   </svg>
   <svg
     data-theme-icon-moon
-    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+    class="hidden h-3.5 w-3.5 shrink-0 text-[var(--accent)] transition-transform duration-300"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -66,6 +66,29 @@ const { compact = false } = Astro.props;
       });
     }
 
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (_) {}
+      syncThemeButtons();
+      window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme: next } }));
+    }
+
+    function spinIcon(btn) {
+      const icon = btn.querySelector('svg:not(.hidden)');
+      if (!icon) return;
+      try {
+        icon.animate(
+          [
+            { transform: 'rotate(-70deg) scale(0.75)' },
+            { transform: 'rotate(0deg) scale(1)' },
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+        );
+      } catch (_) {}
+    }
+
     function bindThemeToggles() {
       syncThemeButtons();
       document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
@@ -74,11 +97,72 @@ const { compact = false } = Astro.props;
         btn.addEventListener('click', () => {
           const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
           const next = current === 'dark' ? 'light' : 'dark';
-          document.documentElement.dataset.theme = next;
-          try {
-            localStorage.setItem('theme', next);
-          } catch (_) {}
-          syncThemeButtons();
+          const reduced = (() => {
+            try {
+              return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (_) {
+              return false;
+            }
+          })();
+
+          const rect = btn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          const startVT = /** @type {any} */ (document).startViewTransition;
+          if (typeof startVT === 'function' && !reduced) {
+            const root = document.documentElement;
+            root.classList.add('theme-transitioning');
+            const transition = startVT.call(document, () => {
+              applyTheme(next);
+            });
+            if (transition && transition.ready) {
+              transition.ready
+                .then(() => {
+                  try {
+                    root.animate(
+                      {
+                        clipPath: [
+                          `circle(0px at ${x}px ${y}px)`,
+                          `circle(${endRadius}px at ${x}px ${y}px)`,
+                        ],
+                      },
+                      {
+                        duration: 540,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        pseudoElement: '::view-transition-new(root)',
+                      }
+                    );
+                  } catch (_) {}
+                })
+                .catch(() => {});
+            }
+            if (transition && transition.finished) {
+              transition.finished
+                .finally(() => {
+                  root.classList.remove('theme-transitioning');
+                });
+            } else {
+              window.setTimeout(() => root.classList.remove('theme-transitioning'), 600);
+            }
+            spinIcon(btn);
+            return;
+          }
+
+          if (!reduced) {
+            document.documentElement.classList.add('theme-fallback-fade');
+            applyTheme(next);
+            window.setTimeout(() => {
+              document.documentElement.classList.remove('theme-fallback-fade');
+            }, 380);
+          } else {
+            applyTheme(next);
+          }
+          spinIcon(btn);
         });
       });
     }

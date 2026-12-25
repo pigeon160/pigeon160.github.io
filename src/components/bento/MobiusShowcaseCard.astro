@@ -1,0 +1,78 @@
+---
+const tiers = [
+  { label: '基础莫反', count: '11', pct: '92%', color: 'bg-[var(--accent)]' },
+  { label: '省选进阶', count: '04', pct: '65%', color: 'bg-[var(--accent-secondary)]' },
+  { label: '杜教筛 10¹⁰', count: '07', pct: '78%', color: 'bg-[var(--signal)]' },
+  { label: '连乘进阶', count: '06', pct: '72%', color: 'bg-[var(--success)]' },
+];
+---
+
+<section class="surface-card spotlight-card pixel-corner flex flex-col justify-between p-6 lg:col-span-6">
+  <div>
+    <div class="bento-index">
+      <div class="flex items-center gap-2">
+        <span class="pixel-dot bg-[var(--signal)]" aria-hidden="true" />
+        <span>03 // MOBIUS LAB</span>
+      </div>
+      <!-- Tiny pixel sigma icon -->
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 8 8"
+        shape-rendering="crispEdges"
+        aria-hidden="true"
+        class="text-[var(--accent)]"
+      >
+        <rect x="1" y="0" width="6" height="1" fill="currentColor" />
+        <rect x="1" y="1" width="1" height="1" fill="currentColor" />
+        <rect x="2" y="2" width="1" height="1" fill="currentColor" />
+        <rect x="3" y="3" width="1" height="2" fill="currentColor" />
+        <rect x="2" y="5" width="1" height="1" fill="currentColor" />
+        <rect x="1" y="6" width="1" height="1" fill="currentColor" />
+        <rect x="1" y="7" width="6" height="1" fill="currentColor" />
+        <rect x="6" y="1" width="1" height="1" fill="var(--signal)" />
+        <rect x="6" y="6" width="1" height="1" fill="var(--signal)" />
+      </svg>
+    </div>
+
+    <h2 class="mt-4 text-xl font-bold tracking-tight text-[var(--text-primary)]">
+      Mobius Tactics · 莫反推柿子实验室
+    </h2>
+    <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+      交互式推导 OI / 省选经典数论和式与连乘，每一步均经过双模数值 Oracle 实时验算，通关即可导出 Markdown 推导链与 C++20 蓝图。
+    </p>
+
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      <span class="pixel-tag">28 关 OI 题单</span>
+      <span class="pixel-tag">18 战术卡</span>
+      <span class="pixel-tag">双模 Oracle</span>
+      <span class="pixel-tag">C++20 蓝图</span>
+    </div>
+
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      {tiers.map((t) => (
+        <div class="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 px-2.5 py-2">
+          <div class="flex items-center justify-between font-mono text-[10.5px]">
+            <span class="text-[var(--text-secondary)]">{t.label}</span>
+            <span class="tabular-nums text-[var(--text-muted)]">{t.count} 关</span>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-[1px] bg-[var(--bg-surface-elevated)]">
+            <div class:list={['h-full', t.color]} style={`width:${t.pct}`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="mt-5 flex items-center justify-between gap-3 border-t-[1.5px] border-[var(--border-subtle)] pt-3.5">
+    <span class="font-mono text-[11px] text-[var(--text-muted)]">SPNF v2 交互内核</span>
+    <a
+      href="/lab/mobius-tactics"
+      class="pixel-btn bg-[var(--accent)]! border-[var(--accent)]! px-3.5 py-1.5 font-mono text-xs font-semibold text-[#06101b]! dark:text-[#06101b]! hover:opacity-90"
+      style="color: var(--bg-canvas);"
+    >
+      <span>进入推演</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>

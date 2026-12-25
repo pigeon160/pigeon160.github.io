@@ -1,0 +1,81 @@
+---
+interface Props {
+  counts: {
+    notes: number;
+    projects: number;
+    lab: number;
+    writing: number;
+    garden: number;
+  };
+}
+
+const { counts } = Astro.props;
+
+const channels = [
+  { href: '/notes', label: '技术笔记', count: counts.notes, dot: 'bg-[var(--accent)]' },
+  { href: '/projects', label: '开源项目', count: counts.projects, dot: 'bg-[var(--success)]' },
+  { href: '/lab', label: '交互实验', count: counts.lab, dot: 'bg-[var(--signal)]' },
+  { href: '/writing', label: '随笔连载', count: counts.writing, dot: 'bg-[var(--accent-secondary)]' },
+  { href: '/garden', label: '数字花园', count: counts.garden, dot: 'bg-[var(--warning)]' },
+];
+---
+
+<section class="surface-card spotlight-card flex flex-col justify-between p-5 lg:col-span-3">
+  <div>
+    <div class="bento-index">
+      <div class="flex items-center gap-2">
+        <span class="pixel-dot bg-[var(--accent-secondary)]" aria-hidden="true" />
+        <span>06 // DECK</span>
+      </div>
+      <span class="bento-crosshair" aria-hidden="true">+</span>
+    </div>
+
+    <ul class="mt-4 space-y-1.5 font-mono text-xs tabular-nums">
+      {channels.map((ch) => (
+        <li>
+          <a
+            href={ch.href}
+            class="group flex items-center justify-between rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-3 py-2 transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-surface-hover)]"
+          >
+            <span class="flex items-center gap-2 font-sans text-[12.5px] font-medium text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors">
+              <span
+                class:list={[
+                  'pixel-dot',
+                  ch.count > 0 ? ch.dot : 'bg-[var(--border-strong)]',
+                ]}
+                style="width:6px;height:6px;"
+                aria-hidden="true"
+              />
+              {ch.label}
+            </span>
+            <span
+              class:list={[
+                'text-[11px]',
+                ch.count > 0 ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)] opacity-55',
+              ]}
+            >
+              {String(ch.count).padStart(2, '0')}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <button
+    type="button"
+    data-search-open
+    class="pixel-btn mt-4 w-full justify-between px-3 py-2 font-mono text-[11px] cursor-pointer"
+  >
+    <span class="flex items-center gap-1.5">
+      <svg class="h-3.5 w-3.5 text-[var(--accent)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.8-3.8" />
+      </svg>
+      <span>全站检索</span>
+    </span>
+    <kbd class="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
+      ⌘K
+    </kbd>
+  </button>
+</section>

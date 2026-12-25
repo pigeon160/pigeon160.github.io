@@ -1,0 +1,346 @@
+---
+// Persistent global pixel-styled music player (survives Astro View Transitions via transition:persist)
+const TRACK = {
+  title: '奏 (かなで)',
+  artist: '雨宮天',
+  src: '/audio/kanade.mp3',
+};
+---
+
+<div
+  id="global-music-player"
+  transition:persist="global-music-player"
+  data-music-player
+  class="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)]"
+>
+  <audio
+    data-music-audio
+    src={TRACK.src}
+    preload="metadata"
+    loop
+  ></audio>
+
+  <!-- Expanded mini console panel -->
+  <div
+    data-music-panel
+    class="surface-card mb-2 hidden w-[272px] max-w-[calc(100vw-2rem)] p-3 text-xs"
+  >
+    <div class="flex items-start justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+      <div class="min-w-0">
+        <div class="font-pixel text-[8px] tracking-wider text-[var(--accent)]">
+          NOW PLAYING
+        </div>
+        <div class="mt-0.5 truncate font-pixel-zh text-sm text-[var(--text-primary)]">
+          {TRACK.title}
+        </div>
+        <div class="truncate font-mono text-[10.5px] text-[var(--text-muted)]">
+          {TRACK.artist}
+        </div>
+      </div>
+      <button
+        type="button"
+        data-music-collapse
+        aria-label="收起音乐面板"
+        title="收起面板"
+        class="pixel-btn h-6 w-6 shrink-0 cursor-pointer font-mono text-[10px]"
+      >
+        ▼
+      </button>
+    </div>
+
+    <!-- Clickable / draggable progress bar -->
+    <div class="mt-2.5">
+      <input
+        type="range"
+        data-music-seek
+        min="0"
+        max="1000"
+        value="0"
+        aria-label="播放进度"
+        class="h-2 w-full cursor-pointer appearance-none border border-[var(--border-strong)] bg-[var(--bg-canvas)] accent-[var(--accent)]"
+      />
+      <div class="mt-1 flex items-center justify-between font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+        <span data-music-current>00:00</span>
+        <span data-music-duration>--:--</span>
+      </div>
+    </div>
+
+    <!-- Controls row -->
+    <div class="mt-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-music-toggle
+          aria-label="播放或暂停音乐"
+          class="pixel-btn h-7 cursor-pointer px-2.5 font-mono text-[11px] font-semibold"
+        >
+          <span data-music-play-label>▶ 播放</span>
+        </button>
+        <button
+          type="button"
+          data-music-loop
+          aria-pressed="true"
+          title="切换单曲循环"
+          class="pixel-btn h-7 cursor-pointer px-2 font-pixel text-[8.5px]"
+        >
+          LOOP
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-music-mute
+          aria-label="静音切换"
+          title="静音 / 取消静音"
+          class="pixel-btn h-7 w-7 cursor-pointer font-mono text-[11px]"
+        >
+          <span data-music-mute-icon>♪</span>
+        </button>
+        <input
+          type="range"
+          data-music-volume
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.6"
+          aria-label="音量"
+          class="h-1.5 w-14 cursor-pointer appearance-none border border-[var(--border-strong)] bg-[var(--bg-canvas)] accent-[var(--accent)]"
+        />
+      </div>
+    </div>
+
+    <div data-music-error class="mt-2 hidden font-mono text-[10px] text-[var(--celeste-berry)]">
+      音频加载失败，请稍后重试。
+    </div>
+  </div>
+
+  <!-- Compact collapsed pill (always accessible, zero autoplay spam) -->
+  <div class="surface-card flex items-center gap-2 px-2.5 py-1.5">
+    <span
+      data-music-eq
+      class="music-eq-paused inline-flex h-3.5 items-end gap-[2px] px-0.5"
+      aria-hidden="true"
+    >
+      <span class="music-eq-bar h-3 w-[3px] bg-[var(--accent)]" style="animation-delay:0s;" />
+      <span class="music-eq-bar h-3 w-[3px] bg-[var(--celeste-berry)]" style="animation-delay:-0.25s;" />
+      <span class="music-eq-bar h-3 w-[3px] bg-[var(--celeste-gold)]" style="animation-delay:-0.45s;" />
+      <span class="music-eq-bar h-3 w-[3px] bg-[var(--shimeji-sage)]" style="animation-delay:-0.15s;" />
+    </span>
+    <button
+      type="button"
+      data-music-expand
+      title="展开音乐播放器"
+      class="max-w-[116px] cursor-pointer truncate border-0 bg-transparent p-0 text-left font-pixel-zh text-xs text-[var(--text-primary)] hover:text-[var(--accent)]"
+    >
+      {TRACK.title}
+    </button>
+    <button
+      type="button"
+      data-music-toggle-mini
+      aria-label="播放音乐"
+      title="播放 / 暂停"
+      class="pixel-btn h-6 w-6 shrink-0 cursor-pointer font-mono text-[10px] text-[var(--accent)]"
+    >
+      <span data-music-mini-icon>▶</span>
+    </button>
+    <button
+      type="button"
+      data-music-expand-btn
+      aria-label="展开音乐控制台"
+      title="展开 / 收起控制台"
+      class="pixel-btn h-6 w-6 shrink-0 cursor-pointer font-mono text-[9px] text-[var(--text-muted)]"
+    >
+      <span data-music-arrow>▲</span>
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const PREFS_KEY = 'blog_music_prefs_v1';
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '--:--';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (!raw) return { volume: 0.6, loop: true };
+        const p = JSON.parse(raw);
+        return {
+          volume: typeof p.volume === 'number' && p.volume >= 0 && p.volume <= 1 ? p.volume : 0.6,
+          loop: typeof p.loop === 'boolean' ? p.loop : true,
+        };
+      } catch (_) {
+        return { volume: 0.6, loop: true };
+      }
+    }
+
+    function savePrefs(patch) {
+      try {
+        const prev = loadPrefs();
+        localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prev, ...patch }));
+      } catch (_) {}
+    }
+
+    function bindPlayer() {
+      const root = document.querySelector('[data-music-player]');
+      if (!root) return;
+      if (root.getAttribute('data-music-bound') === 'true') return;
+      root.setAttribute('data-music-bound', 'true');
+
+      const audio = /** @type {HTMLAudioElement | null} */ (root.querySelector('[data-music-audio]'));
+      const panel = root.querySelector('[data-music-panel]');
+      const eq = root.querySelector('[data-music-eq]');
+      const miniIcon = root.querySelector('[data-music-mini-icon]');
+      const playLabel = root.querySelector('[data-music-play-label]');
+      const arrow = root.querySelector('[data-music-arrow]');
+      const curEl = root.querySelector('[data-music-current]');
+      const durEl = root.querySelector('[data-music-duration]');
+      const seek = /** @type {HTMLInputElement | null} */ (root.querySelector('[data-music-seek]'));
+      const vol = /** @type {HTMLInputElement | null} */ (root.querySelector('[data-music-volume]'));
+      const loopBtn = root.querySelector('[data-music-loop]');
+      const muteBtn = root.querySelector('[data-music-mute]');
+      const muteIcon = root.querySelector('[data-music-mute-icon]');
+      const errEl = root.querySelector('[data-music-error]');
+      const toggleBtn = root.querySelector('[data-music-toggle]');
+      const toggleMiniBtn = root.querySelector('[data-music-toggle-mini]');
+      const expandBtn = root.querySelector('[data-music-expand-btn]');
+      const expandText = root.querySelector('[data-music-expand]');
+      const collapseBtn = root.querySelector('[data-music-collapse]');
+
+      if (!audio) return;
+
+      const prefs = loadPrefs();
+      audio.volume = prefs.volume;
+      audio.loop = prefs.loop;
+      if (vol) vol.value = String(prefs.volume);
+
+      let isSeeking = false;
+      let expanded = false;
+
+      const syncPlayUI = () => {
+        const playing = !audio.paused && !audio.ended;
+        if (eq) eq.classList.toggle('music-eq-paused', !playing);
+        if (miniIcon) miniIcon.textContent = playing ? '⏸' : '▶';
+        if (playLabel) playLabel.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+        if (toggleMiniBtn) toggleMiniBtn.setAttribute('aria-label', playing ? '暂停音乐' : '播放音乐');
+      };
+
+      const syncLoopUI = () => {
+        if (!loopBtn) return;
+        loopBtn.setAttribute('aria-pressed', audio.loop ? 'true' : 'false');
+        loopBtn.classList.toggle('border-[var(--accent)]', audio.loop);
+        loopBtn.classList.toggle('text-[var(--accent)]', audio.loop);
+        loopBtn.classList.toggle('text-[var(--text-muted)]', !audio.loop);
+      };
+
+      const syncMuteUI = () => {
+        const muted = audio.muted || audio.volume === 0;
+        if (muteIcon) muteIcon.textContent = muted ? '×' : '♪';
+      };
+
+      const setExpanded = (next) => {
+        expanded = next;
+        if (panel) panel.classList.toggle('hidden', !expanded);
+        if (arrow) arrow.textContent = expanded ? '▼' : '▲';
+      };
+
+      const togglePlay = () => {
+        if (errEl) errEl.classList.add('hidden');
+        if (audio.paused) {
+          audio.play().catch(() => {
+            if (errEl) errEl.classList.remove('hidden');
+          });
+        } else {
+          audio.pause();
+        }
+      };
+
+      syncPlayUI();
+      syncLoopUI();
+      syncMuteUI();
+
+      audio.addEventListener('play', syncPlayUI);
+      audio.addEventListener('pause', syncPlayUI);
+      audio.addEventListener('ended', syncPlayUI);
+      audio.addEventListener('loadedmetadata', () => {
+        if (durEl) durEl.textContent = formatTime(audio.duration);
+      });
+      audio.addEventListener('timeupdate', () => {
+        if (isSeeking) return;
+        if (curEl) curEl.textContent = formatTime(audio.currentTime);
+        if (durEl && Number.isFinite(audio.duration)) durEl.textContent = formatTime(audio.duration);
+        if (seek && audio.duration > 0) {
+          seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+        }
+      });
+      audio.addEventListener('error', () => {
+        if (errEl) errEl.classList.remove('hidden');
+      });
+
+      if (toggleBtn) toggleBtn.addEventListener('click', togglePlay);
+      if (toggleMiniBtn) toggleMiniBtn.addEventListener('click', togglePlay);
+      if (expandBtn) expandBtn.addEventListener('click', () => setExpanded(!expanded));
+      if (expandText) expandText.addEventListener('click', () => setExpanded(!expanded));
+      if (collapseBtn) collapseBtn.addEventListener('click', () => setExpanded(false));
+
+      if (loopBtn) {
+        loopBtn.addEventListener('click', () => {
+          audio.loop = !audio.loop;
+          savePrefs({ loop: audio.loop });
+          syncLoopUI();
+        });
+      }
+
+      if (muteBtn) {
+        muteBtn.addEventListener('click', () => {
+          audio.muted = !audio.muted;
+          syncMuteUI();
+        });
+      }
+
+      if (vol) {
+        vol.addEventListener('input', () => {
+          const v = Number(vol.value);
+          audio.volume = Number.isFinite(v) ? v : 0.6;
+          if (audio.volume > 0 && audio.muted) audio.muted = false;
+          savePrefs({ volume: audio.volume });
+          syncMuteUI();
+        });
+      }
+
+      if (seek) {
+        seek.addEventListener('pointerdown', () => {
+          isSeeking = true;
+        });
+        seek.addEventListener('input', () => {
+          if (audio.duration > 0 && curEl) {
+            curEl.textContent = formatTime((Number(seek.value) / 1000) * audio.duration);
+          }
+        });
+        const commitSeek = () => {
+          isSeeking = false;
+          if (audio.duration > 0) {
+            audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+          }
+        };
+        seek.addEventListener('change', commitSeek);
+        seek.addEventListener('pointerup', () => {
+          isSeeking = false;
+        });
+      }
+    }
+
+    if (!/** @type {any} */ (window).__musicPlayerLifecycleBound) {
+      /** @type {any} */ (window).__musicPlayerLifecycleBound = true;
+      document.addEventListener('astro:page-load', bindPlayer);
+    }
+    bindPlayer();
+  })();
+</script>

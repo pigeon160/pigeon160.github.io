@@ -37,6 +37,7 @@ export const GET: APIRoute = async ({ site }) => {
   ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/rss-style.xsl" type="text/xsl"?>
 <rss version="2.0">
   <channel>
     <title>${escapeXml(SITE.name)}</title>
