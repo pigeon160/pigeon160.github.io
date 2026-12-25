@@ -1,9 +1,9 @@
 ---
 // Persistent global pixel-styled music player (survives Astro View Transitions via transition:persist)
 const TRACK = {
-  title: '奏 (かなで)',
-  artist: '雨宮天',
-  src: '/audio/kanade.mp3',
+  title: '雨だれの歌',
+  artist: 'チト (水瀬いのり) & ユーリ (久保ユリカ)',
+  src: '/audio/amadare.mp3',
 };
 ---
 
@@ -11,12 +11,13 @@ const TRACK = {
   id="global-music-player"
   transition:persist="global-music-player"
   data-music-player
-  class="fixed bottom-4 right-4 z-50 max-w-[calc(100vw-2rem)]"
+  hidden
+  class="relic-locked fixed bottom-3 right-3 z-50 max-w-[calc(100vw-1.5rem)]"
 >
   <audio
     data-music-audio
-    src={TRACK.src}
-    preload="metadata"
+    data-src={TRACK.src}
+    preload="none"
     loop
   ></audio>
 
@@ -159,6 +160,51 @@ const TRACK = {
 <script is:inline>
   (function () {
     const PREFS_KEY = 'blog_music_prefs_v1';
+    const KLOTSKI_KEY = 'blog_home_v1:klotski';
+
+    function isAmadareUnlocked() {
+      try {
+        const raw = localStorage.getItem(KLOTSKI_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed && Array.isArray(parsed.relics) && parsed.relics.includes('nukoSong'));
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function revealPlayer(opts) {
+      const root = document.querySelector('[data-music-player]');
+      if (!root) return;
+      const audio = /** @type {HTMLAudioElement | null} */ (root.querySelector('[data-music-audio]'));
+      const panel = root.querySelector('[data-music-panel]');
+      const arrow = root.querySelector('[data-music-arrow]');
+      const errEl = root.querySelector('[data-music-error]');
+      if (!audio) return;
+
+      if (!audio.getAttribute('src')) {
+        audio.src = audio.getAttribute('data-src') || '/audio/amadare.mp3';
+        audio.preload = 'metadata';
+      }
+      root.hidden = false;
+      root.classList.remove('relic-locked');
+
+      if (opts && opts.expand) {
+        if (panel) panel.classList.remove('hidden');
+        if (arrow) arrow.textContent = '▼';
+        root.setAttribute('data-music-expanded', 'true');
+      }
+
+      if (opts && opts.autoplay) {
+        if (errEl) errEl.classList.add('hidden');
+        try {
+          audio.currentTime = 0;
+        } catch (_) {}
+        audio.play().catch(() => {
+          if (errEl) errEl.classList.remove('hidden');
+        });
+      }
+    }
 
     function formatTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return '--:--';
@@ -222,7 +268,7 @@ const TRACK = {
       if (vol) vol.value = String(prefs.volume);
 
       let isSeeking = false;
-      let expanded = false;
+      let expanded = root.getAttribute('data-music-expanded') === 'true';
 
       const syncPlayUI = () => {
         const playing = !audio.paused && !audio.ended;
@@ -247,12 +293,21 @@ const TRACK = {
 
       const setExpanded = (next) => {
         expanded = next;
+        root.setAttribute('data-music-expanded', expanded ? 'true' : 'false');
         if (panel) panel.classList.toggle('hidden', !expanded);
         if (arrow) arrow.textContent = expanded ? '▼' : '▲';
       };
 
+      const ensureLoaded = () => {
+        if (!audio.getAttribute('src')) {
+          audio.src = audio.getAttribute('data-src') || '/audio/amadare.mp3';
+          audio.preload = 'metadata';
+        }
+      };
+
       const togglePlay = () => {
         if (errEl) errEl.classList.add('hidden');
+        ensureLoaded();
         if (audio.paused) {
           audio.play().catch(() => {
             if (errEl) errEl.classList.remove('hidden');
@@ -261,6 +316,13 @@ const TRACK = {
           audio.pause();
         }
       };
+
+      if (isAmadareUnlocked()) {
+        revealPlayer();
+      } else {
+        root.hidden = true;
+        root.classList.add('relic-locked');
+      }
 
       syncPlayUI();
       syncLoopUI();
@@ -286,8 +348,14 @@ const TRACK = {
 
       if (toggleBtn) toggleBtn.addEventListener('click', togglePlay);
       if (toggleMiniBtn) toggleMiniBtn.addEventListener('click', togglePlay);
-      if (expandBtn) expandBtn.addEventListener('click', () => setExpanded(!expanded));
-      if (expandText) expandText.addEventListener('click', () => setExpanded(!expanded));
+      if (expandBtn) expandBtn.addEventListener('click', () => {
+        expanded = root.getAttribute('data-music-expanded') === 'true';
+        setExpanded(!expanded);
+      });
+      if (expandText) expandText.addEventListener('click', () => {
+        expanded = root.getAttribute('data-music-expanded') === 'true';
+        setExpanded(!expanded);
+      });
       if (collapseBtn) collapseBtn.addEventListener('click', () => setExpanded(false));
 
       if (loopBtn) {
@@ -340,6 +408,38 @@ const TRACK = {
     if (!/** @type {any} */ (window).__musicPlayerLifecycleBound) {
       /** @type {any} */ (window).__musicPlayerLifecycleBound = true;
       document.addEventListener('astro:page-load', bindPlayer);
+    }
+    if (!/** @type {any} */ (window).__amadareUnlockListenerBound) {
+      /** @type {any} */ (window).__amadareUnlockListenerBound = true;
+      window.addEventListener('unlock-amadare-song', (e) => {
+        bindPlayer();
+        const detail = /** @type {any} */ (e).detail;
+        revealPlayer({
+          autoplay: Boolean(!detail || detail.autoplay !== false),
+          expand: true,
+        });
+      });
+      window.addEventListener('relics-reset', () => {
+        const root = document.querySelector('[data-music-player]');
+        if (!root) return;
+        const audio = /** @type {HTMLAudioElement | null} */ (root.querySelector('[data-music-audio]'));
+        const panel = root.querySelector('[data-music-panel]');
+        const arrow = root.querySelector('[data-music-arrow]');
+        const errEl = root.querySelector('[data-music-error]');
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute('src');
+          try {
+            audio.load();
+          } catch (_) {}
+        }
+        if (panel) panel.classList.add('hidden');
+        if (arrow) arrow.textContent = '▲';
+        if (errEl) errEl.classList.add('hidden');
+        root.setAttribute('data-music-expanded', 'false');
+        root.hidden = true;
+        root.classList.add('relic-locked');
+      });
     }
     bindPlayer();
   })();

@@ -76,7 +76,7 @@
   --mobius-chrome-text: #8c5a12;
 
   /* Header / Glass */
-  --header-bg: rgba(244, 240, 230, 0.92);
+  --header-bg: rgba(244, 240, 230, 0.96);
   --dialog-backdrop: rgba(36, 34, 32, 0.46);
 
   /* Code Blocks */
@@ -194,7 +194,7 @@
   --mobius-chrome-text: #f2cc8f;
 
   /* Header / Glass */
-  --header-bg: rgba(21, 22, 33, 0.88);
+  --header-bg: rgba(21, 22, 33, 0.96);
   --dialog-backdrop: rgba(9, 10, 18, 0.74);
 
   /* Code Blocks */
@@ -224,4 +224,65 @@
   --shadow-card: var(--shadow-pixel);
   --shadow-card-hover: var(--shadow-pixel-hover);
   --shadow-dialog: 6px 6px 0 #0a0b12;
+}
+
+/* Relic-unlocked hidden theme: Golden Hour (doubleEgg relic) */
+html[data-palette="golden"] {
+  --bg-canvas: #faf3e3;
+  --bg-surface: #fffaf0;
+  --bg-surface-elevated: #f2e4c9;
+  --bg-surface-hover: #fcf5e6;
+  --bg-subtle: #f4ead6;
+  --border-subtle: rgba(112, 74, 34, 0.25);
+  --border-strong: #4a331d;
+  --border-hover: #d96b43;
+  --text-primary: #2d1f12;
+  --text-secondary: #59412b;
+  --text-muted: #8a6d50;
+  --accent: #c47a1c;
+  --accent-hover: #a56312;
+  --accent-soft: rgba(196, 122, 28, 0.14);
+  --celeste-berry: #d96b43;
+  --celeste-berry-soft: rgba(217, 107, 67, 0.14);
+  --celeste-gold: #c47a1c;
+  --sky-top: #f7d8b0;
+  --sky-mid: #fae6cf;
+  --sky-bot: #f3c6b6;
+  --header-bg: rgba(250, 243, 227, 0.96);
+  --spotlight-glow: rgba(217, 107, 67, 0.1);
+  --spotlight-border: rgba(196, 122, 28, 0.55);
+  --dream-bg: #f5e6cf;
+  --dream-chrome-text: #a56312;
+  --mobius-chrome-bg: #efe0c4;
+  --mobius-chrome-text: #965710;
+}
+
+html[data-theme="dark"][data-palette="golden"] {
+  --bg-canvas: #18141c;
+  --bg-surface: #231d28;
+  --bg-surface-elevated: #302635;
+  --bg-surface-hover: #2c2332;
+  --bg-subtle: #1f1924;
+  --border-subtle: rgba(242, 184, 87, 0.2);
+  --border-strong: #6e5245;
+  --border-hover: #f2b857;
+  --text-primary: #f7ede0;
+  --text-secondary: #d4c2ae;
+  --text-muted: #9e8875;
+  --accent: #f2b857;
+  --accent-hover: #f7ca7a;
+  --accent-soft: rgba(242, 184, 87, 0.15);
+  --celeste-berry: #eb886a;
+  --celeste-berry-soft: rgba(235, 136, 106, 0.15);
+  --celeste-gold: #f2b857;
+  --sky-top: #1b1424;
+  --sky-mid: #2e1f2d;
+  --sky-bot: #452931;
+  --header-bg: rgba(24, 20, 28, 0.96);
+  --spotlight-glow: rgba(242, 184, 87, 0.09);
+  --spotlight-border: rgba(235, 136, 106, 0.55);
+  --dream-bg: #1d1421;
+  --dream-chrome-text: #f2b857;
+  --mobius-chrome-bg: #322430;
+  --mobius-chrome-text: #f2b857;
 }

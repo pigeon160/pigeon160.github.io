@@ -8,91 +8,141 @@
   <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
   <script defer src="/vendor/katex/katex.min.js"></script>
   <style>
-    /* Precision Kinetic Lab — Aligned with src/styles/tokens.css */
+    /* Shimeji Simulation × Girls' Last Tour × Celeste — Aligned with src/styles/tokens.css */
     :root {
       color-scheme: light;
-      --bg-canvas: #e6ecf4;
-      --bg-surface: rgba(255, 255, 255, 0.92);
-      --bg-surface-solid: #ffffff;
-      --bg-elevated: #dce5f0;
-      --bg-hover: #edf2f8;
-      --border: rgba(15, 39, 74, 0.13);
-      --border-strong: rgba(15, 39, 74, 0.24);
-      --border-hover: rgba(2, 132, 199, 0.55);
-      --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      --shadow-card: 0 1px 2px rgba(15, 39, 74, 0.08), 0 8px 24px -4px rgba(15, 39, 74, 0.08);
-      --shadow-pop: 0 18px 48px rgba(15, 23, 42, 0.18);
-      --header-bg: rgba(230, 236, 244, 0.86);
-      --dot-color: rgba(15, 52, 96, 0.12);
+      --bg-canvas: #f4f0e6;
+      --bg-surface: #fdfbf5;
+      --bg-surface-solid: #fdfbf5;
+      --bg-elevated: #ebe4d5;
+      --bg-hover: #f8f4ea;
+      --border: rgba(45, 43, 42, 0.25);
+      --border-strong: #2d2b2a;
+      --border-hover: #d46a7e;
+      --inner-hi: inset 2px 2px 0 rgba(255, 255, 255, 0.92), inset -2px -2px 0 rgba(45, 43, 42, 0.08);
+      --shadow-card: 4px 4px 0 rgba(45, 43, 42, 0.18);
+      --shadow-sm: 2px 2px 0 rgba(45, 43, 42, 0.2);
+      --shadow-pop: 6px 6px 0 rgba(45, 43, 42, 0.26);
+      --header-bg: rgba(244, 240, 230, 0.96);
+      --dot-color: rgba(45, 43, 42, 0.1);
 
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
+      --text-primary: #242220;
+      --text-secondary: #4a4642;
+      --text-muted: #78726b;
 
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.11);
-      --secondary: #1d4ed8;
-      --signal: #ea580c;
-      --signal-soft: rgba(234, 88, 12, 0.12);
-      --success: #15803d;
-      --success-soft: rgba(21, 128, 61, 0.11);
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.11);
+      --accent: #4c82ad;
+      --accent-soft: rgba(76, 130, 173, 0.14);
+      --secondary: #866ec7;
+      --berry: #d46a7e;
+      --berry-soft: rgba(212, 106, 126, 0.14);
+      --signal: #d49635;
+      --signal-soft: rgba(212, 150, 53, 0.15);
+      --success: #5d8a70;
+      --success-soft: rgba(93, 138, 112, 0.14);
+      --danger: #d46a7e;
+      --danger-soft: rgba(212, 106, 126, 0.15);
 
-      --code-bg: #f8fbff;
-      --code-head: #e3ebf5;
-      --tok-comment: #64748b;
-      --tok-string: #047857;
-      --tok-kw: #7c3aed;
-      --tok-type: #0369a1;
-      --tok-num: #c2410c;
-      --tok-fn: #1d4ed8;
-      --tok-pre: #be123c;
+      --code-bg: #f6f2e8;
+      --code-head: #ebe4d5;
+      --tok-comment: #78726b;
+      --tok-string: #4a785c;
+      --tok-kw: #7d59b8;
+      --tok-type: #3b6a91;
+      --tok-num: #b87324;
+      --tok-fn: #4c82ad;
+      --tok-pre: #b84a62;
 
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
       --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 14px;
+      --radius: 0px;
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-canvas: #090b10;
-      --bg-surface: #10131c;
-      --bg-surface-solid: #10131c;
-      --bg-elevated: #161b28;
-      --bg-hover: #181e2c;
-      --border: rgba(226, 232, 240, 0.09);
-      --border-strong: rgba(226, 232, 240, 0.2);
-      --border-hover: rgba(56, 189, 248, 0.4);
-      --inner-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.28);
-      --shadow-pop: 0 24px 64px rgba(0, 0, 0, 0.65);
-      --header-bg: rgba(9, 11, 16, 0.84);
-      --dot-color: rgba(148, 163, 184, 0.09);
+      --bg-canvas: #151621;
+      --bg-surface: #1d1f2f;
+      --bg-surface-solid: #1d1f2f;
+      --bg-elevated: #26293d;
+      --bg-hover: #25283c;
+      --border: rgba(242, 239, 233, 0.14);
+      --border-strong: #585f85;
+      --border-hover: #e88b9c;
+      --inner-hi: inset 2px 2px 0 rgba(255, 255, 255, 0.04), inset -2px -2px 0 rgba(0, 0, 0, 0.25);
+      --shadow-card: 4px 4px 0 #0a0b12;
+      --shadow-sm: 2px 2px 0 #0a0b12;
+      --shadow-pop: 6px 6px 0 #0a0b12;
+      --header-bg: rgba(21, 22, 33, 0.96);
+      --dot-color: rgba(126, 200, 227, 0.09);
 
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #7b8ba3;
+      --text-primary: #f2efe9;
+      --text-secondary: #cdc9c2;
+      --text-muted: #8b8f9f;
 
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --secondary: #6366f1;
-      --signal: #f97316;
-      --signal-soft: rgba(249, 115, 22, 0.15);
-      --success: #4ade80;
-      --success-soft: rgba(74, 222, 128, 0.12);
-      --danger: #fb7185;
-      --danger-soft: rgba(251, 113, 133, 0.14);
+      --accent: #7ec8e3;
+      --accent-soft: rgba(126, 200, 227, 0.14);
+      --secondary: #b89ee8;
+      --berry: #e88b9c;
+      --berry-soft: rgba(232, 139, 156, 0.15);
+      --signal: #f2cc8f;
+      --signal-soft: rgba(242, 204, 143, 0.15);
+      --success: #98c1a9;
+      --success-soft: rgba(152, 193, 169, 0.14);
+      --danger: #e88b9c;
+      --danger-soft: rgba(232, 139, 156, 0.15);
 
-      --code-bg: #0c1018;
-      --code-head: #131826;
-      --tok-comment: #64748b;
-      --tok-string: #86efac;
-      --tok-kw: #c084fc;
-      --tok-type: #7dd3fc;
-      --tok-num: #fdba74;
-      --tok-fn: #60a5fa;
-      --tok-pre: #fda4af;
+      --code-bg: #10111b;
+      --code-head: #1c1e2e;
+      --tok-comment: #767c96;
+      --tok-string: #98c1a9;
+      --tok-kw: #b89ee8;
+      --tok-type: #7ec8e3;
+      --tok-num: #f2cc8f;
+      --tok-fn: #7ec8e3;
+      --tok-pre: #e88b9c;
+    }
+
+    [data-theme="golden"] {
+      color-scheme: dark;
+      --bg-canvas: #18141c;
+      --bg-surface: #231d28;
+      --bg-surface-solid: #231d28;
+      --bg-elevated: #302635;
+      --bg-hover: #2c2332;
+      --border: rgba(242, 184, 87, 0.2);
+      --border-strong: #6e5245;
+      --border-hover: #f2b857;
+      --inner-hi: inset 2px 2px 0 rgba(255, 232, 194, 0.05), inset -2px -2px 0 rgba(0, 0, 0, 0.28);
+      --shadow-card: 4px 4px 0 #0d0a10;
+      --shadow-sm: 2px 2px 0 #0d0a10;
+      --shadow-pop: 6px 6px 0 #0d0a10;
+      --header-bg: rgba(24, 20, 28, 0.96);
+      --dot-color: rgba(242, 184, 87, 0.1);
+
+      --text-primary: #f7ede0;
+      --text-secondary: #d4c2ae;
+      --text-muted: #9e8875;
+
+      --accent: #f2b857;
+      --accent-soft: rgba(242, 184, 87, 0.15);
+      --secondary: #eb886a;
+      --berry: #eb886a;
+      --berry-soft: rgba(235, 136, 106, 0.16);
+      --signal: #f7ca7a;
+      --signal-soft: rgba(247, 202, 122, 0.15);
+      --success: #98c1a9;
+      --success-soft: rgba(152, 193, 169, 0.14);
+      --danger: #eb886a;
+      --danger-soft: rgba(235, 136, 106, 0.16);
+
+      --code-bg: #120e16;
+      --code-head: #241c29;
+      --tok-comment: #8a7768;
+      --tok-string: #98c1a9;
+      --tok-kw: #eb886a;
+      --tok-type: #f2b857;
+      --tok-num: #f7ca7a;
+      --tok-fn: #f2b857;
+      --tok-pre: #eb886a;
     }
 
     * { box-sizing: border-box; }
@@ -126,9 +176,8 @@
       justify-content: space-between;
       gap: 14px;
       padding: 0 16px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
       background: var(--header-bg);
-      backdrop-filter: blur(12px);
     }
     .brand {
       display: flex;
@@ -142,23 +191,24 @@
     .brand-avatar {
       width: 30px;
       height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      border: 2px solid var(--border-strong);
       object-fit: cover;
       background: var(--bg-elevated);
       flex-shrink: 0;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      box-shadow: var(--shadow-sm);
     }
     .brand-name { overflow: hidden; text-overflow: ellipsis; }
     .badge-studio {
       font-family: var(--font-mono);
       font-size: 9.5px;
-      letter-spacing: 0.1em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       padding: 2px 7px;
-      border-radius: 999px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      border-radius: 0;
+      color: var(--berry);
+      background: var(--berry-soft);
+      border: 1.5px solid var(--berry);
     }
 
     .tabs {
@@ -166,32 +216,33 @@
       align-items: center;
       gap: 3px;
       padding: 3px;
-      border-radius: 10px;
-      background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
-      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-strong);
       overflow-x: auto;
     }
     .tab-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      border: 0;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--text-muted);
-      padding: 5px 12px;
-      border-radius: 7px;
+      padding: 4px 12px;
+      border-radius: 0;
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
     }
     .tab-btn:hover { color: var(--text-primary); }
     .tab-btn.active {
       background: var(--bg-surface-solid);
-      color: var(--accent);
+      color: var(--berry);
+      border-color: var(--berry);
       font-weight: 650;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+      box-shadow: var(--shadow-sm);
     }
     .pill-count {
       font-family: var(--font-mono);
@@ -213,41 +264,47 @@
       justify-content: center;
       gap: 5px;
       padding: 5px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      border-radius: 0;
+      border: 2px solid var(--border-strong);
       background: var(--bg-surface-solid);
       color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
       font-size: 12px;
       font-weight: 500;
       text-decoration: none;
       white-space: nowrap;
-      transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+      transition: border-color 0.12s, background 0.12s, color 0.12s, box-shadow 0.1s, transform 0.1s;
     }
-    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-hover); color: var(--text-primary); }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-hover);
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: none; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
     .btn-primary {
       background: var(--accent);
-      color: #06101b;
-      border-color: transparent;
+      color: #11121d;
+      border-color: var(--border-strong);
       font-weight: 650;
     }
-    [data-theme="light"] .btn-primary { color: #f8fafc; }
-    .btn-primary:hover:not(:disabled) { opacity: 0.92; background: var(--accent); color: #06101b; }
-    [data-theme="light"] .btn-primary:hover:not(:disabled) { color: #f8fafc; }
-    .btn-primary.is-dirty { box-shadow: 0 0 0 2px color-mix(in srgb, var(--signal) 60%, transparent); }
-    .btn-success { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 32%, transparent); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 32%, transparent); }
-    .btn-active { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 36%, transparent); }
-    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 7px; }
-    .btn-xs { padding: 2px 7px; font-size: 11px; border-radius: 6px; }
+    [data-theme="light"] .btn-primary { color: #fdfbf5; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; background: var(--accent); color: #11121d; }
+    [data-theme="light"] .btn-primary:hover:not(:disabled) { color: #fdfbf5; }
+    .btn-primary.is-dirty { box-shadow: 0 0 0 2px var(--signal); }
+    .btn-success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .btn-active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 0; }
+    .btn-xs { padding: 2px 7px; font-size: 11px; border-radius: 0; border-width: 1.5px; box-shadow: none; }
 
     .input, .select, .textarea {
       width: 100%;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       background: var(--bg-canvas);
-      border-radius: 8px;
+      border-radius: 0;
       padding: 6px 10px;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -844,9 +901,9 @@
       flex: 1;
     }
     .card {
-      border: 1px solid var(--border);
+      border: 2px solid var(--border-strong);
       background: var(--bg-surface);
-      border-radius: var(--radius);
+      border-radius: 0;
       box-shadow: var(--shadow-card), var(--inner-hi);
       padding: 18px 20px;
       margin-bottom: 18px;
@@ -877,29 +934,36 @@
     /* Site Settings Layout */
     .site-grid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
     .profile-preview {
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      border-radius: 0;
       background: var(--bg-surface);
       box-shadow: var(--shadow-card), var(--inner-hi);
-      padding: 20px;
+      padding: 0;
+      overflow: hidden;
     }
     .profile-index {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 7px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      background: var(--berry);
       font-family: var(--font-mono);
       font-size: 10.5px;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #151621;
     }
-    .profile-main { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+    .profile-body { padding: 18px 20px; }
+    .profile-main { display: flex; align-items: center; gap: 14px; }
     .profile-avatar {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
+      width: 64px;
+      height: 64px;
+      border-radius: 0;
+      border: 2px solid var(--border-strong);
       object-fit: cover;
       background: var(--bg-elevated);
+      box-shadow: var(--shadow-sm);
       flex-shrink: 0;
     }
     .profile-tags {
@@ -980,9 +1044,9 @@
     .empty { border: 1px dashed var(--border-strong); border-radius: 10px; padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
     /* Modal: Image Library */
-    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(5, 7, 12, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(9, 10, 18, 0.78); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 960px; max-height: 86vh; display: flex; flex-direction: column; border-radius: 14px; border: 1px solid var(--border-strong); background: var(--bg-surface-solid); box-shadow: var(--shadow-pop); overflow: hidden; }
+    .modal { width: 100%; max-width: 960px; max-height: 86vh; display: flex; flex-direction: column; border-radius: 0; border: 2px solid var(--border-strong); background: var(--bg-surface-solid); box-shadow: var(--shadow-pop); overflow: hidden; }
     .modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
     .modal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg-canvas); }
     .modal-body { flex: 1; overflow-y: auto; padding: 16px; }
@@ -1020,8 +1084,17 @@
   <header class="topbar">
     <div class="brand">
       <img class="brand-avatar" id="brand-avatar" src="/avatar.jpg" alt="avatar" />
+      <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" style="flex-shrink:0">
+        <rect x="2" y="2" width="4" height="1" fill="#8a6449" />
+        <rect x="1" y="3" width="6" height="2" fill="#b08968" />
+        <rect x="3" y="5" width="2" height="5" fill="#f2efe9" />
+        <rect x="8" y="5" width="2" height="1" fill="#8a6449" />
+        <rect x="7" y="6" width="4" height="2" fill="#b08968" />
+        <rect x="8" y="8" width="2" height="2" fill="#f2efe9" />
+        <rect x="1" y="10" width="10" height="1" fill="#98c1a9" />
+      </svg>
       <span class="brand-name" id="brand-name">pigeon的拟态日常</span>
-      <span class="badge-studio">STUDIO</span>
+      <span class="badge-studio">SHIMEJI.STUDIO</span>
     </div>
 
     <nav class="tabs" aria-label="工作台频道">
@@ -1043,8 +1116,9 @@
 
     <div class="topbar-right">
       <button class="btn btn-sm" id="btn-open-gallery-top">图片库</button>
+      <a class="btn btn-sm" href="http://localhost:4321/" target="_blank" rel="noreferrer">本地预览 ↗</a>
       <a class="btn btn-sm" id="link-live-site" href="https://pigeon-blog-4es.pages.dev/" target="_blank" rel="noreferrer">线上 ↗</a>
-      <button class="btn btn-sm" id="theme-toggle" title="切换明暗主题">主题</button>
+      <button class="btn btn-sm" id="theme-toggle" title="切换主题（暮夜 / 晴空 / 暖阳琥珀）">☾ 暮夜</button>
     </div>
   </header>
 
@@ -1268,26 +1342,35 @@
             <div class="profile-preview">
               <div class="profile-index">
                 <div style="display:flex;align-items:center;gap:7px">
-                  <span style="width:6px;height:6px;border-radius:999px;background:var(--accent);display:inline-block"></span>
-                  <span>00 // IDENT · 首页名片实时预览</span>
+                  <svg width="13" height="13" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">
+                    <rect x="4" y="0" width="2" height="1" fill="#5d8a70" />
+                    <rect x="2" y="1" width="6" height="1" fill="#98c1a9" />
+                    <rect x="1" y="2" width="8" height="4" fill="#f2cc8f" />
+                    <rect x="2" y="6" width="6" height="2" fill="#f2cc8f" />
+                    <rect x="3" y="8" width="4" height="1" fill="#c99748" />
+                    <rect x="4" y="9" width="2" height="1" fill="#c99748" />
+                  </svg>
+                  <span>00 // SHIMEJI · 首页名片实时预览</span>
                 </div>
                 <span>+</span>
               </div>
-              <div class="profile-main">
-                <img class="profile-avatar" id="site-preview-avatar" src="/avatar.jpg" alt="avatar" />
-                <div style="min-width:0">
-                  <div id="site-preview-name" style="font-size:20px;font-weight:750;letter-spacing:-0.02em;color:var(--text-primary)">pigeon的拟态日常</div>
-                  <div id="site-preview-tagline" style="margin-top:3px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+              <div class="profile-body">
+                <div class="profile-main">
+                  <img class="profile-avatar" id="site-preview-avatar" src="/avatar.jpg" alt="avatar" />
+                  <div style="min-width:0">
+                    <div id="site-preview-name" style="font-size:20px;font-weight:750;letter-spacing:-0.02em;color:var(--text-primary)">pigeon的拟态日常</div>
+                    <div id="site-preview-tagline" style="margin-top:3px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+                  </div>
                 </div>
-              </div>
-              <p id="site-preview-desc" style="margin:14px 0 0;font-size:13.5px;line-height:1.65;color:var(--text-secondary)"></p>
-              <div class="profile-tags">
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <span class="tag" id="site-preview-author">Pigeon</span>
-                  <span class="tag">Astro v6 Static</span>
-                  <span class="tag">Interactive Lab</span>
+                <p id="site-preview-desc" style="margin:14px 0 0;font-size:13.5px;line-height:1.65;color:var(--text-secondary)"></p>
+                <div class="profile-tags">
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="tag" id="site-preview-author">Pigeon</span>
+                    <span class="tag">Astro v6 Static</span>
+                    <span class="tag">Interactive Lab</span>
+                  </div>
+                  <div id="site-preview-social" style="display:flex;gap:6px"></div>
                 </div>
-                <div id="site-preview-social" style="display:flex;gap:6px"></div>
               </div>
             </div>
 
@@ -1501,16 +1584,31 @@
       return data;
     }
 
-    // Theme
+    // Theme (cycles Shimeji Twilight -> Shimeji Afternoon -> Golden Hour)
+    const STUDIO_THEMES = [
+      { id: 'dark', label: '☾ 暮夜' },
+      { id: 'light', label: '☀ 晴空' },
+      { id: 'golden', label: '✦ 琥珀' },
+    ];
+    function applyStudioTheme(id) {
+      const pick = STUDIO_THEMES.find((t) => t.id === id) || STUDIO_THEMES[0];
+      document.documentElement.dataset.theme = pick.id;
+      const btn = $('#theme-toggle');
+      if (btn) btn.textContent = pick.label;
+    }
     $('#theme-toggle').addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
+      const cur = document.documentElement.dataset.theme || 'dark';
+      const idx = STUDIO_THEMES.findIndex((t) => t.id === cur);
+      const next = STUDIO_THEMES[(idx + 1) % STUDIO_THEMES.length].id;
+      applyStudioTheme(next);
       try { localStorage.setItem('studio-theme', next); } catch (_) {}
     });
     try {
       const savedTheme = localStorage.getItem('studio-theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme;
-    } catch (_) {}
+      applyStudioTheme(savedTheme || 'dark');
+    } catch (_) {
+      applyStudioTheme('dark');
+    }
 
     // Tabs
     function switchTab(tab) {

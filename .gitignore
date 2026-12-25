@@ -19,6 +19,6 @@ coverage/
 .DS_Store
 .vscode/
 
-# Root source audio files (served via public/audio/kanade.mp3)
+# Root source audio files (served via public/audio/amadare.mp3)
 /*.flac
 /*.mp3

@@ -113,7 +113,7 @@ const MOBIUS_IDENTITIES = [
 ];
 
 const MINI_TOY_PATTERNS: number[][] = [
-  [0, 1, 0, 1, 1, 1, 0, 1, 0],
+  [1, 1, 0, 1, 0, 1, 0, 1, 1],
   [1, 1, 1, 0, 0, 0, 1, 1, 1],
   [1, 0, 1, 0, 0, 0, 1, 0, 1],
 ];
@@ -151,43 +151,70 @@ type RelicId = 'shimeji3' | 'doubleEgg' | 'rationEmpty' | 'nukoSong' | 'topLayer
 
 const PROFILE_TAGS = ['C++20 / OI', 'PyTorch / WM', 'Astro / TS', '数论反演'];
 
-const RELIC_DEFS: { id: RelicId; name: string; memory: string; hint: string }[] = [
+const RELIC_DEFS: { id: RelicId; name: string; memory: string; hint: string; reward: string }[] = [
   {
     id: 'shimeji3',
     name: '三株蘑菇',
     memory: '已收集「三株蘑菇」：飘雪的夜晚交替轻敲蘑菇与煎蛋，悄悄长出了第三根！',
     hint: '寒夜落雪时，两位邻居你一言我一语，或许会生出一点意料之外的新芽。',
+    reward: '顶栏粒子天气切换（落雪 / 孢子 / 樱瓣）',
   },
   {
     id: 'doubleEgg',
     name: '双黄荷包蛋',
     memory: '已收集「双黄荷包蛋」：晴天配上暖好的小炉子，收获双倍好运！',
     hint: '清晨的阳光还不够，得先让暗下来的方格替早餐借一点余温。',
+    reward: '隐藏主题「暖阳琥珀」皮肤开关',
   },
   {
     id: 'rationEmpty',
     name: '光盘口粮',
     memory: '已收集「光盘口粮」：读完了小千的全部日记，压缩口粮也吃得干干净净！',
     hint: '行囊里最后一点干粮，总要配着一段从头读到尾的旧日记录，才舍得咽下。',
+    reward: '图书馆「今日运势签」像素抽签',
   },
   {
     id: 'nukoSong',
     name: '雨滴之歌',
     memory: '已收集「雨滴之歌」：♪ 钢盔接住雨声，Nuko 也跟着唱起了歌。',
     hint: '旅途尽头藏着一顶能接住雨声的器物。待回响在耳畔落定，白耳小生物自会应和。',
+    reward: '全局《雨だれの歌》音乐播放器',
   },
   {
     id: 'topLayer',
     name: '最上层钢盔',
     memory: '已收集「最上层钢盔」：能够活着真是太好了。',
-    hint: '向上的阶梯总会在尽头之前停驻。届时唯有仰望寒夜银盘，或轻唤那三个字母，方可见雪原。',
+    hint: '向上的阶梯总会在尽头之前停驻。届时唯有仰望寒夜银盘，或轻唤那只白耳小生物的名字，方可见雪原。',
+    reward: '首页「观景挂机模式」',
   },
   {
     id: 'berry',
     name: '山顶草莓',
     memory: '已收集「山顶草莓」：成功把个人名片护送至顶部最上层出口！',
     hint: '打乱这片方格世界，再亲手把最初的自己一路护送到高处的红门。',
+    reward: '华容道「自动解局演示」与金草莓',
   },
+];
+
+const OMIKUJI_POOL = [
+  { rank: '特吉', yi: '一发 AC · 开新坑', ji: '无端内耗', key: 'S(N) = 1 - ∑', note: '所有复杂求和今天都会自己找到最漂亮的换元。' },
+  { rank: '大吉', yi: '整除分块 · 提前睡觉', ji: '不写取模', key: 'μ * 1 = ε', note: '今天的每一道推柿子都会自然坍缩。' },
+  { rank: '蘑菇吉', yi: '听雨发呆 · 补充口粮', ji: '熬夜改 Bug', key: 'φ * 1 = id', note: '下雪天慢慢走也没关系，鞋底不会打滑。' },
+  { rank: '双黄吉', yi: '清点笔记 · 晨跑晒太阳', ji: '数组越界', key: 'O(N^(2/3))', note: '幸运会像两枚蛋黄一样并排落在盘子里。' },
+  { rank: '晴空吉', yi: '重构旧代码 · 喝热茶', ji: '忘关调试输出', key: 'std::gcd', note: '抬头看看天，今天的光线很适合开履带车。' },
+  { rank: '满月吉', yi: '重读旧日记 · 放空十分钟', ji: '与绝望硬碰硬', key: 'T = kd', note: '和绝望好好相处，先分完今天的口粮吧。' },
+  { rank: '中吉', yi: '写对拍脚本 · 散步', ji: '凭直觉省 long long', key: '1LL << 60', note: '稳稳当当地多查一行边界，就能少吃一发罚时。' },
+  { rank: '小吉', yi: '整理草稿 · 补一局华容道', ji: '强行压行', key: 'd = 1 * 1', note: '步子小一点也没关系，每一格都在靠近山顶。' },
+  { rank: '末吉', yi: '吃顿热的 · 关机早歇', ji: '盲交最后一分钟', key: 'WA on #2', note: '小坑都踩在测试样例上，算不算一种提前排雷。' },
+  { rank: '莫反吉', yi: '画约数表 · 推演恒等式', ji: '跳步漏负号', key: '∑_{d|gcd} μ(d)', note: '把 ∑ 拉到最前面，世界忽然就清爽起来了。' },
+  { rank: '履带吉', yi: '备份存档 · 缓慢前行', ji: '油量见底还不歇', key: 'Kettenkrad', note: '哪怕路面满是废墟，只要履带还在转就不算停下。' },
+  { rank: '雪夜吉', yi: '调暗屏幕 · 听《雨だれの歌》', ji: '开太猛的暖气', key: 'VOL.3 // MOON', note: '安静的夜晚很适合把思绪叠进笔记本里。' },
+  { rank: '草莓吉', yi: '挑战难关 · 收集彩蛋', ji: '半途放弃冲刺', key: 'DASH ✦', note: '只要敢向高处再冲刺一次，悬崖边也有草莓。' },
+  { rank: '雨滴吉', yi: '打扫桌面 · 记下灵感', ji: '忘关窗口淋湿键帽', key: '叮咚 · 叮咚', note: '接住几滴无声落下的灵感，连成一首短歌。' },
+  { rank: '摸鱼吉', yi: '发呆看云 · 吃块巧克力', ji: '假装很忙', key: 'git status', note: '什么都不做的一小时，有时比连肝三小时更管用。' },
+  { rank: '补给吉', yi: '多喝热水 · 整理书签', ji: '拿空口粮凑数', key: 'RATION 4/4', note: '胃里暖起来之后，卡住的 DP 状态转移也会亮起来。' },
+  { rank: '静思吉', yi: '写篇短记 · 跑个小实验', ji: '同时开二十个标签页', key: 'RoPE Sink', note: '关掉多余的噪音，让注意力回到最长的那条上下文。' },
+  { rank: '奇妙吉', yi: '翻看旧照片 · 随手推一题', ji: '过度怀疑直觉', key: 'NUKO ♪', note: '也许明天会在某个不起眼的角落，撞见新的彩蛋。' },
 ];
 
 // Lightweight zero-dep Web Audio synthesizer for raindrop chimes & ration bites
@@ -241,13 +268,6 @@ function playRaindropTone(freq?: number) {
   } catch {}
 }
 
-function playAmadareMelody() {
-  const melody = [659.25, 587.33, 523.25, 587.33, 659.25, 783.99];
-  melody.forEach((freq, i) => {
-    window.setTimeout(() => playRaindropTone(freq), i * 240);
-  });
-}
-
 // Ascending 8-bit fanfare for relic discovery
 function playFanfare(grand = true) {
   try {
@@ -289,6 +309,52 @@ function playFanfare(grand = true) {
 }
 
 const CONFETTI_COLORS = ['#7ec8e3', '#e88b9c', '#f2cc8f', '#98c1a9', '#b89ee8', '#f7f4ec', '#d49635'];
+
+function playShimejiPop(accent = false) {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const base = accent ? 380 : 320;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.55, now + 0.085);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  } catch {}
+}
+
+function playEggTap(warm = false) {
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    const f = warm ? 620 : 520;
+    osc1.frequency.setValueAtTime(f, now);
+    osc1.frequency.exponentialRampToValueAtTime(f * 1.42, now + 0.07);
+    osc2.frequency.setValueAtTime(f * 2, now);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    gain.connect(ctx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.11);
+    osc2.stop(now + 0.11);
+  } catch {}
+}
 
 function playBiteSound(refill = false) {
   try {
@@ -530,6 +596,7 @@ function MiniPixelLights({
     if (!interactive || cleared) return;
     const r = Math.floor(idx / 3);
     const c = idx % 3;
+    playRaindropTone(board[idx] ? 587.33 : 440);
     setSteps((s) => s + 1);
     setBoard((prev) => {
       const next = [...prev];
@@ -566,7 +633,12 @@ function MiniPixelLights({
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-2 p-2">
-      <div className="grid grid-cols-3 gap-1.5 border-2 border-[var(--border-strong)] bg-[var(--lab-board-bg)] p-1.5">
+      <div
+        className={[
+          'grid grid-cols-3 gap-1.5 border-2 bg-[var(--lab-board-bg)] p-1.5 transition-colors',
+          cleared ? 'border-[var(--celeste-gold)]' : 'border-[var(--border-strong)]',
+        ].join(' ')}
+      >
         {board.map((on, idx) => (
           <button
             key={idx}
@@ -574,12 +646,18 @@ function MiniPixelLights({
             onClick={() => press(idx)}
             aria-label={`切换灯 ${idx + 1}`}
             className={[
-              'h-7 w-7 cursor-pointer border-2 transition-all duration-150 active:scale-90',
+              'relative flex h-7 w-7 cursor-pointer items-center justify-center border-2 transition-colors duration-150 active:scale-90',
               on
-                ? 'border-[#f2efe9] bg-[var(--accent)] shadow-[0_0_8px_var(--lab-cell-glow)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--accent)]',
+                ? 'border-[#fff7d6] bg-[var(--celeste-gold)]'
+                : cleared
+                  ? 'border-[var(--celeste-gold)]/40 bg-[var(--bg-surface)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--celeste-gold)]',
             ].join(' ')}
-          />
+          >
+            {!on && cleared && (
+              <span aria-hidden="true" className="h-1.5 w-1.5 bg-[var(--celeste-gold)]/70" />
+            )}
+          </button>
         ))}
       </div>
       <div className="flex w-full items-center justify-center gap-2 font-mono text-[10.5px] tabular-nums">
@@ -587,9 +665,9 @@ function MiniPixelLights({
           <button
             type="button"
             onClick={nextStage}
-            className="cursor-pointer font-pixel text-[9.5px] text-[var(--celeste-gold)] hover:underline"
+            className="cursor-pointer font-pixel text-[9px] text-[var(--celeste-gold)] hover:underline"
           >
-            ★ NEXT ({steps} 步)
+            ★ 余温已蓄 · NEXT ({steps} 步)
           </button>
         ) : (
           <>
@@ -715,6 +793,12 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
   const [notesFx, setNotesFx] = useState<FloatingNote[]>([]);
   const [diaryOpen, setDiaryOpen] = useState<boolean>(false);
   const [diaryIdx, setDiaryIdx] = useState<number>(0);
+  const [fortuneOpen, setFortuneOpen] = useState<boolean>(false);
+  const [fortuneIdx, setFortuneIdx] = useState<number>(0);
+  const [autoSolving, setAutoSolving] = useState<boolean>(false);
+  const [resetArmed, setResetArmed] = useState<boolean>(false);
+  const autoSolveTimerRef = useRef<number>(0);
+  const resetArmTimerRef = useRef<number>(0);
 
   const rationTimerRef = useRef<number>(0);
   const nukoTimerRef = useRef<number>(0);
@@ -773,7 +857,10 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
     }));
     setCelebration({ seq: base, relicId: id, count: next.length, confetti });
-    playFanfare(true);
+    if (id !== 'nukoSong') {
+      playFanfare(true);
+    }
+    window.dispatchEvent(new CustomEvent('relic-unlocked', { detail: { id } }));
     if (celebrateTimerRef.current) window.clearTimeout(celebrateTimerRef.current);
     celebrateTimerRef.current = window.setTimeout(() => setCelebration(null), 3800);
   }, []);
@@ -855,27 +942,116 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     [spawnBurst]
   );
 
-  const handleUndo = useCallback(() => {
-    setHintMove(null);
-    setGame((prev) => undoMove(prev));
+  const stopAutoSolve = useCallback(() => {
+    if (autoSolveTimerRef.current) {
+      window.clearTimeout(autoSolveTimerRef.current);
+      autoSolveTimerRef.current = 0;
+    }
+    setAutoSolving(false);
   }, []);
 
+  const handleToggleAutoSolve = useCallback(() => {
+    if (autoSolving) {
+      stopAutoSolve();
+      return;
+    }
+    if (!relicsRef.current.includes('berry')) return;
+    const sol = solveMinSteps(game.tiles, 40000);
+    if (!sol || sol.length === 0) return;
+    setAutoSolving(true);
+    setSlideMode(true);
+    let idx = 0;
+    const step = () => {
+      if (idx >= sol.length) {
+        autoSolveTimerRef.current = 0;
+        setAutoSolving(false);
+        return;
+      }
+      const m = sol[idx];
+      idx += 1;
+      performMove(m.tileId, m.dir);
+      autoSolveTimerRef.current = window.setTimeout(step, 220);
+    };
+    step();
+  }, [autoSolving, game.tiles, performMove, stopAutoSolve]);
+
+  const handleDrawFortune = useCallback(() => {
+    if (!relicsRef.current.includes('rationEmpty')) return;
+    setDiaryOpen(false);
+    setFortuneOpen(true);
+    const next = (fortuneIdx + 1 + Math.floor(Math.random() * (OMIKUJI_POOL.length - 1))) % OMIKUJI_POOL.length;
+    setFortuneIdx(next);
+    playRaindropTone(659.25);
+    window.setTimeout(() => playRaindropTone(880), 90);
+  }, [fortuneIdx]);
+
+  const handleResetAllRelics = useCallback(() => {
+    if (!resetArmed) {
+      setResetArmed(true);
+      if (resetArmTimerRef.current) window.clearTimeout(resetArmTimerRef.current);
+      resetArmTimerRef.current = window.setTimeout(() => setResetArmed(false), 3200);
+      return;
+    }
+    if (resetArmTimerRef.current) window.clearTimeout(resetArmTimerRef.current);
+    setResetArmed(false);
+    stopAutoSolve();
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem('blog_weather_fx_v1');
+      window.localStorage.removeItem('blog_sparkle_fx_v1');
+      window.localStorage.removeItem('blog_focus_timer_v1');
+      window.localStorage.removeItem('blog_golden_palette_v1');
+      window.localStorage.removeItem('blog_music_prefs_v1');
+    } catch {}
+    relicsRef.current = [];
+    setRelics([]);
+    setBerries(0);
+    setRewardedRun(false);
+    setTopLayerUnlocked(false);
+    setShowTopModal(false);
+    setThirdSprout(false);
+    setDoubleYolk(false);
+    setStoveWarm(false);
+    setRationBites(4);
+    setLayerIdx(0);
+    layerIdxRef.current = 0;
+    setNukoClicks(0);
+    setNukoGlowing(false);
+    setFortuneOpen(false);
+    setDiaryOpen(false);
+    setCelebration(null);
+    shimejiEggSeqRef.current = '';
+    diarySeenRef.current.clear();
+    helmetChimesRef.current = 0;
+    setRelicMsg('已清空全部彩蛋存档，欢迎重新探索。');
+    setShowBubble(true);
+    window.dispatchEvent(new CustomEvent('relics-reset'));
+  }, [resetArmed, stopAutoSolve]);
+
+  const handleUndo = useCallback(() => {
+    stopAutoSolve();
+    setHintMove(null);
+    setGame((prev) => undoMove(prev));
+  }, [stopAutoSolve]);
+
   const handleReset = useCallback(() => {
+    stopAutoSolve();
     setHintMove(null);
     setSelectedId(null);
     setRewardedRun(false);
     setSlideMode(false);
     setGame(resetState('free'));
-  }, []);
+  }, [stopAutoSolve]);
 
   const handleStartChallenge = useCallback(() => {
+    stopAutoSolve();
     seedRef.current += 137;
     setHintMove(null);
     setSelectedId(null);
     setRewardedRun(false);
     setSlideMode(true);
     setGame(createChallengeState(seedRef.current));
-  }, []);
+  }, [stopAutoSolve]);
 
   const handleHint = useCallback(() => {
     const sol = solveMinSteps(game.tiles, 25000);
@@ -896,6 +1072,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     }
 
     if (relicsRef.current.includes('shimeji3')) {
+      playShimejiPop(false);
       setRelicMsg(null);
       setQuoteIdx((q) => ((q < 0 ? 0 : q) + 1) % SHIMEJI_QUOTES.length);
       return;
@@ -906,6 +1083,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     try {
       snowOn = window.localStorage.getItem('pixel-snow') !== 'off';
     } catch {}
+
+    playShimejiPop(isDark && snowOn);
 
     if (!isDark) {
       shimejiEggSeqRef.current = '';
@@ -958,6 +1137,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     } else if (!isDark || !snowOn) {
       shimejiEggSeqRef.current = '';
     }
+
+    playEggTap(!isDark && stoveWarm);
 
     if (relicsRef.current.includes('doubleEgg')) {
       setRelicMsg(null);
@@ -1022,11 +1203,11 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
   }, []);
 
   const openTopLayerModal = useCallback(() => {
+    if (relicsRef.current.includes('topLayer')) return;
     setShowTopModal(true);
     setTopLayerUnlocked(true);
     unlockRelic('topLayer');
     saveStored({ topLayerUnlocked: true });
-    playAmadareMelody();
   }, [unlockRelic]);
 
   const showStatusToast = useCallback((msg: string, ms = 3200) => {
@@ -1075,9 +1256,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     const cur = layerIdxRef.current;
     if (cur >= 3) {
       playRaindropTone(587.33);
-      if (cur === 4 || relicsRef.current.includes('topLayer')) {
-        openTopLayerModal();
-      } else {
+      if (cur < 4 && !relicsRef.current.includes('topLayer')) {
         showStatusToast('缆绳到此为止了。夜空似乎很近…', 3600);
       }
       return;
@@ -1090,7 +1269,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     if (next === 3 && !relicsRef.current.includes('topLayer')) {
       showStatusToast('缆绳到此为止了。夜空似乎很近…', 3600);
     }
-  }, [openTopLayerModal, showStatusToast]);
+  }, [showStatusToast]);
 
   const handleBoopNuko = useCallback(() => {
     setNukoPop(false);
@@ -1107,7 +1286,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
       setNukoQuoteIdx(4);
       setNukoGlowing(true);
       unlockRelic('nukoSong');
-      playAmadareMelody();
+      window.dispatchEvent(new CustomEvent('unlock-amadare-song', { detail: { autoplay: true } }));
       spawnFloatingNotes(3);
       window.setTimeout(() => setNukoGlowing(false), 2100);
     } else if (next % 3 === 0) {
@@ -1125,6 +1304,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
   }, [nukoClicks, spawnFloatingNotes, unlockRelic]);
 
   const handleToggleDiary = useCallback(() => {
+    setFortuneOpen(false);
     if (!diaryOpen) {
       diarySeenRef.current.add(diaryIdx);
       setDiaryOpen(true);
@@ -1156,7 +1336,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     };
   }, [openTopLayerModal]);
 
-  // Secret keyboard codes: type "glt" or "nuko" after reaching LAYER 04 to unlock TOP LAYER
+  // Secret keyboard code: type "nuko" after reaching LAYER 04 to unlock TOP LAYER
   useEffect(() => {
     const onSecretKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && showTopModal) {
@@ -1170,8 +1350,9 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
       const next = (secretBufRef.current + e.key.toLowerCase()).slice(-8);
       secretBufRef.current = next;
-      if (next.endsWith('glt') || next.endsWith('nuko')) {
+      if (next.endsWith('nuko')) {
         secretBufRef.current = '';
+        if (relicsRef.current.includes('topLayer')) return;
         if (layerIdxRef.current < 3) {
           showStatusToast('还不够高，风声传不到这里…', 3400);
           return;
@@ -1190,6 +1371,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
       if (rationTimerRef.current) window.clearTimeout(rationTimerRef.current);
       if (nukoTimerRef.current) window.clearTimeout(nukoTimerRef.current);
       if (celebrateTimerRef.current) window.clearTimeout(celebrateTimerRef.current);
+      if (autoSolveTimerRef.current) window.clearTimeout(autoSolveTimerRef.current);
+      if (resetArmTimerRef.current) window.clearTimeout(resetArmTimerRef.current);
     };
   }, []);
 
@@ -1395,7 +1578,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               barClass: 'border-[var(--border-strong)] bg-[var(--celeste-berry)] text-[#151621]',
               labelClass: 'text-[#151621] font-bold',
             })}
-            <div className={`flex flex-1 flex-col justify-between p-5 ${bodyDim}`}>
+            <div className={`flex flex-1 flex-col justify-between p-4 ${bodyDim}`}>
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3.5">
@@ -1465,13 +1648,15 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
 
                 {/* Always-visible compact JRPG dialogue bubble */}
                 {showBubble && (
-                  <div className="mt-2.5 flex items-center gap-2 border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-pixel-zh text-xs text-[var(--text-secondary)] shadow-[2px_2px_0_rgba(0,0,0,0.2)]">
-                    {speaker === 'egg' ? (
-                      <PixelFriedEgg size={14} doubleYolk={doubleYolk} />
-                    ) : (
-                      <PixelShimeji size={14} thirdSprout={thirdSprout} />
-                    )}
-                    <span className="truncate">
+                  <div className="mt-2.5 flex items-start gap-2 border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 font-pixel-zh text-xs text-[var(--text-secondary)] shadow-[2px_2px_0_rgba(0,0,0,0.2)]">
+                    <span className="mt-0.5 shrink-0">
+                      {speaker === 'egg' ? (
+                        <PixelFriedEgg size={14} doubleYolk={doubleYolk} />
+                      ) : (
+                        <PixelShimeji size={14} thirdSprout={thirdSprout} />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1 break-words leading-snug">
                       「
                       {relicMsg
                         ? relicMsg
@@ -1505,9 +1690,26 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                       <span className="font-pixel text-[8.5px] text-[var(--text-muted)]">
                         RELICS // 彩蛋图鉴
                       </span>
-                      <span className="tabular-nums text-[var(--text-secondary)]">
-                        <strong className="text-[var(--celeste-gold)]">{relics.length}</strong> / 6
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {relics.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleResetAllRelics}
+                            title="清空全部本地彩蛋存档重新体验"
+                            className={[
+                              'cursor-pointer border px-1.5 py-0.5 font-mono text-[9.5px] transition-colors',
+                              resetArmed
+                                ? 'border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] text-[var(--celeste-berry)]'
+                                : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:border-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                            ].join(' ')}
+                          >
+                            {resetArmed ? '确认清空?' : '重置'}
+                          </button>
+                        )}
+                        <span className="tabular-nums text-[var(--text-secondary)]">
+                          <strong className="text-[var(--celeste-gold)]">{relics.length}</strong> / 6
+                        </span>
+                      </div>
                     </div>
                     <div className="grid grid-cols-6 gap-1.5">
                       {RELIC_DEFS.map((r) => {
@@ -1517,12 +1719,12 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                             key={r.id}
                             type="button"
                             onClick={() => {
-                              setRelicMsg(unlocked ? r.memory : r.hint);
+                              setRelicMsg(unlocked ? `${r.memory}（已解锁：${r.reward}）` : r.hint);
                               setShowBubble(true);
                               playRaindropTone(unlocked ? 783.99 : 440);
                             }}
-                            title={unlocked ? r.name : '点击查看探索线索'}
-                            aria-label={unlocked ? `已收集：${r.name}` : `未解锁彩蛋：${r.name}`}
+                            title={unlocked ? `${r.name} · ${r.reward}` : '点击查看探索线索'}
+                            aria-label={unlocked ? `已收集：${r.name}` : '未解锁彩蛋'}
                             className={[
                               'flex h-10 cursor-pointer items-center justify-center border-2 transition-colors',
                               unlocked
@@ -1700,6 +1902,32 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                 </div>
               )}
 
+              {fortuneOpen && relics.includes('rationEmpty') && (
+                <div className="absolute inset-x-3 bottom-10 z-20 border-2 border-[var(--celeste-gold)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.4)]">
+                  <div className="flex items-center justify-between gap-2 font-pixel text-[8.5px] text-[var(--celeste-gold)]">
+                    <span>OMIKUJI · 今日运势【{OMIKUJI_POOL[fortuneIdx].rank}】</span>
+                    <button
+                      type="button"
+                      onClick={() => setFortuneOpen(false)}
+                      aria-label="收起运势签"
+                      className="cursor-pointer border border-transparent px-1 font-mono text-[11px] text-[var(--text-muted)] hover:border-[var(--border-subtle)] hover:text-[var(--text-primary)]"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]">
+                    <span>宜：{OMIKUJI_POOL[fortuneIdx].yi}</span>
+                    <span>忌：{OMIKUJI_POOL[fortuneIdx].ji}</span>
+                  </div>
+                  <p className="mt-1 font-pixel-zh text-[11.5px] leading-snug text-[var(--text-primary)]">
+                    「{OMIKUJI_POOL[fortuneIdx].note}」
+                  </p>
+                  <div className="mt-1 font-mono text-[10px] text-[var(--accent)]">
+                    LUCKY KEY // {OMIKUJI_POOL[fortuneIdx].key}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-0.5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-1.5 font-mono text-[11px]">
                 <div className="flex items-center gap-1.5">
                   <span className="hidden text-[var(--text-muted)] sm:inline">KaTeX</span>
@@ -1725,6 +1953,21 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                   >
                     {diaryOpen ? '下一页' : '日记'}
                   </button>
+                  {relics.includes('rationEmpty') && (
+                    <button
+                      type="button"
+                      onClick={handleDrawFortune}
+                      title="彩蛋奖励：抽取今日像素运势签"
+                      className={[
+                        'cursor-pointer border px-1.5 py-0.5 text-[10px]',
+                        fortuneOpen
+                          ? 'border-[var(--celeste-gold)] bg-[var(--celeste-gold)]/20 text-[var(--celeste-gold)]'
+                          : 'border-[var(--celeste-gold)]/70 bg-[var(--bg-surface-elevated)] text-[var(--celeste-gold)] hover:border-[var(--celeste-gold)]',
+                      ].join(' ')}
+                    >
+                      {fortuneOpen ? '再抽' : '抽签'}
+                    </button>
+                  )}
                 </div>
                 <a href="/notes" className="text-[var(--accent)] hover:underline">
                   全部 {counts.notes} 篇 →
@@ -1935,17 +2178,15 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
           <div className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-pixel text-[11px] text-[var(--text-primary)]">
             <PixelShimeji size={15} />
             <PixelFriedEgg size={15} />
-            <PixelStrawberry golden={game.solved} size={15} />
+            <PixelStrawberry golden={game.solved || relics.includes('berry')} size={15} />
             <span className="tabular-nums">x{berries}</span>
             {topLayerUnlocked && (
-              <button
-                type="button"
-                onClick={openTopLayerModal}
-                title="已到达最上层！点击重温雪原纪念明信片"
-                className="ml-0.5 inline-flex cursor-pointer items-center border-l border-[var(--border-subtle)] pl-1.5"
+              <span
+                title="已抵达最上层"
+                className="ml-0.5 inline-flex items-center border-l border-[var(--border-subtle)] pl-1.5"
               >
                 <PixelHelmet size={14} />
-              </button>
+              </span>
             )}
           </div>
 
@@ -2032,6 +2273,22 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
             >
               <Lightbulb width={14} height={14} />
               <span>提示</span>
+            </button>
+          )}
+          {relics.includes('berry') && !game.solved && (
+            <button
+              type="button"
+              onClick={handleToggleAutoSolve}
+              title="彩蛋奖励：自动推演并把名片护送到顶部出口"
+              className={[
+                'pixel-btn cursor-pointer px-2.5 py-1 font-mono text-[11.5px]',
+                autoSolving
+                  ? 'border-[var(--celeste-gold)] bg-[var(--celeste-gold)] text-[#151621] font-semibold'
+                  : 'text-[var(--celeste-gold)]',
+              ].join(' ')}
+            >
+              <Sparkles width={14} height={14} />
+              <span>{autoSolving ? '暂停演示' : '自动演示'}</span>
             </button>
           )}
           <button
@@ -2365,6 +2622,9 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                   <div className="mt-1 text-xs leading-snug text-[#cdc9c2]">{def.memory.replace(/^已收集「[^」]*」：/, '')}</div>
                 </div>
               </div>
+              <div className="mt-2.5 border border-[#7ec8e3]/45 bg-[#1f2438] px-2.5 py-1 font-mono text-[10.5px] text-[#7ec8e3]">
+                NEW FEATURE // 已解锁：{def.reward}
+              </div>
               <div className="mt-3 grid grid-cols-6 gap-1">
                 {RELIC_DEFS.map((r) => (
                   <span
@@ -2459,17 +2719,10 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               「能够活着真是太好了。」
             </p>
             <p className="mt-1 text-center font-mono text-[11px] text-[#9aa0b8]">
-              少女终末旅行 × 蘑菇的拟态日常 · 秘密指令: glt / nuko
+              少女终末旅行 × 蘑菇的拟态日常 · 秘密指令: nuko
             </p>
 
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                onClick={playAmadareMelody}
-                className="pixel-btn cursor-pointer border-[#7ec8e3] bg-transparent px-3 py-1.5 font-mono text-xs text-[#7ec8e3]"
-              >
-                播放雨滴之歌 ♪
-              </button>
               <button
                 type="button"
                 onClick={() => setShowTopModal(false)}

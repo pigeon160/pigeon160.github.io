@@ -22,7 +22,7 @@ const navLinks = [
 ---
 
 <header
-  class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--header-bg)] backdrop-blur-md"
+  class="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--header-bg)]"
 >
   <div
     class:list={[
@@ -118,6 +118,40 @@ const navLinks = [
           <rect x="6" y="2" width="1" height="1" fill="currentColor" />
           <rect x="2" y="6" width="1" height="1" fill="currentColor" />
           <rect x="6" y="6" width="1" height="1" fill="currentColor" />
+        </svg>
+      </button>
+
+      <!-- Relic-unlocked feature: Shimeji weather mode switcher (snow / spores / petals) -->
+      <button
+        type="button"
+        data-weather-mode
+        hidden
+        aria-label="切换粒子天气形态"
+        title="彩蛋奖励：切换落雪 / 孢子 / 樱瓣"
+        class="pixel-btn relic-locked h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap px-2 font-pixel-zh text-[11px] text-[var(--shimeji-sage)]"
+      >
+        <span data-weather-icon aria-hidden="true">❄</span>
+        <span data-weather-label class="hidden sm:inline">落雪</span>
+      </button>
+
+      <!-- Relic-unlocked feature: Double-yolk Golden Hour hidden palette toggle -->
+      <button
+        type="button"
+        data-golden-toggle
+        hidden
+        aria-pressed="false"
+        aria-label="切换暖阳琥珀主题"
+        title="彩蛋奖励：切换隐藏主题「暖阳琥珀」"
+        class="pixel-btn relic-locked h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-[var(--celeste-gold)]"
+      >
+        <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" class="shrink-0">
+          <rect x="2" y="3" width="8" height="6" fill="#fdfbf5" />
+          <rect x="3" y="2" width="6" height="8" fill="#fdfbf5" />
+          <rect x="1" y="4" width="10" height="4" fill="#ebe4d5" />
+          <rect x="3" y="4" width="2" height="2" fill="#f2cc8f" />
+          <rect x="6" y="5" width="3" height="2" fill="#e6a93c" />
+          <rect x="3" y="4" width="1" height="1" fill="#fff7d6" />
+          <rect x="7" y="5" width="1" height="1" fill="#fff7d6" />
         </svg>
       </button>
 

@@ -65,9 +65,6 @@
 
 /* Shimeji Simulation × Celeste Twilight / Afternoon Sky */
 .celeste-sky {
-  position: relative;
-  min-height: calc(100vh - 3.5rem);
-  overflow-x: clip;
   background:
     radial-gradient(2px 2px at 12% 16%, rgba(242, 239, 233, 0.72), transparent),
     radial-gradient(2px 2px at 28% 9%, rgba(126, 200, 227, 0.65), transparent),
@@ -358,7 +355,6 @@
     radial-gradient(2px 2px at 22px 74px, #f2efe9, transparent 100%),
     radial-gradient(2px 2px at 84px 78px, #98c1a9, transparent 100%);
   background-size: 96px 96px, 84px 84px, 100% 100%;
-  animation: dreamDrift 14s linear infinite;
   border: 2px solid #f2efe9;
   box-shadow: 4px 4px 0 rgba(10, 11, 18, 0.68), inset 0 0 0 2px rgba(126, 200, 227, 0.28);
   color: #f2efe9;
@@ -516,7 +512,7 @@
 }
 
 .pixel-radar {
-  animation: radarPulse 2.6s ease-in-out infinite;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
 }
 
 /* Girls' Last Tour (少女终末旅行) worldbuilding & easter egg animations */
@@ -665,11 +661,9 @@ html.theme-transitioning::view-transition-new(root) {
 
 @keyframes nukoMoonGlow {
   0%, 100% {
-    filter: drop-shadow(0 0 3px rgba(247, 244, 236, 0.45));
-    opacity: 0.85;
+    opacity: 0.72;
   }
   50% {
-    filter: drop-shadow(0 0 9px rgba(126, 200, 227, 0.88));
     opacity: 1;
   }
 }
@@ -737,25 +731,27 @@ html.theme-transitioning::view-transition-new(root) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.48;
-  background-color: color-mix(in srgb, var(--bg-surface) 48%, transparent);
-  backdrop-filter: blur(2px);
-  color: var(--accent);
-  border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent);
-  box-shadow: 1px 1px 0 rgba(10, 11, 18, 0.32);
+  opacity: 0.72;
+  background-color: color-mix(in srgb, var(--bg-surface-elevated) 88%, transparent);
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--border-strong) 35%, transparent);
   cursor: pointer;
-  transition: transform 100ms var(--ease-kinetic), opacity 140ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: transform 100ms var(--ease-kinetic), opacity 140ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .group\/tile:hover .edge-wing-btn {
-  opacity: 0.86;
+  opacity: 0.96;
+  color: var(--text-primary);
+  border-color: var(--border-hover);
 }
 
 .edge-wing-btn:hover {
   opacity: 1;
-  background-color: var(--accent);
-  color: #11121d;
-  border-color: var(--text-primary);
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pixel-sm);
 }
 
 .edge-wing-btn:active {
@@ -845,6 +841,26 @@ html.theme-transitioning::view-transition-new(root) {
   .edge-wing-hint {
     animation: none;
   }
+}
+
+/* Relic-unlocked feature: Zen Sky View mode (topLayer relic) */
+[hidden],
+.relic-locked {
+  display: none !important;
+}
+
+html.zen-sky-mode [data-zen-hide] {
+  display: none !important;
+}
+
+html.zen-sky-mode [data-sky-stage-box] {
+  min-height: 46vh;
+  transition: min-height 320ms var(--ease-kinetic);
+}
+
+html.zen-sky-mode [data-zen-toggle] {
+  border-color: var(--celeste-gold);
+  color: var(--celeste-gold);
 }
 
 /* Pixel primitives */

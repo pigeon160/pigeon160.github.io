@@ -9,6 +9,7 @@ import { SITE } from '@/config/site';
 import Header from '@/components/common/Header.astro';
 import SearchModal from '@/components/common/SearchModal.astro';
 import MusicPlayer from '@/components/common/MusicPlayer.astro';
+import SkyBackdrop from '@/components/common/SkyBackdrop.astro';
 
 interface Props {
   title: string;
@@ -55,8 +56,36 @@ const emailAddr = SITE.social.email.trim();
         }
         function applyTheme(doc) {
           doc.documentElement.dataset.theme = resolveTheme();
+          try {
+            const raw = localStorage.getItem('blog_home_v1:klotski');
+            const parsed = raw ? JSON.parse(raw) : null;
+            const hasEgg = Boolean(parsed && Array.isArray(parsed.relics) && parsed.relics.includes('doubleEgg'));
+            if (hasEgg && localStorage.getItem('blog_golden_palette_v1') === 'on') {
+              doc.documentElement.dataset.palette = 'golden';
+            } else {
+              delete doc.documentElement.dataset.palette;
+            }
+          } catch (_) {
+            delete doc.documentElement.dataset.palette;
+          }
         }
         applyTheme(document);
+        // One-click relic reset query param (?reset-relics=1)
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          if (sp.get('reset-relics') === '1') {
+            localStorage.removeItem('blog_home_v1:klotski');
+            localStorage.removeItem('blog_weather_fx_v1');
+            localStorage.removeItem('blog_sparkle_fx_v1');
+            localStorage.removeItem('blog_focus_timer_v1');
+            localStorage.removeItem('blog_golden_palette_v1');
+            localStorage.removeItem('blog_music_prefs_v1');
+            delete document.documentElement.dataset.palette;
+            sp.delete('reset-relics');
+            const qs = sp.toString();
+            window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+          }
+        } catch (_) {}
         if (!window.__themeSwapBound) {
           window.__themeSwapBound = true;
           document.addEventListener('astro:before-swap', (e) => {
@@ -70,15 +99,16 @@ const emailAddr = SITE.social.email.trim();
     <ClientRouter />
   </head>
   <body class="flex min-h-screen flex-col">
+    <SkyBackdrop />
     <canvas id="pixel-snow-canvas" aria-hidden="true"></canvas>
     <Header minimal={minimalHeader} />
 
-    <main class="flex-1" data-pagefind-body>
+    <main class="relative z-10 flex-1" data-pagefind-body>
       <slot />
     </main>
 
     {!hideFooter && (
-      <footer class="mt-16 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 py-6 text-xs text-[var(--text-muted)]">
+      <footer class="relative z-10 mt-16 border-t-2 border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 pt-6 pb-16 text-xs text-[var(--text-muted)]">
         <div class="mx-auto flex max-w-[90rem] flex-col items-center justify-between gap-2.5 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div class="flex flex-wrap items-center gap-2">
             <!-- Mini pixel mushroom + fried egg pair -->
@@ -173,6 +203,8 @@ const emailAddr = SITE.social.email.trim();
           onResize: null,
           onMove: null,
           onToggle: null,
+          refreshColors: null,
+          resume: null,
           flakes: [],
           wind: 0,
           targetWind: 0,
@@ -229,17 +261,80 @@ const emailAddr = SITE.social.email.trim();
           }
         }
 
+        const WEATHER_KEY = 'blog_weather_fx_v1';
+        const WEATHER_MODES = ['snow', 'spores', 'petals'];
+        const WEATHER_META = {
+          snow: { icon: '❄', label: '落雪' },
+          spores: { icon: '✿', label: '孢子' },
+          petals: { icon: '❀', label: '樱瓣' },
+        };
+
+        function hasRelic(id) {
+          try {
+            const raw = localStorage.getItem('blog_home_v1:klotski');
+            if (!raw) return false;
+            const p = JSON.parse(raw);
+            return Boolean(p && Array.isArray(p.relics) && p.relics.includes(id));
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function getWeatherMode() {
+          if (!hasRelic('shimeji3')) return 'snow';
+          try {
+            const v = localStorage.getItem(WEATHER_KEY);
+            if (v && WEATHER_MODES.includes(v)) return v;
+          } catch (_) {}
+          return 'snow';
+        }
+
+        function setWeatherMode(mode) {
+          try {
+            localStorage.setItem(WEATHER_KEY, mode);
+          } catch (_) {}
+        }
+
+        function syncWeatherButton() {
+          const unlocked = hasRelic('shimeji3');
+          const mode = getWeatherMode();
+          const meta = WEATHER_META[mode] || WEATHER_META.snow;
+          document.querySelectorAll('[data-weather-mode]').forEach((btn) => {
+            btn.hidden = !unlocked;
+            btn.classList.toggle('relic-locked', !unlocked);
+            btn.classList.toggle('inline-flex', unlocked);
+            const icon = btn.querySelector('[data-weather-icon]');
+            const label = btn.querySelector('[data-weather-label]');
+            if (icon) icon.textContent = meta.icon;
+            if (label) label.textContent = meta.label;
+            btn.style.borderColor = unlocked && mode !== 'snow' ? 'var(--shimeji-sage)' : '';
+          });
+        }
+
         function initSnow() {
           cleanupSnow();
           const canvas = document.getElementById('pixel-snow-canvas');
           const on = isSnowEnabled();
+          const weatherMode = getWeatherMode();
           window.__pixelSnowEnabled = on;
           syncToggleButtons(on);
+          syncWeatherButton();
 
           document.querySelectorAll('[data-snow-toggle]').forEach((btn) => {
             btn.onclick = () => {
               const next = !isSnowEnabled();
               setSnowEnabled(next);
+              initSnow();
+            };
+          });
+
+          document.querySelectorAll('[data-weather-mode]').forEach((btn) => {
+            btn.onclick = () => {
+              if (!hasRelic('shimeji3')) return;
+              const cur = getWeatherMode();
+              const next = WEATHER_MODES[(WEATHER_MODES.indexOf(cur) + 1) % WEATHER_MODES.length];
+              setWeatherMode(next);
+              if (!isSnowEnabled()) setSnowEnabled(true);
               initSnow();
             };
           });
@@ -256,16 +351,15 @@ const emailAddr = SITE.social.email.trim();
           let width = 0;
           let height = 0;
           const isHome = window.location.pathname === '/' || window.location.pathname === '/index.html';
-          const count = isHome ? 96 : 24;
+          const count = isHome ? 48 : 16;
           const alphaScale = isHome ? 1 : 0.55;
 
           const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            // 1x DPR for crisp pixel snow and ~75% lower GPU fill cost
             width = window.innerWidth;
             height = window.innerHeight;
-            canvas.width = Math.round(width * dpr);
-            canvas.height = Math.round(height * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            canvas.width = width;
+            canvas.height = height;
           };
 
           const makeFlake = (randomY) => {
@@ -307,6 +401,10 @@ const emailAddr = SITE.social.email.trim();
               isLight: document.documentElement.dataset.theme === 'light',
             };
           };
+          let cachedColors = readColors();
+          state.refreshColors = () => {
+            cachedColors = readColors();
+          };
 
           const drawCross = (x, y, px, fill, stroke, isLight, tint) => {
             const rx = Math.round(x);
@@ -325,16 +423,28 @@ const emailAddr = SITE.social.email.trim();
             ctx.fillRect(rx, ry + px, px, px);
           };
 
-          const tick = () => {
-            state.wind += (state.targetWind - state.wind) * 0.03;
+          let lastDraw = 0;
+          const FRAME_MS = 33; // ~30fps cap for calm CPU/GPU usage
+
+          const tick = (now) => {
+            if (document.hidden) {
+              state.rafId = 0;
+              return;
+            }
+            state.rafId = window.requestAnimationFrame(tick);
+            if (lastDraw && now - lastDraw < FRAME_MS) return;
+            const stepScale = lastDraw ? Math.min(2.5, (now - lastDraw) / 16.67) : 1;
+            lastDraw = now;
+
+            state.wind += (state.targetWind - state.wind) * (0.03 * stepScale);
             ctx.clearRect(0, 0, width, height);
-            const { fill, stroke, isLight } = readColors();
+            const { fill, stroke, isLight } = cachedColors;
 
             for (let i = 0; i < state.flakes.length; i++) {
               const f = state.flakes[i];
-              f.phase += 0.015 + f.layer * 0.006;
-              f.y += f.vy;
-              f.x += Math.sin(f.phase) * f.sway + state.wind * (0.45 + f.layer * 0.35);
+              f.phase += (0.015 + f.layer * 0.006) * stepScale;
+              f.y += f.vy * stepScale;
+              f.x += (Math.sin(f.phase) * f.sway + state.wind * (0.45 + f.layer * 0.35)) * stepScale;
 
               if (f.y > height + 18) {
                 state.flakes[i] = makeFlake(false);
@@ -344,7 +454,32 @@ const emailAddr = SITE.social.email.trim();
               if (f.x < -18) f.x = width + 14;
 
               ctx.globalAlpha = f.alpha;
-              if (f.layer === 2) {
+              if (weatherMode === 'spores') {
+                const sporeColors = ['#f2cc8f', '#98c1a9', '#7ec8e3', '#e88b9c'];
+                const col = sporeColors[f.layer === 2 ? 0 : (f.tint === 'pink' ? 3 : f.layer + 1)];
+                const rx = Math.round(f.x);
+                const ry = Math.round(f.y);
+                const s = f.layer === 2 ? 4 : f.layer === 1 ? 3 : 2;
+                ctx.globalAlpha = f.alpha * (0.65 + 0.35 * Math.sin(f.phase * 2));
+                ctx.fillStyle = col;
+                ctx.fillRect(rx - 1, ry - 1, s + 2, s + 2);
+                ctx.globalAlpha = f.alpha;
+                ctx.fillStyle = '#fff9e6';
+                ctx.fillRect(rx, ry, s, s);
+              } else if (weatherMode === 'petals') {
+                const petalColors = ['#f4a7b9', '#e88b9c', '#fadadd'];
+                const col = petalColors[f.layer % petalColors.length];
+                const rx = Math.round(f.x);
+                const ry = Math.round(f.y);
+                ctx.fillStyle = col;
+                if (f.layer === 2) {
+                  ctx.fillRect(rx, ry, 5, 2);
+                  ctx.fillRect(rx + 1, ry - 1, 3, 4);
+                } else {
+                  ctx.fillRect(rx, ry, 4, 2);
+                  ctx.fillRect(rx + 1, ry + 2, 2, 1);
+                }
+              } else if (f.layer === 2) {
                 drawCross(f.x, f.y, f.size, fill, stroke, isLight, f.tint);
               } else {
                 const rx = Math.round(f.x);
@@ -358,18 +493,141 @@ const emailAddr = SITE.social.email.trim();
               }
             }
             ctx.globalAlpha = 1;
-            state.rafId = window.requestAnimationFrame(tick);
           };
 
-          state.rafId = window.requestAnimationFrame(tick);
+          state.resume = () => {
+            if (!state.rafId && !document.hidden && isSnowEnabled()) {
+              lastDraw = 0;
+              state.rafId = window.requestAnimationFrame(tick);
+            }
+          };
+
+          if (!document.hidden) {
+            state.rafId = window.requestAnimationFrame(tick);
+          }
         }
 
         if (!window.__pixelSnowBound) {
           window.__pixelSnowBound = true;
           document.addEventListener('astro:page-load', initSnow);
           document.addEventListener('astro:before-swap', cleanupSnow);
+          window.addEventListener('theme-changed', () => {
+            if (state.refreshColors) state.refreshColors();
+          });
+          window.addEventListener('palette-changed', () => {
+            if (state.refreshColors) state.refreshColors();
+          });
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+              if (state.rafId) {
+                window.cancelAnimationFrame(state.rafId);
+                state.rafId = 0;
+              }
+            } else if (state.resume) {
+              state.resume();
+            }
+          });
+          window.addEventListener('relic-unlocked', (e) => {
+            if (e && e.detail && e.detail.id === 'shimeji3') {
+              setWeatherMode('spores');
+              setSnowEnabled(true);
+              initSnow();
+            }
+          });
+          window.addEventListener('relics-reset', () => {
+            try {
+              localStorage.removeItem(WEATHER_KEY);
+            } catch (_) {}
+            initSnow();
+          });
         }
         initSnow();
+      })();
+    </script>
+
+    <!-- Relic-unlocked Golden Hour hidden palette (doubleEgg relic) -->
+    <script is:inline>
+      (function () {
+        const PALETTE_KEY = 'blog_golden_palette_v1';
+
+        function hasEggRelic() {
+          try {
+            const raw = localStorage.getItem('blog_home_v1:klotski');
+            if (!raw) return false;
+            const p = JSON.parse(raw);
+            return Boolean(p && Array.isArray(p.relics) && p.relics.includes('doubleEgg'));
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function isGoldenOn() {
+          if (!hasEggRelic()) return false;
+          try {
+            return localStorage.getItem(PALETTE_KEY) === 'on';
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function applyGoldenPalette(on) {
+          if (on) {
+            document.documentElement.dataset.palette = 'golden';
+          } else {
+            delete document.documentElement.dataset.palette;
+          }
+        }
+
+        function syncGoldenButtons() {
+          const unlocked = hasEggRelic();
+          const on = isGoldenOn();
+          applyGoldenPalette(on);
+          document.querySelectorAll('[data-golden-toggle]').forEach((btn) => {
+            btn.hidden = !unlocked;
+            btn.classList.toggle('relic-locked', !unlocked);
+            btn.classList.toggle('inline-flex', unlocked);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.style.borderColor = on ? 'var(--celeste-gold)' : '';
+            btn.style.backgroundColor = on ? 'color-mix(in srgb, var(--celeste-gold) 20%, transparent)' : '';
+            btn.style.opacity = on ? '1' : '0.68';
+          });
+        }
+
+        function bindGolden() {
+          syncGoldenButtons();
+          document.querySelectorAll('[data-golden-toggle]').forEach((btn) => {
+            btn.onclick = () => {
+              if (!hasEggRelic()) return;
+              const next = !isGoldenOn();
+              try {
+                localStorage.setItem(PALETTE_KEY, next ? 'on' : 'off');
+              } catch (_) {}
+              syncGoldenButtons();
+              window.dispatchEvent(new CustomEvent('palette-changed'));
+            };
+          });
+        }
+
+        if (!window.__goldenPaletteBound) {
+          window.__goldenPaletteBound = true;
+          document.addEventListener('astro:page-load', bindGolden);
+          window.addEventListener('relic-unlocked', (e) => {
+            if (e && e.detail && e.detail.id === 'doubleEgg') {
+              try {
+                localStorage.setItem(PALETTE_KEY, 'on');
+              } catch (_) {}
+              syncGoldenButtons();
+            }
+          });
+          window.addEventListener('relics-reset', () => {
+            try {
+              localStorage.removeItem(PALETTE_KEY);
+              localStorage.removeItem('blog_focus_timer_v1');
+            } catch (_) {}
+            syncGoldenButtons();
+          });
+        }
+        bindGolden();
       })();
     </script>
 

@@ -78,204 +78,30 @@ const klotskiData: KlotskiBlogData = {
 ---
 
 <BaseLayout title={`${SITE.name} · 个人博客与交互实验室`}>
-  <div class="celeste-sky overflow-hidden">
-    <!-- Layer 1: Celestial & Surreal Sky Elements -->
-    <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-      <!-- Old small moon/sun moved to the dedicated Vol.3 Moonlight centerpiece stage above KlotskiBento -->
-
-      <!-- Twinkling 4-point pixel stars (dark mode) -->
-      <svg class="shimeji-star-twinkle absolute left-[22%] top-16 text-[#7ec8e3]" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:0s;">
-        <rect x="3" y="0" width="1" height="7" fill="currentColor" /><rect x="0" y="3" width="7" height="1" fill="currentColor" />
-      </svg>
-      <svg class="shimeji-star-twinkle absolute left-[41%] top-9 text-[#f2efe9]" width="12" height="12" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-1.4s;">
-        <rect x="3" y="1" width="1" height="5" fill="currentColor" /><rect x="1" y="3" width="5" height="1" fill="currentColor" />
-      </svg>
-      <svg class="shimeji-star-twinkle absolute right-[28%] top-20 text-[#e88b9c]" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-2.6s;">
-        <rect x="3" y="0" width="1" height="7" fill="currentColor" /><rect x="0" y="3" width="7" height="1" fill="currentColor" />
-      </svg>
-      <svg class="shimeji-star-twinkle absolute right-[15%] top-32 text-[#b89ee8]" width="10" height="10" viewBox="0 0 7 7" shape-rendering="crispEdges" style="animation-delay:-0.8s;">
-        <rect x="3" y="1" width="1" height="5" fill="currentColor" /><rect x="1" y="3" width="5" height="1" fill="currentColor" />
-      </svg>
-
-      <!-- Surreal Void Pixel Clock (ticking in discrete steps) -->
-      <svg
-        class="absolute right-[5%] top-10 opacity-22 text-[var(--text-primary)]"
-        width="68"
-        height="68"
-        viewBox="0 0 18 18"
-        shape-rendering="crispEdges"
-      >
-        <rect x="5" y="1" width="8" height="1" fill="currentColor" />
-        <rect x="5" y="16" width="8" height="1" fill="currentColor" />
-        <rect x="1" y="5" width="1" height="8" fill="currentColor" />
-        <rect x="16" y="5" width="1" height="8" fill="currentColor" />
-        <rect x="3" y="2" width="2" height="1" fill="currentColor" />
-        <rect x="13" y="2" width="2" height="1" fill="currentColor" />
-        <rect x="2" y="3" width="1" height="2" fill="currentColor" />
-        <rect x="15" y="3" width="1" height="2" fill="currentColor" />
-        <rect x="2" y="13" width="1" height="2" fill="currentColor" />
-        <rect x="15" y="13" width="1" height="2" fill="currentColor" />
-        <rect x="3" y="15" width="2" height="1" fill="currentColor" />
-        <rect x="13" y="15" width="2" height="1" fill="currentColor" />
-        <!-- Tick marks -->
-        <rect x="8.5" y="3" width="1" height="1" fill="currentColor" />
-        <rect x="8.5" y="14" width="1" height="1" fill="currentColor" />
-        <rect x="3" y="8.5" width="1" height="1" fill="currentColor" />
-        <rect x="14" y="8.5" width="1" height="1" fill="currentColor" />
-        <!-- Hands -->
-        <rect class="shimeji-clock-hand" x="8.5" y="4" width="1" height="5" fill="var(--celeste-berry)" />
-        <rect class="shimeji-clock-hand-slow" x="8.5" y="5.5" width="1" height="3.5" fill="currentColor" />
-        <rect x="8" y="8" width="2" height="2" fill="currentColor" />
-      </svg>
-
-      <!-- Drifting Stepped Pixel Clouds -->
-      <svg class="shimeji-cloud top-[10%]" width="112" height="34" viewBox="0 0 28 9" shape-rendering="crispEdges" style="animation-delay:-18s;">
-        <rect x="8" y="1" width="10" height="2" fill="currentColor" />
-        <rect x="4" y="3" width="18" height="2" fill="currentColor" />
-        <rect x="1" y="5" width="26" height="3" fill="currentColor" />
-      </svg>
-      <svg class="shimeji-cloud top-[26%]" width="84" height="26" viewBox="0 0 24 8" shape-rendering="crispEdges" style="animation-duration:92s;animation-delay:-54s;">
-        <rect x="6" y="1" width="9" height="2" fill="currentColor" />
-        <rect x="2" y="3" width="20" height="4" fill="currentColor" />
-      </svg>
-
-      <!-- Pair of Drifting Pixel Sky Fish -->
-      <svg class="shimeji-sky-fish" width="84" height="36" viewBox="0 0 21 9" shape-rendering="crispEdges">
-        <rect x="1" y="2" width="1" height="5" fill="currentColor" />
-        <rect x="2" y="3" width="2" height="3" fill="currentColor" />
-        <rect x="4" y="2" width="2" height="5" fill="currentColor" />
-        <rect x="6" y="1" width="9" height="7" fill="currentColor" />
-        <rect x="15" y="2" width="3" height="5" fill="currentColor" />
-        <rect x="18" y="3" width="2" height="3" fill="currentColor" />
-        <rect x="16" y="3" width="1" height="1" fill="var(--bg-canvas)" />
-        <rect x="9" y="0" width="3" height="1" fill="currentColor" />
-        <rect x="10" y="8" width="2" height="1" fill="currentColor" />
-      </svg>
-      <svg class="shimeji-sky-fish-sm" width="52" height="22" viewBox="0 0 21 9" shape-rendering="crispEdges">
-        <rect x="1" y="2" width="1" height="5" fill="currentColor" />
-        <rect x="2" y="3" width="2" height="3" fill="currentColor" />
-        <rect x="4" y="2" width="2" height="5" fill="currentColor" />
-        <rect x="6" y="1" width="9" height="7" fill="currentColor" />
-        <rect x="15" y="2" width="3" height="5" fill="currentColor" />
-        <rect x="18" y="3" width="2" height="3" fill="currentColor" />
-        <rect x="16" y="3" width="1" height="1" fill="var(--bg-canvas)" />
-      </svg>
-
-      <!-- Tiny Reverse-Gliding Pixel Birds -->
-      <svg class="shimeji-birds" width="76" height="24" viewBox="0 0 38 12" shape-rendering="crispEdges">
-        <path d="M2 5 H4 V4 H6 V5 H8 V6 H6 V5 H4 V6 H2 Z" fill="currentColor" />
-        <path d="M16 2 H18 V1 H20 V2 H22 V3 H20 V2 H18 V3 H16 Z" fill="currentColor" />
-        <path d="M28 7 H30 V6 H32 V7 H34 V8 H32 V7 H30 V8 H28 Z" fill="currentColor" />
-      </svg>
-
-      <!-- Ishii's Pixel Biplane gliding across the upper twilight sky -->
-      <svg class="glt-biplane" width="92" height="36" viewBox="0 0 23 9" shape-rendering="crispEdges">
-        <!-- Upper wing -->
-        <rect x="6" y="1" width="11" height="1" fill="currentColor" />
-        <!-- Wing struts -->
-        <rect x="8" y="2" width="1" height="2" fill="currentColor" opacity="0.8" />
-        <rect x="14" y="2" width="1" height="2" fill="currentColor" opacity="0.8" />
-        <!-- Propeller spinning hint on nose (flying left) -->
-        <rect x="1" y="2" width="1" height="5" fill="var(--accent)" opacity="0.7" />
-        <!-- Fuselage -->
-        <rect x="2" y="4" width="17" height="2" fill="currentColor" />
-        <!-- Pilot silhouette -->
-        <rect x="11" y="3" width="2" height="1" fill="currentColor" />
-        <!-- Lower wing -->
-        <rect x="7" y="5" width="9" height="1" fill="currentColor" opacity="0.9" />
-        <!-- Tail fin -->
-        <rect x="18" y="2" width="2" height="2" fill="currentColor" />
-        <rect x="20" y="3" width="2" height="2" fill="currentColor" opacity="0.85" />
-        <!-- Landing gear -->
-        <rect x="6" y="6" width="1" height="2" fill="currentColor" opacity="0.75" />
-        <rect x="5" y="7" width="3" height="2" fill="currentColor" />
-      </svg>
-
-      <!-- Layer 2: Wide-screen Side Margin Megastructure Pillars, Pipes, Cubes & Sunflower -->
-      <div class="hidden xl:block">
-        <!-- Left Megastructure Concrete Pillar & Pipe (Girls' Last Tour lower stratum feel) -->
-        <svg class="absolute left-0 top-0 h-full w-16 opacity-[0.2] text-[var(--border-strong)]" viewBox="0 0 16 180" preserveAspectRatio="none" shape-rendering="crispEdges">
-          <rect x="0" y="0" width="8" height="180" fill="currentColor" />
-          <rect x="10" y="0" width="1.5" height="180" fill="currentColor" />
-          <!-- Truss crossbars -->
-          <rect x="8" y="24" width="2" height="2" fill="currentColor" />
-          <rect x="8" y="58" width="2" height="2" fill="currentColor" />
-          <rect x="8" y="92" width="2" height="2" fill="currentColor" />
-          <rect x="8" y="126" width="2" height="2" fill="currentColor" />
-          <rect x="8" y="156" width="2" height="2" fill="currentColor" />
-          <!-- Horizontal girder pipe -->
-          <rect x="0" y="42" width="15" height="2" fill="currentColor" />
-          <rect x="0" y="114" width="14" height="2.5" fill="currentColor" />
-          <!-- Subtle panel slits -->
-          <rect x="2" y="14" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
-          <rect x="2" y="72" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
-          <rect x="2" y="138" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
-        </svg>
-        <span class="absolute left-2.5 top-[48%] font-pixel text-[8px] tracking-widest text-[var(--text-muted)] opacity-35 [writing-mode:vertical-rl]">
-          B-04 // STRATUM
-        </span>
-
-        <!-- Right Megastructure Concrete Pillar & Pipe -->
-        <svg class="absolute right-0 top-0 h-full w-16 opacity-[0.19] text-[var(--border-strong)]" viewBox="0 0 16 180" preserveAspectRatio="none" shape-rendering="crispEdges">
-          <rect x="8" y="0" width="8" height="180" fill="currentColor" />
-          <rect x="4.5" y="0" width="1.5" height="180" fill="currentColor" />
-          <rect x="6" y="34" width="2" height="2" fill="currentColor" />
-          <rect x="6" y="74" width="2" height="2" fill="currentColor" />
-          <rect x="6" y="112" width="2" height="2" fill="currentColor" />
-          <rect x="6" y="148" width="2" height="2" fill="currentColor" />
-          <rect x="1" y="54" width="15" height="2" fill="currentColor" />
-          <rect x="2" y="128" width="14" height="2" fill="currentColor" />
-          <rect x="10" y="22" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
-          <rect x="10" y="88" width="4" height="1" fill="var(--bg-canvas)" opacity="0.55" />
-        </svg>
-        <span class="absolute right-2.5 top-[34%] font-pixel text-[8px] tracking-widest text-[var(--text-muted)] opacity-35 [writing-mode:vertical-rl]">
-          L-07 // SECTOR
-        </span>
-
-        <!-- Left floating simulation cubes -->
-        <svg class="shimeji-float-cube absolute left-[2.2%] top-[36%] opacity-35 text-[var(--border-strong)]" width="28" height="28" viewBox="0 0 8 8" shape-rendering="crispEdges" style="animation-delay:-1.2s;">
-          <rect x="0" y="0" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1" />
-          <rect x="2" y="2" width="4" height="4" fill="var(--accent)" opacity="0.35" />
-        </svg>
-        <svg class="shimeji-float-cube absolute left-[1.6%] top-[58%] opacity-30 text-[var(--shimeji-sage)]" width="20" height="20" viewBox="0 0 6 6" shape-rendering="crispEdges" style="animation-duration:7.4s;animation-delay:-3s;">
-          <rect x="0" y="0" width="6" height="6" fill="currentColor" opacity="0.45" />
-          <rect x="1" y="1" width="2" height="2" fill="var(--snow-fill)" opacity="0.65" />
-        </svg>
-
-        <!-- Right floating cube + tall pixel sunflower (Gardener motif) -->
-        <svg class="shimeji-float-cube absolute right-[2.2%] top-[44%] opacity-35 text-[var(--celeste-dream)]" width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges" style="animation-duration:5.5s;animation-delay:-2s;">
-          <rect x="0" y="0" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1" />
-          <rect x="3" y="3" width="2" height="2" fill="var(--celeste-berry)" opacity="0.7" />
-        </svg>
-        <svg class="absolute right-[2.4%] bottom-[136px] opacity-42" width="38" height="68" viewBox="0 0 11 20" shape-rendering="crispEdges">
-          <!-- stem & leaves -->
-          <rect x="5" y="9" width="1" height="11" fill="var(--shimeji-sage)" />
-          <rect x="3" y="14" width="2" height="1" fill="var(--shimeji-sage)" />
-          <rect x="6" y="12" width="2" height="1" fill="var(--shimeji-sage)" />
-          <rect x="2" y="13" width="2" height="1" fill="var(--shimeji-sage)" />
-          <rect x="7" y="11" width="2" height="1" fill="var(--shimeji-sage)" />
-          <!-- petals -->
-          <rect x="3" y="1" width="5" height="8" fill="var(--celeste-gold)" />
-          <rect x="1" y="3" width="9" height="4" fill="var(--celeste-gold)" />
-          <rect x="2" y="2" width="7" height="6" fill="var(--celeste-gold)" />
-          <!-- center -->
-          <rect x="4" y="3" width="3" height="4" fill="var(--shimeji-brown)" />
-          <rect x="3" y="4" width="5" height="2" fill="var(--shimeji-brown)" />
-        </svg>
-      </div>
-    </div>
-
+  <div class="relative overflow-x-clip">
     <!-- Vol.3 "Moonlight" Centerpiece Sky Stage (keeps KlotskiBento shifted neatly below the moon!) -->
     <section
       aria-label="月光天幕舞台"
       class="relative z-10 mx-auto max-w-[84rem] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8"
     >
-      <div class="relative flex h-[188px] w-full flex-col items-center justify-end overflow-hidden sm:h-[238px]">
+      <div data-sky-stage-box class="relative flex h-[188px] w-full flex-col items-center justify-end overflow-hidden sm:h-[238px]">
         <!-- Subtle top chapter badge -->
         <div class="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 font-pixel text-[9px] tracking-[0.18em] text-[var(--text-muted)] opacity-70">
           <span class="sky-moon">VOL.3 // MOONLIGHT</span>
           <span class="sky-sun">DAYTIME // ROAD TRIP</span>
         </div>
+
+        <!-- Relic-unlocked feature: Zen Sky View toggle (topLayer relic) -->
+        <button
+          type="button"
+          data-zen-toggle
+          hidden
+          aria-pressed="false"
+          title="彩蛋奖励：隐藏棋盘，安静欣赏月光 / 晴空与履带车"
+          class="pixel-btn relic-locked absolute right-1 top-0 z-20 cursor-pointer items-center gap-1 px-2 py-0.5 font-pixel-zh text-[11px] text-[var(--celeste-gold)]"
+        >
+          <span data-zen-label>✦ 观景</span>
+        </button>
 
         <!-- Centered Celestial Interactive Stage -->
         <div data-celestial-stage class="relative flex flex-col items-center justify-end">
@@ -306,7 +132,7 @@ const klotskiData: KlotskiBlogData = {
               <svg
                 viewBox="0 0 32 32"
                 shape-rendering="crispEdges"
-                class="relative z-10 block h-full w-full drop-shadow-[0_0_22px_rgba(247,244,236,0.26)] transition-transform duration-300 group-hover:scale-[1.03]"
+                class="relative z-10 block h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                 aria-hidden="true"
               >
                 <!-- Pixel circle outer rim -->
@@ -365,7 +191,7 @@ const klotskiData: KlotskiBlogData = {
               <svg
                 viewBox="0 0 32 32"
                 shape-rendering="crispEdges"
-                class="relative z-10 block h-full w-full drop-shadow-[0_0_18px_rgba(245,158,61,0.32)] transition-transform duration-300 group-hover:scale-[1.03]"
+                class="relative z-10 block h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"
                 aria-hidden="true"
               >
                 <!-- 8 Crisp pulsing pixel sun rays -->
@@ -562,7 +388,7 @@ const klotskiData: KlotskiBlogData = {
     </section>
 
     <!-- Main Klotski Bento Container (neatly shifted below the giant moon!) -->
-    <div class="relative z-10 mx-auto max-w-[84rem] px-4 pt-2 pb-6 sm:px-6 sm:pt-3 sm:pb-8 lg:px-8">
+    <div data-zen-hide class="relative z-10 mx-auto max-w-[84rem] px-4 pt-2 pb-6 sm:px-6 sm:pt-3 sm:pb-8 lg:px-8">
       <KlotskiBento client:load data={klotskiData} />
 
       {hasExtraRow && (
@@ -892,19 +718,6 @@ const klotskiData: KlotskiBlogData = {
           applyPos(getPosX());
           syncLabels(btn);
 
-          btn.onmouseenter = () => {
-            paused = true;
-          };
-          btn.onmouseleave = () => {
-            paused = false;
-          };
-          btn.onfocus = () => {
-            paused = true;
-          };
-          btn.onblur = () => {
-            paused = false;
-          };
-
           btn.onclick = () => {
             playHonk();
             inner.classList.remove('glt-kettenkrad-hop');
@@ -927,31 +740,104 @@ const klotskiData: KlotskiBlogData = {
             }
           })();
 
+          let inView = false;
+          let observer = null;
+
+          const stopLoop = () => {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+            lastTime = 0;
+          };
+
+          const shouldRun = () =>
+            document.documentElement.dataset.theme === 'light' &&
+            inView &&
+            !document.hidden &&
+            !paused &&
+            !reduced;
+
           const tick = (now) => {
+            if (!shouldRun()) {
+              stopLoop();
+              return;
+            }
             if (!lastTime) lastTime = now;
             const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
             lastTime = now;
 
-            const isLight = document.documentElement.dataset.theme === 'light';
-            if (isLight && !paused && !reduced) {
-              let x = getPosX() + 36 * dt;
-              if (x > window.innerWidth + 110) x = -120;
-              setPosX(x);
-              applyPos(x);
-            }
+            let x = getPosX() + 36 * dt;
+            if (x > window.innerWidth + 110) x = -120;
+            setPosX(x);
+            applyPos(x);
             rafId = requestAnimationFrame(tick);
           };
 
-          rafId = requestAnimationFrame(tick);
+          const startLoop = () => {
+            if (!rafId && shouldRun()) {
+              lastTime = 0;
+              rafId = requestAnimationFrame(tick);
+            }
+          };
+
+          btn.onmouseenter = () => {
+            paused = true;
+            stopLoop();
+          };
+          btn.onmouseleave = () => {
+            paused = false;
+            startLoop();
+          };
+          btn.onfocus = () => {
+            paused = true;
+            stopLoop();
+          };
+          btn.onblur = () => {
+            paused = false;
+            startLoop();
+          };
+
+          if (typeof IntersectionObserver !== 'undefined') {
+            observer = new IntersectionObserver((entries) => {
+              inView = entries.some((entry) => entry.isIntersecting);
+              if (inView) startLoop();
+              else stopLoop();
+            });
+            observer.observe(btn.parentElement || btn);
+          } else {
+            inView = true;
+            startLoop();
+          }
+
+          /** @type {any} */ (window).__kettenkradCtrl = {
+            refresh: () => (shouldRun() ? startLoop() : stopLoop()),
+            disconnect: () => {
+              if (observer) {
+                observer.disconnect();
+                observer = null;
+              }
+            },
+          };
         }
 
         if (!window.__kettenkradBound) {
           window.__kettenkradBound = true;
           document.addEventListener('astro:page-load', bindKettenkrad);
-          document.addEventListener('astro:before-swap', cleanup);
+          document.addEventListener('astro:before-swap', () => {
+            const ctrl = /** @type {any} */ (window).__kettenkradCtrl;
+            if (ctrl && ctrl.disconnect) ctrl.disconnect();
+            cleanup();
+          });
+          document.addEventListener('visibilitychange', () => {
+            const ctrl = /** @type {any} */ (window).__kettenkradCtrl;
+            if (ctrl && ctrl.refresh) ctrl.refresh();
+          });
           window.addEventListener('theme-changed', () => {
             const btn = document.querySelector('[data-kettenkrad-btn]');
             syncLabels(btn);
+            const ctrl = /** @type {any} */ (window).__kettenkradCtrl;
+            if (ctrl && ctrl.refresh) ctrl.refresh();
           });
         }
         bindKettenkrad();
@@ -1066,6 +952,62 @@ const klotskiData: KlotskiBlogData = {
           window.addEventListener('theme-changed', triggerStageRise);
         }
         bindCelestial();
+      })();
+
+      // Relic-unlocked Zen Sky View mode (topLayer relic)
+      (function () {
+        function hasTopLayer() {
+          try {
+            const raw = localStorage.getItem('blog_home_v1:klotski');
+            if (!raw) return false;
+            const p = JSON.parse(raw);
+            return Boolean(p && Array.isArray(p.relics) && p.relics.includes('topLayer'));
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function syncZenBtn() {
+          const btn = document.querySelector('[data-zen-toggle]');
+          if (!btn) return;
+          const unlocked = hasTopLayer();
+          const active = document.documentElement.classList.contains('zen-sky-mode');
+          btn.hidden = !unlocked;
+          btn.classList.toggle('relic-locked', !unlocked);
+          btn.classList.toggle('inline-flex', unlocked);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          const label = btn.querySelector('[data-zen-label]');
+          if (label) label.textContent = active ? '✕ 退出观景' : '✦ 观景';
+        }
+
+        function bindZen() {
+          syncZenBtn();
+          const btn = document.querySelector('[data-zen-toggle]');
+          if (!btn) return;
+          btn.onclick = () => {
+            if (!hasTopLayer()) return;
+            document.documentElement.classList.toggle('zen-sky-mode');
+            syncZenBtn();
+          };
+        }
+
+        if (!/** @type {any} */ (window).__zenSkyBound) {
+          /** @type {any} */ (window).__zenSkyBound = true;
+          document.addEventListener('astro:page-load', bindZen);
+          document.addEventListener('astro:before-swap', () => {
+            document.documentElement.classList.remove('zen-sky-mode');
+          });
+          window.addEventListener('relic-unlocked', (e) => {
+            if (e && /** @type {any} */ (e).detail && /** @type {any} */ (e).detail.id === 'topLayer') {
+              syncZenBtn();
+            }
+          });
+          window.addEventListener('relics-reset', () => {
+            document.documentElement.classList.remove('zen-sky-mode');
+            syncZenBtn();
+          });
+        }
+        bindZen();
       })();
     </script>
   </div>
