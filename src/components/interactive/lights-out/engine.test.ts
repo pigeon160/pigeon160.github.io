@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createInitialState,
+  generateRandomSolvableGrid,
   getHint,
   isSolved,
   resetLevel,
@@ -19,6 +20,7 @@ describe('Lights Out engine', () => {
       const solution = solveLightsOut(state.grid);
       expect(solution).not.toBeNull();
       expect(solution!.length).toBeGreaterThan(0);
+      expect(level.par).toBe(solution!.length);
 
       for (const step of solution!) {
         state = toggleCell(state, step.row, step.col);
@@ -26,6 +28,40 @@ describe('Lights Out engine', () => {
 
       expect(state.solved).toBe(true);
       expect(isSolved(state.grid)).toBe(true);
+    }
+  });
+
+  it('generates guaranteed-solvable non-trivial random 4x4 and 5x5 grids', () => {
+    let seed = 42;
+    const rng = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+
+    for (const [size, minP, maxP] of [
+      [4, 3, 6],
+      [5, 4, 8],
+    ] as const) {
+      for (let i = 0; i < 40; i++) {
+        const { grid, par } = generateRandomSolvableGrid(size, minP, maxP, rng);
+        expect(grid).toHaveLength(size);
+        expect(isSolved(grid)).toBe(false);
+        const sol = solveLightsOut(grid);
+        expect(sol).not.toBeNull();
+        expect(par).toBe(sol!.length);
+
+        let state = createInitialState({
+          id: `rand-${size}-${i}`,
+          name: 'rand',
+          size,
+          par,
+          initialGrid: grid,
+        });
+        for (const step of sol!) {
+          state = toggleCell(state, step.row, step.col);
+        }
+        expect(state.solved).toBe(true);
+      }
     }
   });
 

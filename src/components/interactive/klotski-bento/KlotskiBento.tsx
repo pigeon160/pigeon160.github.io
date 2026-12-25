@@ -37,6 +37,7 @@ import {
   type KlotskiTile,
   type TileId,
 } from './engine';
+import { generateRandomSolvableGrid } from '../lights-out/engine';
 
 export interface KlotskiBlogData {
   site: {
@@ -112,10 +113,12 @@ const MOBIUS_IDENTITIES = [
   { formula: 'T = kd', hint: '经典整除分块换元' },
 ];
 
-const MINI_TOY_PATTERNS: number[][] = [
-  [1, 1, 0, 1, 0, 1, 0, 1, 1],
-  [1, 1, 1, 0, 0, 0, 1, 1, 1],
-  [1, 0, 1, 0, 0, 0, 1, 0, 1],
+// Deterministic 4x4 SSR fallback (replaced with a fresh random solvable 4x4 board on client mount)
+const MINI_TOY_SSR_BOARD: number[] = [
+  1, 1, 1, 0,
+  1, 0, 1, 1,
+  1, 1, 0, 1,
+  0, 1, 1, 1,
 ];
 
 const AVATAR_BOUNCE_DELAYS = ['delay-0', 'delay-75', 'delay-150'];
@@ -578,7 +581,7 @@ function DirIcon({ dir, size = 16 }: { dir: Direction; size?: number }) {
   return <ArrowRight width={size} height={size} />;
 }
 
-// Interactive 3x3 pastel Lights Out mini-toy
+// Interactive 4x4 pastel Lights Out mini-toy (random solvable board on every homepage load)
 function MiniPixelLights({
   interactive,
   onClear,
@@ -586,23 +589,37 @@ function MiniPixelLights({
   interactive: boolean;
   onClear?: () => void;
 }) {
-  const [stage, setStage] = useState<number>(0);
-  const [board, setBoard] = useState<number[]>(() => [...MINI_TOY_PATTERNS[0]]);
+  const [board, setBoard] = useState<number[]>(() => [...MINI_TOY_SSR_BOARD]);
   const [steps, setSteps] = useState<number>(0);
   const cleared = board.every((v) => v === 0);
   const clearNotifiedRef = useRef<boolean>(false);
+  const hasRandomizedRef = useRef<boolean>(false);
+
+  const rollRandomBoard = useCallback(() => {
+    const { grid } = generateRandomSolvableGrid(4, 3, 6);
+    setBoard(grid.flat());
+    setSteps(0);
+    clearNotifiedRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (!hasRandomizedRef.current) {
+      hasRandomizedRef.current = true;
+      rollRandomBoard();
+    }
+  }, [rollRandomBoard]);
 
   const press = (idx: number) => {
     if (!interactive || cleared) return;
-    const r = Math.floor(idx / 3);
-    const c = idx % 3;
+    const r = Math.floor(idx / 4);
+    const c = idx % 4;
     playRaindropTone(board[idx] ? 587.33 : 440);
     setSteps((s) => s + 1);
     setBoard((prev) => {
       const next = [...prev];
       const flip = (nr: number, nc: number) => {
-        if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
-          const i = nr * 3 + nc;
+        if (nr >= 0 && nr < 4 && nc >= 0 && nc < 4) {
+          const i = nr * 4 + nc;
           next[i] = next[i] ? 0 : 1;
         }
       };
@@ -624,18 +641,11 @@ function MiniPixelLights({
     }
   }, [cleared, onClear]);
 
-  const nextStage = () => {
-    const next = (stage + 1) % MINI_TOY_PATTERNS.length;
-    setStage(next);
-    setBoard([...MINI_TOY_PATTERNS[next]]);
-    setSteps(0);
-  };
-
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-2">
+    <div className="flex flex-1 flex-col items-center justify-center gap-1.5 p-1.5">
       <div
         className={[
-          'grid grid-cols-3 gap-1.5 border-2 bg-[var(--lab-board-bg)] p-1.5 transition-colors',
+          'grid grid-cols-4 gap-1 border-2 bg-[var(--lab-board-bg)] p-1.5 transition-colors',
           cleared ? 'border-[var(--celeste-gold)]' : 'border-[var(--border-strong)]',
         ].join(' ')}
       >
@@ -646,7 +656,7 @@ function MiniPixelLights({
             onClick={() => press(idx)}
             aria-label={`切换灯 ${idx + 1}`}
             className={[
-              'relative flex h-7 w-7 cursor-pointer items-center justify-center border-2 transition-colors duration-150 active:scale-90',
+              'relative flex h-6 w-6 cursor-pointer items-center justify-center border-2 transition-colors duration-150 active:scale-90',
               on
                 ? 'border-[#fff7d6] bg-[var(--celeste-gold)]'
                 : cleared
@@ -660,20 +670,27 @@ function MiniPixelLights({
           </button>
         ))}
       </div>
-      <div className="flex w-full items-center justify-center gap-2 font-mono text-[10.5px] tabular-nums">
+      <div className="flex w-full items-center justify-center gap-2 font-mono text-[10px] tabular-nums">
         {cleared ? (
           <button
             type="button"
-            onClick={nextStage}
+            onClick={rollRandomBoard}
             className="cursor-pointer font-pixel text-[9px] text-[var(--celeste-gold)] hover:underline"
           >
-            ★ 余温已蓄 · NEXT ({steps} 步)
+            ★ 余温已蓄 · 下一局 ({steps}步)
           </button>
         ) : (
           <>
             <span className="text-[var(--text-muted)]">
-              S{stage + 1}/{MINI_TOY_PATTERNS.length} · {steps}步
+              4×4 · {steps}步
             </span>
+            <button
+              type="button"
+              onClick={rollRandomBoard}
+              className="cursor-pointer text-[var(--celeste-gold)] hover:underline"
+            >
+              换一局
+            </button>
             <a href="/lab/lights-out" className="text-[var(--accent)] hover:underline">
               完整 ↗
             </a>

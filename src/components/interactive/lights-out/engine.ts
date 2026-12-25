@@ -197,3 +197,44 @@ export function getHint(state: LightsOutState): Coord | null {
   if (!steps || steps.length === 0) return null;
   return steps[0];
 }
+
+/**
+ * Generate a random, guaranteed-solvable n x n Lights Out grid by toggling
+ * `k ∈ [minPresses, maxPresses]` distinct cells starting from the all-off board.
+ */
+export function generateRandomSolvableGrid(
+  size: number,
+  minPresses = 3,
+  maxPresses = 6,
+  rng: () => number = Math.random
+): { grid: Grid; par: number } {
+  const total = size * size;
+  const lo = Math.max(1, Math.min(total, Math.floor(minPresses)));
+  const hi = Math.max(lo, Math.min(total, Math.floor(maxPresses)));
+
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const indices = Array.from({ length: total }, (_, i) => i);
+    for (let i = total - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const presses = lo + Math.floor(rng() * (hi - lo + 1));
+    let grid: Grid = Array.from({ length: size }, () => new Array<0 | 1>(size).fill(0));
+    for (let i = 0; i < presses; i++) {
+      const idx = indices[i];
+      grid = applyToggle(grid, Math.floor(idx / size), idx % size);
+    }
+    if (!isSolved(grid)) {
+      const sol = solveLightsOut(grid);
+      if (sol && sol.length > 0) {
+        return { grid, par: sol.length };
+      }
+    }
+  }
+
+  let fallback: Grid = Array.from({ length: size }, () => new Array<0 | 1>(size).fill(0));
+  fallback = applyToggle(fallback, 0, 0);
+  fallback = applyToggle(fallback, size - 1, size - 1);
+  const sol = solveLightsOut(fallback);
+  return { grid: fallback, par: sol && sol.length > 0 ? sol.length : 2 };
+}

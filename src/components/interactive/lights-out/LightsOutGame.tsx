@@ -1,11 +1,13 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import {
   createInitialState,
+  generateRandomSolvableGrid,
   getHint,
   resetLevel,
   toggleCell,
   undoMove,
   type Coord,
+  type LevelDefinition,
   type LightsOutState,
 } from './engine';
 import { LIGHTS_OUT_LEVELS } from './levels';
@@ -112,6 +114,7 @@ export default function LightsOutGame({
   const onGradId = `lo-on-${safeId}`;
 
   const [levelIndex, setLevelIndex] = useState<number>(0);
+  const [randomLevel, setRandomLevel] = useState<LevelDefinition | null>(null);
   const [state, setState] = useState<LightsOutState>(() =>
     createInitialState(LIGHTS_OUT_LEVELS[0])
   );
@@ -143,7 +146,7 @@ export default function LightsOutGame({
     return () => observer.disconnect();
   }, []);
 
-  const currentLevel = LIGHTS_OUT_LEVELS[levelIndex] ?? LIGHTS_OUT_LEVELS[0];
+  const currentLevel = randomLevel ?? LIGHTS_OUT_LEVELS[levelIndex] ?? LIGHTS_OUT_LEVELS[0];
 
   const litCount = useMemo(() => {
     let count = 0;
@@ -167,6 +170,7 @@ export default function LightsOutGame({
   const handleSelectLevel = (idx: number) => {
     const target = LIGHTS_OUT_LEVELS[idx];
     if (!target) return;
+    setRandomLevel(null);
     setLevelIndex(idx);
     setState(createInitialState(target));
     setHint(null);
@@ -174,6 +178,23 @@ export default function LightsOutGame({
       ...progress,
       currentLevelIndex: idx,
     });
+  };
+
+  const handleStartRandom = (size: 4 | 5) => {
+    const { grid, par } =
+      size === 4
+        ? generateRandomSolvableGrid(4, 3, 7)
+        : generateRandomSolvableGrid(5, 5, 9);
+    const nextLvl: LevelDefinition = {
+      id: `random-${size}x${size}`,
+      name: `随机挑战 (${size}×${size})`,
+      size,
+      par,
+      initialGrid: grid,
+    };
+    setRandomLevel(nextLvl);
+    setState(createInitialState(nextLvl));
+    setHint(null);
   };
 
   const handleCellClick = (row: number, col: number) => {
@@ -187,7 +208,7 @@ export default function LightsOutGame({
     setState(next);
     setHint(null);
 
-    if (next.solved) {
+    if (next.solved && !randomLevel) {
       const prevBest = progress.bestMovesByLevel[currentLevel.id];
       const nextBest = prevBest === undefined ? next.moves : Math.min(prevBest, next.moves);
       const completedSet = new Set(progress.completedIds);
@@ -220,9 +241,9 @@ export default function LightsOutGame({
 
   const boardMetrics = useMemo(() => {
     const size = state.size;
-    const cellSize = mode === 'compact' ? 50 : 68;
-    const gap = mode === 'compact' ? 9 : 11;
-    const pad = mode === 'compact' ? 11 : 16;
+    const cellSize = mode === 'compact' ? (size >= 5 ? 36 : 44) : size >= 5 ? 56 : 68;
+    const gap = mode === 'compact' ? 7 : size >= 5 ? 9 : 11;
+    const pad = mode === 'compact' ? 10 : size >= 5 ? 14 : 16;
     const total = pad * 2 + size * cellSize + (size - 1) * gap;
     return { size, cellSize, gap, pad, total };
   }, [state.size, mode]);
@@ -267,17 +288,17 @@ export default function LightsOutGame({
         </div>
       ) : (
         <div className="flex w-full flex-col gap-4">
-          {/* Level Selector Tabs */}
+          {/* Level Selector Tabs & Random Challenge Triggers */}
           <div className="flex flex-wrap gap-1.5">
             {LIGHTS_OUT_LEVELS.map((lvl, idx) => {
-              const active = idx === levelIndex;
+              const active = !randomLevel && idx === levelIndex;
               const done = progress.completedIds.includes(lvl.id);
               return (
                 <button
                   key={lvl.id}
                   type="button"
                   onClick={() => handleSelectLevel(idx)}
-                  className={`kinetic-btn rounded-lg border px-3 py-1.5 font-mono text-xs cursor-pointer ${
+                  className={`kinetic-btn rounded-lg border px-2.5 py-1.5 font-mono text-xs cursor-pointer ${
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
                       : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-hover)]'
@@ -288,6 +309,28 @@ export default function LightsOutGame({
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => handleStartRandom(4)}
+              className={`kinetic-btn rounded-lg border px-2.5 py-1.5 font-mono text-xs cursor-pointer ${
+                randomLevel?.size === 4
+                  ? 'border-[var(--warning)] bg-[var(--warning)]/15 font-medium text-[var(--warning)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--warning)] hover:text-[var(--warning)]'
+              }`}
+            >
+              随机 4×4
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStartRandom(5)}
+              className={`kinetic-btn rounded-lg border px-2.5 py-1.5 font-mono text-xs cursor-pointer ${
+                randomLevel?.size === 5
+                  ? 'border-[var(--warning)] bg-[var(--warning)]/15 font-medium text-[var(--warning)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--warning)] hover:text-[var(--warning)]'
+              }`}
+            >
+              随机 5×5
+            </button>
           </div>
 
           {/* Precision Telemetry Readout */}
@@ -461,7 +504,15 @@ export default function LightsOutGame({
       {state.solved ? (
         <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-medium text-[var(--accent)]">
           <span className="tabular-nums">已全部熄灭！共使用 {state.moves} 步。</span>
-          {!isCompact && levelIndex < LIGHTS_OUT_LEVELS.length - 1 && (
+          {!isCompact && randomLevel ? (
+            <button
+              type="button"
+              onClick={() => handleStartRandom(randomLevel.size === 5 ? 5 : 4)}
+              className="kinetic-btn rounded-md bg-[var(--accent)] px-2.5 py-1 text-[var(--bg-canvas)] font-semibold hover:opacity-90 cursor-pointer"
+            >
+              再来一局 →
+            </button>
+          ) : !isCompact && levelIndex < LIGHTS_OUT_LEVELS.length - 1 ? (
             <button
               type="button"
               onClick={() => handleSelectLevel(levelIndex + 1)}
@@ -469,7 +520,7 @@ export default function LightsOutGame({
             >
               下一关 →
             </button>
-          )}
+          ) : null}
         </div>
       ) : isCompact ? (
         <div className="flex w-full items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
