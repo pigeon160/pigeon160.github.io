@@ -656,7 +656,7 @@ function MiniPixelLights({
             onClick={() => press(idx)}
             aria-label={`切换灯 ${idx + 1}`}
             className={[
-              'relative flex h-6 w-6 cursor-pointer items-center justify-center border-2 transition-colors duration-150 active:scale-90',
+              'relative flex h-9 w-9 cursor-pointer touch-manipulation items-center justify-center border-2 transition-colors duration-150 active:scale-90 lg:h-6 lg:w-6',
               on
                 ? 'border-[#fff7d6] bg-[var(--celeste-gold)]'
                 : cleared
@@ -757,6 +757,7 @@ function saveStored(patch: StoredMeta) {
 export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
   const [game, setGame] = useState<KlotskiState>(() => resetState('free'));
   const [slideMode, setSlideMode] = useState<boolean>(false);
+  const [mobileKlotskiOpen, setMobileKlotskiOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<TileId | null>(null);
   const [hintMove, setHintMove] = useState<KlotskiMove | null>(null);
   const [berries, setBerries] = useState<number>(0);
@@ -1067,6 +1068,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     setSelectedId(null);
     setRewardedRun(false);
     setSlideMode(true);
+    setMobileKlotskiOpen(true);
     setGame(createChallengeState(seedRef.current));
   }, [stopAutoSolve]);
 
@@ -1436,7 +1438,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     if (!drag || drag.moved || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
-    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
     const dir: Direction =
       Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
     drag.moved = true;
@@ -1598,14 +1600,14 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
             <div className={`flex flex-1 flex-col justify-between p-4 ${bodyDim}`}>
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className="relative shrink-0 border-2 border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] p-1 shadow-[3px_3px_0_rgba(0,0,0,0.28)]">
                       <img
                         src={site.avatar}
                         alt={site.name}
                         width="80"
                         height="80"
-                        className="h-[80px] w-[80px] object-cover"
+                        className="h-16 w-16 object-cover sm:h-[80px] sm:w-[80px]"
                       />
                       <span
                         aria-hidden="true"
@@ -1613,7 +1615,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                       />
                     </div>
                     <div className="min-w-0">
-                      <h1 className="font-pixel-zh text-2xl font-normal leading-snug tracking-tight text-[var(--text-primary)]">
+                      <h1 className="font-pixel-zh text-xl font-normal leading-snug tracking-tight text-[var(--text-primary)] sm:text-2xl">
                         {site.name}
                       </h1>
                       <p className="mt-1 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
@@ -1636,7 +1638,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                         handleBoopShimeji();
                       }}
                       title="戳一戳小蘑菇"
-                      className="relative z-20 cursor-pointer border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5 hover:border-[var(--shimeji-brown)]"
+                      aria-label="戳一戳小蘑菇"
+                      className="relative z-20 flex min-h-[40px] min-w-[40px] cursor-pointer touch-manipulation items-center justify-center border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5 hover:border-[var(--shimeji-brown)] active:scale-95"
                     >
                       <span key={shimejiAnim} className={shimejiAnim ? 'shimeji-wiggle block' : 'block'}>
                         <PixelShimeji size={24} thirdSprout={thirdSprout} />
@@ -1650,7 +1653,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                         handleBoopEgg();
                       }}
                       title="戳一戳荷包蛋"
-                      className="relative z-20 cursor-pointer border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5 hover:border-[var(--celeste-gold)]"
+                      aria-label="戳一戳荷包蛋"
+                      className="relative z-20 flex min-h-[40px] min-w-[40px] cursor-pointer touch-manipulation items-center justify-center border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5 hover:border-[var(--celeste-gold)] active:scale-95"
                     >
                       <span key={eggAnim} className={eggAnim ? 'egg-bounce block' : 'block'}>
                         <PixelFriedEgg size={24} doubleYolk={doubleYolk} />
@@ -1901,7 +1905,12 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               </div>
 
               {diaryOpen && (
-                <div className="absolute inset-x-3 bottom-10 z-20 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.38)]">
+                <div
+                  className={[
+                    'z-20 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.38)]',
+                    isDesktop ? 'absolute inset-x-3 bottom-10' : 'mt-2',
+                  ].join(' ')}
+                >
                   <div className="flex items-center justify-between gap-2 font-pixel text-[8.5px] text-[var(--shimeji-brown)]">
                     <span>CHITO&apos;S DIARY · {DIARY_PAGES[diaryIdx].day} ({diaryIdx + 1}/{DIARY_PAGES.length})</span>
                     <button
@@ -1920,7 +1929,12 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               )}
 
               {fortuneOpen && relics.includes('rationEmpty') && (
-                <div className="absolute inset-x-3 bottom-10 z-20 border-2 border-[var(--celeste-gold)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.4)]">
+                <div
+                  className={[
+                    'z-20 border-2 border-[var(--celeste-gold)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.4)]',
+                    isDesktop ? 'absolute inset-x-3 bottom-10' : 'mt-2',
+                  ].join(' ')}
+                >
                   <div className="flex items-center justify-between gap-2 font-pixel text-[8.5px] text-[var(--celeste-gold)]">
                     <span>OMIKUJI · 今日运势【{OMIKUJI_POOL[fortuneIdx].rank}】</span>
                     <button
@@ -2060,7 +2074,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
             <div className={`flex flex-1 ${bodyDim}`}>
               <MiniPixelLights
                 interactive={!isPlayOverlay || !isDesktop}
-                onClear={isDesktop ? handleToyClear : undefined}
+                onClear={handleToyClear}
               />
             </div>
           </div>
@@ -2226,16 +2240,25 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               'border px-2 py-0.5 font-pixel-zh text-xs',
               game.mode === 'challenge'
                 ? 'border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] text-[var(--celeste-berry)]'
-                : slideMode
+                : slideMode || mobileKlotskiOpen
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]',
             ].join(' ')}
           >
-            {game.mode === 'challenge'
-              ? '挑战中：把个人名片向上护送至顶部最上层出口'
-              : slideMode
-                ? '滑块模式：直接点方块或拖向空槽'
-                : '浏览模式：点卡片四侧半透明箭头、空槽或拖动顶栏滑动'}
+            <span className="hidden lg:inline">
+              {game.mode === 'challenge'
+                ? '挑战中：把个人名片向上护送至顶部最上层出口'
+                : slideMode
+                  ? '滑块模式：直接点方块或拖向空槽'
+                  : '浏览模式：点卡片四侧半透明箭头、空槽或拖动顶栏滑动'}
+            </span>
+            <span className="lg:hidden">
+              {game.mode === 'challenge'
+                ? '挑战中：把个人名片向上护送至顶部最上层出口'
+                : mobileKlotskiOpen
+                  ? '滑块棋盘：手指拖动方块，或点方块/空槽滑动'
+                  : '浏览模式：点「华容道」或「洗牌挑战」开玩'}
+            </span>
           </span>
 
           {/* Clickable Stratum Elevator Button -> TOP opens monument modal */}
@@ -2262,11 +2285,109 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute left-4 top-full z-40 mt-1.5 border-2 border-[var(--shimeji-brown)] bg-[var(--bg-surface)] px-3 py-1.5 font-pixel-zh text-xs text-[var(--text-primary)] shadow-[3px_3px_0_rgba(10,11,18,0.4)]"
+            className="pointer-events-none absolute left-2 right-2 top-full z-40 mt-1.5 w-fit max-w-[calc(100vw-2.5rem)] whitespace-normal border-2 border-[var(--shimeji-brown)] bg-[var(--bg-surface)] px-3 py-1.5 font-pixel-zh text-xs text-[var(--text-primary)] shadow-[3px_3px_0_rgba(10,11,18,0.4)] sm:left-4 sm:right-auto"
           >
             {rationMsg}
           </div>
         )}
+
+        {/* Mobile / Tablet Klotski Toolbar */}
+        <div className="flex w-full flex-wrap items-center gap-1.5 lg:hidden">
+          {!mobileKlotskiOpen ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileKlotskiOpen(true);
+                  setSlideMode(true);
+                }}
+                className="pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px]"
+              >
+                <Move width={14} height={14} />
+                <span>华容道</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleStartChallenge}
+                className="pixel-btn cursor-pointer touch-manipulation border-[var(--celeste-berry)] bg-[var(--celeste-berry)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#151621]"
+              >
+                <Shuffle width={14} height={14} />
+                <span>洗牌挑战</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  stopAutoSolve();
+                  setSelectedId(null);
+                  setHintMove(null);
+                  setSlideMode(false);
+                  setMobileKlotskiOpen(false);
+                }}
+                className="pixel-btn cursor-pointer touch-manipulation border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#11121d]"
+              >
+                <span>返回浏览</span>
+              </button>
+              {game.mode === 'challenge' && !game.solved && (
+                <button
+                  type="button"
+                  onClick={handleHint}
+                  className="pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px] text-[var(--celeste-gold)]"
+                >
+                  <Lightbulb width={14} height={14} />
+                  <span>提示</span>
+                </button>
+              )}
+              {relics.includes('berry') && !game.solved && (
+                <button
+                  type="button"
+                  onClick={handleToggleAutoSolve}
+                  title="彩蛋奖励：自动推演并把名片护送到顶部出口"
+                  className={[
+                    'pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px]',
+                    autoSolving
+                      ? 'border-[var(--celeste-gold)] bg-[var(--celeste-gold)] text-[#151621] font-semibold'
+                      : 'text-[var(--celeste-gold)]',
+                  ].join(' ')}
+                >
+                  <Sparkles width={14} height={14} />
+                  <span>{autoSolving ? '暂停演示' : '自动演示'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={game.history.length === 0}
+                className="pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px] disabled:opacity-40"
+              >
+                <Undo width={14} height={14} />
+                <span>撤销</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleStartChallenge}
+                className="pixel-btn cursor-pointer touch-manipulation border-[var(--celeste-berry)] bg-[var(--celeste-berry)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#151621]"
+              >
+                <Shuffle width={14} height={14} />
+                <span>洗牌挑战</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                title="重置并重构默认布局"
+                className="pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px]"
+              >
+                <Reload width={14} height={14} />
+                <span>重构</span>
+              </button>
+              <span className="ml-auto font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                STEPS {String(game.moves).padStart(3, '0')}
+              </span>
+            </>
+          )}
+        </div>
 
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
           {game.mode === 'free' && (
@@ -2559,35 +2680,373 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
         </div>
       </div>
 
-      {/* Tablet / Mobile Responsive Stack */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden">
-        {/* Mobile Top Nuko Exit Strip */}
-        <div className="relative flex items-center justify-between border-2 border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] px-3 py-2 md:col-span-2">
-          <span className="font-pixel-zh text-xs text-[var(--celeste-berry)]">
-            ▲ 最上层出口 · 试着摸摸 Nuko
-          </span>
-          <button
-            type="button"
-            onClick={handleBoopNuko}
-            className={[
-              'inline-flex cursor-pointer items-center gap-1.5 border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1',
-              nukoPop ? 'glt-nuko-pop' : '',
-            ].join(' ')}
-          >
-            <PixelNuko size={20} glowing={nukoGlowing} />
-            <span className="font-pixel text-[8.5px] text-[var(--text-muted)]">♪</span>
-          </button>
-          {showNukoBubble && (
-            <div className="pointer-events-none absolute -top-8 right-2 z-30 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-pixel-zh text-[11px] text-[var(--text-primary)]">
-              {NUKO_QUOTES[nukoQuoteIdx]}
+      {/* Tablet / Mobile Responsive Stack OR Playable Compact 4x5 Klotski Board */}
+      <div className="lg:hidden">
+        {mobileKlotskiOpen ? (
+          <div className="mx-auto w-full max-w-[390px]">
+            {/* Top Summit Exit Gate + Interactive Nuko Mascot */}
+            <div className="grid grid-cols-4 items-end px-1.5">
+              <div className="col-start-2 col-span-2 flex items-center justify-center gap-1 border-x-4 border-t-4 border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] py-1 font-pixel-zh text-[10.5px] text-[var(--celeste-berry)]">
+                <span>▲</span>
+                <span>SUMMIT EXIT</span>
+                <span>▲</span>
+              </div>
+              <div className="relative flex items-center justify-end pb-1 pl-1">
+                {showNukoBubble && (
+                  <div className="pointer-events-none absolute -top-9 right-0 z-30 w-max max-w-[calc(100vw-2.5rem)] whitespace-normal border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-pixel-zh text-[11px] text-[var(--text-primary)] shadow-[2px_2px_0_rgba(10,11,18,0.35)]">
+                    {NUKO_QUOTES[nukoQuoteIdx]}
+                  </div>
+                )}
+                {notesFx.map((n) => (
+                  <span
+                    key={n.id}
+                    aria-hidden="true"
+                    className="glt-note-float absolute right-4 -top-2 z-30 font-mono text-sm font-bold"
+                    style={{
+                      color: n.color,
+                      // @ts-expect-error custom CSS var for note drift
+                      '--nx': `${n.dx}px`,
+                    }}
+                  >
+                    {n.symbol}
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleBoopNuko}
+                  title="摸摸菇猫 Nuko"
+                  aria-label="点击菇猫 Nuko"
+                  className={[
+                    'inline-flex cursor-pointer touch-manipulation items-center gap-1 border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 hover:border-[var(--accent)]',
+                    nukoPop ? 'glt-nuko-pop' : '',
+                    nukoGlowing ? 'border-[var(--celeste-gold)] shadow-[0_0_12px_rgba(242,204,143,0.55)]' : '',
+                  ].join(' ')}
+                >
+                  <PixelNuko size={18} glowing={nukoGlowing} />
+                  <span className="font-pixel text-[8px] text-[var(--text-muted)]">♪</span>
+                </button>
+              </div>
             </div>
-          )}
-        </div>
-        {DEFAULT_TILES.map((t) => (
-          <div key={t.id} className={t.id === 'profile' || t.id === 'featured' ? 'md:col-span-2' : ''}>
-            {renderTileInner(t.id, false)}
+
+            <div className="shimeji-hatch-box border-4 border-[var(--border-strong)] bg-[var(--bg-canvas)]/72 p-1.5">
+              <div className="relative aspect-[4/5] w-full touch-none select-none">
+                {/* 4x5 Recessed Slots & Clickable Empty Cells */}
+                <div className="absolute inset-0 grid grid-cols-4 grid-rows-5 gap-1.5" aria-hidden="false">
+                  {Array.from({ length: COLS * ROWS }).map((_, idx) => {
+                    const x = idx % COLS;
+                    const y = Math.floor(idx / COLS);
+                    const isExitZone = y === 0 && (x === 1 || x === 2);
+                    const empty = emptyCellMoves.find((e) => e.x === x && e.y === y);
+
+                    if (empty) {
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={!empty.move}
+                          onClick={() => empty.move && performMove(empty.move.tileId, empty.move.dir)}
+                          aria-label={empty.move ? '点击把相邻方块滑入此空槽' : '空槽'}
+                          className={[
+                            'klotski-track-cell flex flex-col items-center justify-center gap-0.5 touch-manipulation transition-colors',
+                            isExitZone ? 'border-[var(--celeste-berry)]/65 bg-[var(--celeste-berry-soft)]/25' : '',
+                            empty.move ? 'cursor-pointer hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]' : 'cursor-default',
+                          ].join(' ')}
+                        >
+                          {isExitZone ? (
+                            <span className="font-pixel text-[9px] text-[var(--celeste-berry)]">EXIT</span>
+                          ) : (
+                            <PixelShovel size={12} />
+                          )}
+                          {empty.move && (
+                            <span className="font-pixel-zh text-[9px] text-[var(--accent)]">滑入</span>
+                          )}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={idx}
+                        className={[
+                          'klotski-track-cell',
+                          isExitZone ? 'border-[var(--celeste-berry)]/45' : '',
+                        ].join(' ')}
+                        aria-hidden="true"
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Ghost trail */}
+                {fx && (
+                  <div
+                    key={`m-ghost-${fx.seq}`}
+                    style={{
+                      left: `${(fx.fromX * 100) / COLS}%`,
+                      top: `${(fx.fromY * 100) / ROWS}%`,
+                      width: `${(fx.w * 100) / COLS}%`,
+                      height: `${(fx.h * 100) / ROWS}%`,
+                      padding: '3px',
+                    }}
+                    className="pointer-events-none absolute z-[5]"
+                    aria-hidden="true"
+                  >
+                    <div className="klotski-ghost h-full w-full" />
+                  </div>
+                )}
+
+                {/* Particle burst */}
+                {particles.map((p) => (
+                  <span
+                    key={`m-${p.id}`}
+                    className="klotski-particle"
+                    style={{
+                      left: `${p.leftPct}%`,
+                      top: `${p.topPct}%`,
+                      backgroundColor: p.color,
+                      // @ts-expect-error custom CSS var for particle burst offset
+                      '--px': `${p.dx * 0.7}px`,
+                      '--py': `${p.dy * 0.7}px`,
+                    }}
+                  />
+                ))}
+
+                {/* Compact Movable Tiles */}
+                {DEFAULT_TILES.map((def) => {
+                  const t = tileById.get(def.id) ?? def;
+                  const dirs = validDirsMap.get(t.id) ?? [];
+                  const isSelected = selectedId === t.id;
+                  const isHintTile = hintMove?.tileId === t.id;
+                  const isPop = popTileId === t.id;
+                  const showDirs = (isSelected || isHintTile) && dirs.length > 0;
+                  const ring = isHintTile
+                    ? 'ring-2 ring-[var(--celeste-gold)]'
+                    : isSelected && dirs.length > 0
+                      ? 'ring-2 ring-[var(--accent)]'
+                      : '';
+
+                  const tileBody = (() => {
+                    switch (t.id) {
+                      case 'profile':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-6 shrink-0 items-center justify-between border-b-2 border-[var(--border-strong)] bg-[var(--celeste-berry)] px-1.5 font-pixel text-[8px] font-bold text-[#151621]">
+                              <span className="truncate">00 // SHIMEJI</span>
+                              <PixelStrawberry size={11} />
+                            </div>
+                            <div className="flex flex-1 flex-col items-center justify-center gap-1 p-1.5 text-center">
+                              <img
+                                src={data.site.avatar}
+                                alt={data.site.name}
+                                width="36"
+                                height="36"
+                                className="h-9 w-9 border-2 border-[var(--border-strong)] object-cover"
+                              />
+                              <span className="font-pixel-zh text-[11px] leading-none text-[var(--text-primary)]">
+                                个人名片
+                              </span>
+                              <span className="font-mono text-[8.5px] leading-none text-[var(--celeste-berry)]">
+                                ▲ 护送至出口
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      case 'featured':
+                        return (
+                          <div className={`celeste-dream-block flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-5 shrink-0 items-center gap-1 border-b border-[var(--dream-chrome-border)] bg-[var(--dream-chrome-bg)] px-1.5 font-pixel text-[7.5px] text-[var(--dream-chrome-text)]">
+                              <Sparkles width={10} height={10} />
+                              <span className="truncate">01 // DREAM</span>
+                            </div>
+                            <div className="flex flex-1 items-center justify-center px-1.5 font-pixel-zh text-xs text-[var(--dream-title)]">
+                              精选项目
+                            </div>
+                          </div>
+                        );
+                      case 'notes':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-5 shrink-0 items-center gap-1 border-b border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-1.5 font-pixel text-[7.5px] text-[var(--accent)]">
+                              <BookOpen width={10} height={10} />
+                              <span className="truncate">02 // LIBRARY</span>
+                            </div>
+                            <div className="flex flex-1 items-center justify-center px-1.5 font-pixel-zh text-xs text-[var(--text-primary)]">
+                              笔记
+                            </div>
+                          </div>
+                        );
+                      case 'mobius':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-5 shrink-0 items-center gap-1 border-b border-[var(--border-strong)] bg-[var(--mobius-chrome-bg)] px-1.5 font-pixel text-[7.5px] text-[var(--mobius-chrome-text)]">
+                              <Zap width={10} height={10} />
+                              <span className="truncate">03 // MOBIUS</span>
+                            </div>
+                            <div className="flex flex-1 items-center justify-center px-1.5 font-pixel-zh text-xs text-[var(--text-primary)]">
+                              莫反
+                            </div>
+                          </div>
+                        );
+                      case 'friends':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-5 shrink-0 items-center justify-center border-b border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-pixel text-[8px] text-[var(--shimeji-sage)]">
+                              05
+                            </div>
+                            <div className="flex flex-1 flex-col items-center justify-center gap-1 p-1 font-pixel-zh text-xs text-[var(--text-primary)]">
+                              <Users width={16} height={16} />
+                              <span>友链</span>
+                            </div>
+                          </div>
+                        );
+                      case 'deck':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-5 shrink-0 items-center justify-center border-b border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-pixel text-[8px] text-[var(--celeste-dream)]">
+                              06
+                            </div>
+                            <div className="flex flex-1 flex-col items-center justify-center gap-1 p-1 font-pixel-zh text-xs text-[var(--text-primary)]">
+                              <Compass width={16} height={16} />
+                              <span>入口</span>
+                            </div>
+                          </div>
+                        );
+                      case 'toy':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-4 shrink-0 items-center justify-center border-b border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-pixel text-[7px] text-[var(--accent)]">
+                              04
+                            </div>
+                            <div className="flex flex-1 flex-col items-center justify-center gap-0.5 font-pixel text-[8px] text-[var(--text-primary)]">
+                              <Gamepad width={14} height={14} />
+                              <span>TOY</span>
+                            </div>
+                          </div>
+                        );
+                      case 'search':
+                        return (
+                          <div className={`surface-card flex h-full w-full flex-col overflow-hidden ${ring} ${isPop ? 'klotski-pop' : ''}`}>
+                            <div className="flex h-4 shrink-0 items-center justify-center border-b border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] font-pixel text-[7px] text-[var(--celeste-berry)]">
+                              07
+                            </div>
+                            <div className="flex flex-1 flex-col items-center justify-center gap-0.5 font-pixel text-[8px] text-[var(--text-primary)]">
+                              <Search width={14} height={14} />
+                              <span>FIND</span>
+                            </div>
+                          </div>
+                        );
+                    }
+                  })();
+
+                  return (
+                    <div
+                      key={`m-${t.id}`}
+                      onPointerDown={(e) => onDragStart(e, t.id)}
+                      onPointerMove={onDragMove}
+                      onPointerUp={onDragEnd}
+                      onPointerCancel={onDragEnd}
+                      onClick={(e) => {
+                        if (suppressClickRef.current) {
+                          suppressClickRef.current = false;
+                          return;
+                        }
+                        if ((e.target as HTMLElement).closest('button')) return;
+                        if (dirs.length === 1) {
+                          performMove(t.id, dirs[0]);
+                        } else if (dirs.length > 1) {
+                          setSelectedId(t.id);
+                        }
+                      }}
+                      style={{
+                        left: `${(t.x * 100) / COLS}%`,
+                        top: `${(t.y * 100) / ROWS}%`,
+                        width: `${(t.w * 100) / COLS}%`,
+                        height: `${(t.h * 100) / ROWS}%`,
+                        padding: '3px',
+                        transition:
+                          'left 180ms cubic-bezier(0.22, 1, 0.36, 1), top 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      }}
+                      className={[
+                        'absolute touch-none select-none motion-reduce:transition-none',
+                        isSelected || isHintTile ? 'z-20' : 'z-10',
+                        dirs.length > 0 ? 'cursor-pointer' : '',
+                      ].join(' ')}
+                    >
+                      <div className="relative h-full w-full">
+                        {tileBody}
+                        {showDirs &&
+                          dirs.map((d) => {
+                            const isHintDir = isHintTile && hintMove?.dir === d;
+                            const posClass =
+                              d === 'up'
+                                ? 'left-1/2 top-0.5 -translate-x-1/2 h-6 w-10'
+                                : d === 'down'
+                                  ? 'left-1/2 bottom-0.5 -translate-x-1/2 h-6 w-10'
+                                  : d === 'left'
+                                    ? 'top-1/2 left-0.5 -translate-y-1/2 w-6 h-10'
+                                    : 'top-1/2 right-0.5 -translate-y-1/2 w-6 h-10';
+                            return (
+                              <button
+                                key={d}
+                                type="button"
+                                onPointerDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  performMove(t.id, d);
+                                }}
+                                aria-label={`向${DIR_LABEL[d]}滑动`}
+                                className={[
+                                  'edge-wing-btn touch-manipulation opacity-95',
+                                  posClass,
+                                  isHintDir ? 'edge-wing-hint' : '',
+                                ].join(' ')}
+                              >
+                                <DirIcon dir={d} size={13} />
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <p className="mt-2 text-center font-mono text-[10.5px] text-[var(--text-muted)]">
+              手指滑动方块 · 单击单向快移 · 也可点空槽滑入
+            </p>
           </div>
-        ))}
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Mobile Top Nuko Exit Strip */}
+            <div className="relative flex items-center justify-between border-2 border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] px-3 py-2 md:col-span-2">
+              <span className="font-pixel-zh text-xs text-[var(--celeste-berry)]">
+                ▲ 最上层出口 · 试着摸摸 Nuko
+              </span>
+              <button
+                type="button"
+                onClick={handleBoopNuko}
+                className={[
+                  'inline-flex cursor-pointer touch-manipulation items-center gap-1.5 border-2 border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1',
+                  nukoPop ? 'glt-nuko-pop' : '',
+                ].join(' ')}
+              >
+                <PixelNuko size={20} glowing={nukoGlowing} />
+                <span className="font-pixel text-[8.5px] text-[var(--text-muted)]">♪</span>
+              </button>
+              {showNukoBubble && (
+                <div className="pointer-events-none absolute -top-9 right-2 z-30 w-max max-w-[calc(100vw-2.5rem)] whitespace-normal border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-pixel-zh text-[11px] text-[var(--text-primary)]">
+                  {NUKO_QUOTES[nukoQuoteIdx]}
+                </div>
+              )}
+            </div>
+            {DEFAULT_TILES.map((t) => (
+              <div key={t.id} className={t.id === 'profile' || t.id === 'featured' ? 'md:col-span-2' : ''}>
+                {renderTileInner(t.id, false)}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Relic discovery celebration: confetti rain + JRPG achievement banner */}

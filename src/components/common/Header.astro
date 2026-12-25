@@ -51,7 +51,7 @@ const navLinks = [
         <rect x="8" y="8" width="2" height="2" fill="#f2efe9" />
         <rect x="1" y="10" width="10" height="1" fill="#98c1a9" />
       </svg>
-      <span class="font-pixel-zh text-[15px] font-normal whitespace-nowrap">{SITE.name}</span>
+      <span class="max-w-[136px] truncate font-pixel-zh text-[15px] font-normal whitespace-nowrap sm:max-w-none">{SITE.name}</span>
       <span class="hidden border border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] px-1.5 py-0.5 font-pixel text-[8px] text-[var(--celeste-berry)] sm:inline">
         SHIMEJI.LAB
       </span>
@@ -87,7 +87,7 @@ const navLinks = [
     )}
 
     <!-- Right Controls -->
-    <div class="flex shrink-0 items-center gap-1.5">
+    <div class="flex shrink-0 items-center gap-1 sm:gap-1.5">
       {!minimal && (
         <button
           type="button"
