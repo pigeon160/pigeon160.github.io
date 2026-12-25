@@ -3072,7 +3072,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                 }}
               />
             ))}
-            <div className="relic-banner absolute left-1/2 top-20 w-[min(92vw,440px)] -translate-x-1/2 border-4 border-[var(--celeste-gold)] bg-[#151621] px-4 py-3 text-[#f2efe9] shadow-[6px_6px_0_rgba(10,11,18,0.6),0_0_28px_rgba(242,204,143,0.45)]">
+            <div className="relic-banner absolute left-1/2 top-20 w-[min(92vw,440px)] border-4 border-[var(--celeste-gold)] bg-[#151621] px-4 py-3 text-[#f2efe9] shadow-[6px_6px_0_rgba(10,11,18,0.6),0_0_28px_rgba(242,204,143,0.45)]">
               <div className="flex items-center justify-between font-pixel text-[9px] text-[#f2cc8f]">
                 <span>★ RELIC FOUND // 发现彩蛋 ★</span>
                 <span className="tabular-nums">{celebration.count} / 6</span>

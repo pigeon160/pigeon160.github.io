@@ -760,6 +760,7 @@ html.theme-transitioning::view-transition-new(root) {
 }
 
 .relic-banner {
+  transform: translateX(-50%);
   animation: relicBanner 3.7s steps(24, end) forwards;
 }
 

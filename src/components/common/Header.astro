@@ -26,14 +26,14 @@ const navLinks = [
 >
   <div
     class:list={[
-      'mx-auto flex h-14 items-center justify-between gap-2 px-3.5 sm:px-6 lg:px-8',
+      'mx-auto flex h-14 items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-6 lg:px-8',
       minimal ? 'max-w-full' : 'max-w-[90rem]',
     ]}
   >
     <!-- Brand -->
     <a
       href="/"
-      class="kinetic-btn flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--celeste-berry)]"
+      class="kinetic-btn flex min-w-0 shrink items-center gap-2 whitespace-nowrap text-sm font-bold tracking-tight text-[var(--text-primary)] hover:text-[var(--celeste-berry)] sm:gap-2.5"
     >
       <img
         src={SITE.avatar}
@@ -51,7 +51,7 @@ const navLinks = [
         <rect x="8" y="8" width="2" height="2" fill="#f2efe9" />
         <rect x="1" y="10" width="10" height="1" fill="#98c1a9" />
       </svg>
-      <span class="max-w-[136px] truncate font-pixel-zh text-[15px] font-normal whitespace-nowrap sm:max-w-none">{SITE.name}</span>
+      <span class="max-w-[116px] truncate font-pixel-zh text-[13.5px] font-normal whitespace-nowrap sm:max-w-none sm:text-[15px]">{SITE.name}</span>
       <span class="hidden border border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] px-1.5 py-0.5 font-pixel text-[8px] text-[var(--celeste-berry)] sm:inline">
         SHIMEJI.LAB
       </span>
@@ -92,7 +92,7 @@ const navLinks = [
         <button
           type="button"
           data-search-open
-          class="pixel-btn inline-flex h-8 items-center gap-1.5 whitespace-nowrap px-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+          class="pixel-btn inline-flex h-8 items-center gap-1.5 whitespace-nowrap px-2 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer sm:px-2.5"
           aria-label="打开搜索命令面板"
         >
           <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true" set:html={searchSvg} />
@@ -128,7 +128,7 @@ const navLinks = [
         hidden
         aria-label="切换粒子天气形态"
         title="彩蛋奖励：切换落雪 / 孢子 / 樱瓣"
-        class="pixel-btn relic-locked h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap px-2 font-pixel-zh text-[11px] text-[var(--shimeji-sage)]"
+        class="pixel-btn relic-locked h-8 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap px-1.5 font-pixel-zh text-[11px] text-[var(--shimeji-sage)] sm:px-2"
       >
         <span data-weather-icon aria-hidden="true">❄</span>
         <span data-weather-label class="hidden sm:inline">落雪</span>
@@ -162,7 +162,7 @@ const navLinks = [
           href="/rss.xml"
           title="RSS 订阅源（复制链接到阅读器订阅）"
           aria-label="RSS 订阅源"
-          class="pixel-btn inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[var(--text-muted)] hover:text-[var(--signal)]"
+          class="pixel-btn hidden h-8 shrink-0 items-center gap-1 whitespace-nowrap px-2 text-[var(--text-muted)] hover:text-[var(--signal)] sm:inline-flex"
         >
           <span class="inline-flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-4 [&>svg]:w-4" aria-hidden="true" set:html={rssSvg} />
           <span class="hidden sm:inline font-pixel text-[9px]">RSS</span>
