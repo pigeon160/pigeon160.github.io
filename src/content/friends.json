@@ -29,7 +29,7 @@
     "name": "HYW's Schema",
     "url": "https://blog.hyw67.workers.dev",
     "description": "记录生活、学习"
-  }, 
+  },
   {
     "id": "huasushis-net",
     "name": "新子文鉴",
@@ -46,17 +46,15 @@
       "群交"
     ],
     "rss": "https://huasushis.net/feed.xml"
-  }, 
+  },
   {
     "id": "dzhearmins-blog",
-    "name": "",
+    "name": "杜杜的blog",
     "url": "https://cnblogs.com/dzhearmins",
     "description": "咕咕嘎嘎",
-    "avatar": "不知道",
     "tags": [
       "未成年",
       "pigoen 头号粉丝"
-    ],
-    "rss": "不知道"
+    ]
   }
 ]
