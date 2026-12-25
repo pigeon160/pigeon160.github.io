@@ -2,7 +2,7 @@
 
 export const COLS = 4;
 export const ROWS = 5;
-export const GOAL_POS = { x: 1, y: 3 } as const;
+export const GOAL_POS = { x: 1, y: 0 } as const;
 export const MAX_HISTORY = 120;
 
 export type TileId =
@@ -55,22 +55,31 @@ export const EXPECTED_SIZES: Record<TileId, { w: number; h: number }> = {
   notes: { w: 2, h: 1 },
   mobius: { w: 2, h: 1 },
   toy: { w: 1, h: 1 },
-  friends: { w: 1, h: 1 },
-  deck: { w: 1, h: 1 },
+  friends: { w: 1, h: 2 },
+  deck: { w: 1, h: 2 },
   search: { w: 1, h: 1 },
 };
 
-// Default 4x5 = 20 cells (14 occupied + 6 spacious empty sliding slots)
+export const OCCUPIED_CELLS = Object.values(EXPECTED_SIZES).reduce((s, t) => s + t.w * t.h, 0);
+export const EMPTY_CELLS = COLS * ROWS - OCCUPIED_CELLS;
+
+// Default 4x5 = 20 cells (16 occupied + 4 empty), classic Huarong-Dao mix of 2x2 / 2x1 / 1x2 / 1x1
 export const DEFAULT_TILES: readonly KlotskiTile[] = [
   { id: 'profile', x: 0, y: 0, w: 2, h: 2 },
   { id: 'featured', x: 2, y: 0, w: 2, h: 1 },
   { id: 'notes', x: 2, y: 1, w: 2, h: 1 },
   { id: 'mobius', x: 0, y: 2, w: 2, h: 1 },
-  { id: 'toy', x: 3, y: 2, w: 1, h: 1 },
-  { id: 'friends', x: 1, y: 3, w: 1, h: 1 },
-  { id: 'deck', x: 3, y: 3, w: 1, h: 1 },
+  { id: 'friends', x: 2, y: 2, w: 1, h: 2 },
+  { id: 'deck', x: 3, y: 2, w: 1, h: 2 },
+  { id: 'toy', x: 0, y: 3, w: 1, h: 1 },
   { id: 'search', x: 0, y: 4, w: 1, h: 1 },
 ] as const;
+
+// Vertical mirror of DEFAULT_TILES: profile starts at the bottom (0, 3) and climbs to GOAL_POS (1, 0)
+export const CHALLENGE_BASE: readonly KlotskiTile[] = DEFAULT_TILES.map((t) => ({
+  ...t,
+  y: ROWS - t.y - t.h,
+}));
 
 export const DIR_DELTA: Record<Direction, { dx: number; dy: number }> = {
   up: { dx: 0, dy: -1 },
@@ -145,8 +154,7 @@ export function validateLayout(tiles: readonly KlotskiTile[]): boolean {
       if (grid[y][x] === null) emptyCount += 1;
     }
   }
-  const expectedEmpty = COLS * ROWS - 14;
-  return emptyCount === expectedEmpty;
+  return emptyCount === EMPTY_CELLS;
 }
 
 export function canMove(tiles: readonly KlotskiTile[], tileId: TileId, dir: Direction): boolean {
@@ -172,12 +180,26 @@ export function getValidDirections(tiles: readonly KlotskiTile[], tileId: TileId
 }
 
 export function getAllValidMoves(tiles: readonly KlotskiTile[]): KlotskiMove[] {
+  // Build the occupancy grid once per state (hot path for the solver).
+  const grid = buildGrid(tiles);
   const moves: KlotskiMove[] = [];
   for (const t of tiles) {
     for (const dir of ALL_DIRS) {
-      if (canMove(tiles, t.id, dir)) {
-        moves.push({ tileId: t.id, dir });
+      const { dx, dy } = DIR_DELTA[dir];
+      const nx = t.x + dx;
+      const ny = t.y + dy;
+      if (nx < 0 || ny < 0 || nx + t.w > COLS || ny + t.h > ROWS) continue;
+      let ok = true;
+      for (let ry = 0; ry < t.h && ok; ry += 1) {
+        for (let rx = 0; rx < t.w; rx += 1) {
+          const occ = grid[ny + ry][nx + rx];
+          if (occ !== null && occ !== t.id) {
+            ok = false;
+            break;
+          }
+        }
       }
+      if (ok) moves.push({ tileId: t.id, dir });
     }
   }
   return moves;
@@ -248,67 +270,6 @@ function createRng(seed: number): () => number {
   };
 }
 
-const SOLVED_ANCHOR: readonly KlotskiTile[] = [
-  { id: 'featured', x: 0, y: 0, w: 2, h: 1 },
-  { id: 'notes', x: 2, y: 0, w: 2, h: 1 },
-  { id: 'mobius', x: 0, y: 1, w: 2, h: 1 },
-  { id: 'toy', x: 2, y: 1, w: 1, h: 1 },
-  { id: 'friends', x: 3, y: 1, w: 1, h: 1 },
-  { id: 'profile', x: 1, y: 3, w: 2, h: 2 },
-  { id: 'deck', x: 0, y: 4, w: 1, h: 1 },
-  { id: 'search', x: 3, y: 4, w: 1, h: 1 },
-] as const;
-
-export function createChallengeState(seed = 20261225): KlotskiState {
-  const rng = createRng(seed);
-  // Start from solved anchor and execute legal reverse moves so solvability is 100% guaranteed.
-  let best = cloneTiles(SOLVED_ANCHOR);
-  let bestDist = 0;
-
-  for (let attempt = 0; attempt < 16; attempt += 1) {
-    let tiles = cloneTiles(SOLVED_ANCHOR);
-    let lastMove: KlotskiMove | null = null;
-    const steps = 22 + Math.floor(rng() * 16);
-
-    for (let s = 0; s < steps; s += 1) {
-      const valid = getAllValidMoves(tiles);
-      const prevMove: KlotskiMove | null = lastMove;
-      const filtered: KlotskiMove[] = prevMove
-        ? valid.filter((m) => !(m.tileId === prevMove.tileId && m.dir === OPPOSITE_DIR[prevMove.dir]))
-        : valid;
-      const pool: KlotskiMove[] = filtered.length > 0 ? filtered : valid;
-      const pick = pool[Math.floor(rng() * pool.length)];
-      tiles = applyRawMove(tiles, pick.tileId, pick.dir);
-      lastMove = pick;
-    }
-
-    const profile = tiles.find((t) => t.id === 'profile');
-    if (!profile) continue;
-    const dist = Math.abs(profile.x - GOAL_POS.x) + Math.abs(profile.y - GOAL_POS.y);
-    if (profile.y === 0 && dist >= 2) {
-      best = tiles;
-      bestDist = dist;
-      break;
-    }
-    if (dist > bestDist && !isSolved(tiles)) {
-      best = tiles;
-      bestDist = dist;
-    }
-  }
-
-  // Fallback to DEFAULT_TILES (also verified solvable via BFS) if random walk stayed near exit
-  if (isSolved(best) || bestDist === 0) {
-    best = cloneTiles(DEFAULT_TILES);
-  }
-
-  return {
-    tiles: best,
-    moves: 0,
-    mode: 'challenge',
-    solved: false,
-    history: [],
-  };
-}
 
 function stateKey(tiles: readonly KlotskiTile[]): string {
   const byId = new Map<TileId, KlotskiTile>();
@@ -321,19 +282,19 @@ function stateKey(tiles: readonly KlotskiTile[]): string {
   return out;
 }
 
-function profileDist(tiles: readonly KlotskiTile[]): number {
+function profileDistTo(tiles: readonly KlotskiTile[], goal: { x: number; y: number }): number {
   const profile = tiles.find((t) => t.id === 'profile');
   if (!profile) return 0;
-  return Math.abs(profile.x - GOAL_POS.x) + Math.abs(profile.y - GOAL_POS.y);
+  return Math.abs(profile.x - goal.x) + Math.abs(profile.y - goal.y);
 }
 
-// Weighted bucket-queue A* (f = g + 2 * Manhattan distance of profile to GOAL_POS)
-// Fast & responsive on 4x5 high-branching boards with 6 empty slots.
-export function solveMinSteps(
+// Weighted bucket-queue A* (f = g + 2 * Manhattan distance of the profile card to `goal`).
+function searchProfileTo(
   startTiles: readonly KlotskiTile[],
-  maxStates = 25000
+  goal: { x: number; y: number },
+  maxStates: number
 ): KlotskiMove[] | null {
-  if (isSolved(startTiles)) return [];
+  if (profileDistTo(startTiles, goal) === 0) return [];
   const startKey = stateKey(startTiles);
   const visited = new Set<string>([startKey]);
   const parent = new Map<string, { prev: string; move: KlotskiMove }>();
@@ -342,7 +303,7 @@ export function solveMinSteps(
     if (!buckets[f]) buckets[f] = [];
     buckets[f].push({ tiles, g });
   };
-  let minF = profileDist(startTiles) * 2;
+  let minF = profileDistTo(startTiles, goal) * 2;
   push(minF, cloneTiles(startTiles), 0);
   let expanded = 0;
 
@@ -355,15 +316,15 @@ export function solveMinSteps(
     const curKey = stateKey(cur);
     expanded += 1;
 
-    const moves = getAllValidMoves(cur);
-    for (const move of moves) {
+    for (const move of getAllValidMoves(cur)) {
       const next = applyRawMove(cur, move.tileId, move.dir);
       const nextKey = stateKey(next);
       if (visited.has(nextKey)) continue;
       visited.add(nextKey);
       parent.set(nextKey, { prev: curKey, move });
 
-      if (isSolved(next)) {
+      const h = profileDistTo(next, goal);
+      if (h === 0) {
         const path: KlotskiMove[] = [];
         let k = nextKey;
         while (k !== startKey) {
@@ -375,12 +336,72 @@ export function solveMinSteps(
         return path;
       }
       const nextG = g + 1;
-      const f = nextG + profileDist(next) * 2;
+      const f = nextG + h * 2;
       if (f < minF) minF = f;
       push(f, next, nextG);
     }
   }
   return null;
+}
+
+export function solveMinSteps(
+  startTiles: readonly KlotskiTile[],
+  maxStates = 40000
+): KlotskiMove[] | null {
+  return searchProfileTo(startTiles, GOAL_POS, maxStates);
+}
+
+function randomWalk(
+  start: readonly KlotskiTile[],
+  steps: number,
+  rng: () => number,
+  allowProfile: boolean
+): KlotskiTile[] {
+  let tiles = cloneTiles(start);
+  let lastMove: KlotskiMove | null = null;
+  for (let s = 0; s < steps; s += 1) {
+    const prev: KlotskiMove | null = lastMove;
+    const valid = getAllValidMoves(tiles).filter((m) => allowProfile || m.tileId !== 'profile');
+    if (!valid.length) break;
+    const filtered: KlotskiMove[] = prev
+      ? valid.filter((m) => !(m.tileId === prev.tileId && m.dir === OPPOSITE_DIR[prev.dir]))
+      : valid;
+    const pool: KlotskiMove[] = filtered.length > 0 ? filtered : valid;
+    const pick: KlotskiMove = pool[Math.floor(rng() * pool.length)];
+    tiles = applyRawMove(tiles, pick.tileId, pick.dir);
+    lastMove = pick;
+  }
+  return tiles;
+}
+
+export function createChallengeState(seed = 20261225): KlotskiState {
+  const rng = createRng(seed);
+  // CHALLENGE_BASE puts the profile card at the bottom so the player climbs UP to GOAL_POS (1, 0).
+  // Both vertical and horizontal mirrors keep solvability intact because the exit is horizontally centred.
+  let tiles = cloneTiles(CHALLENGE_BASE);
+  let found = false;
+  for (let attempt = 0; attempt < 8 && !found; attempt += 1) {
+    let cand = cloneTiles(CHALLENGE_BASE);
+    if (rng() < 0.5) {
+      cand = cand.map((t) => ({ ...t, x: COLS - t.x - t.w }));
+    }
+    cand = randomWalk(cand, 60 + Math.floor(rng() * 60), rng, false);
+    if (isSolved(cand) || profileDistTo(cand, GOAL_POS) < 2) continue;
+    // Keep only layouts the in-browser hint solver can crack quickly.
+    const sol = solveMinSteps(cand, 30000);
+    if (sol && sol.length >= 12) {
+      tiles = cand;
+      found = true;
+    }
+  }
+
+  return {
+    tiles,
+    moves: 0,
+    mode: 'challenge',
+    solved: false,
+    history: [],
+  };
 }
 
 export function serializeLayout(tiles: readonly KlotskiTile[]): string {

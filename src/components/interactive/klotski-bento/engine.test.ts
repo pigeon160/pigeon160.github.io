@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_TILES,
+  CHALLENGE_BASE,
   GOAL_POS,
+  EMPTY_CELLS,
   validateLayout,
   getValidDirections,
   canMove,
@@ -15,15 +17,19 @@ import {
   deserializeLayout,
 } from './engine';
 
-describe('Klotski Bento 4x5 engine (6 empty slots)', () => {
-  it('DEFAULT_TILES is a valid 4x5 layout with 6 spacious empty cells', () => {
+describe('Klotski Bento 4x5 engine (4 empty slots)', () => {
+  it('GOAL_POS sits at the top exit and DEFAULT_TILES is valid with 4 empty cells', () => {
+    expect(GOAL_POS).toEqual({ x: 1, y: 0 });
+    expect(EMPTY_CELLS).toBe(4);
     expect(validateLayout(DEFAULT_TILES)).toBe(true);
+    expect(validateLayout(CHALLENGE_BASE)).toBe(true);
     expect(isSolved(DEFAULT_TILES)).toBe(false);
-    expect(getValidDirections(DEFAULT_TILES, 'toy')).toEqual(['left']);
-    expect(getValidDirections(DEFAULT_TILES, 'mobius')).toEqual(['right']);
-    expect(getValidDirections(DEFAULT_TILES, 'friends')).toEqual(['down', 'left', 'right']);
-    expect(getValidDirections(DEFAULT_TILES, 'deck')).toEqual(['down', 'left']);
-    expect(getValidDirections(DEFAULT_TILES, 'search')).toEqual(['up', 'right']);
+    expect(isSolved(CHALLENGE_BASE)).toBe(false);
+    expect(getValidDirections(DEFAULT_TILES, 'toy')).toEqual(['right']);
+    expect(getValidDirections(DEFAULT_TILES, 'mobius')).toEqual([]);
+    expect(getValidDirections(DEFAULT_TILES, 'friends')).toEqual(['down']);
+    expect(getValidDirections(DEFAULT_TILES, 'deck')).toEqual(['down']);
+    expect(getValidDirections(DEFAULT_TILES, 'search')).toEqual(['right']);
     expect(getValidDirections(DEFAULT_TILES, 'profile')).toEqual([]);
   });
 
@@ -38,12 +44,12 @@ describe('Klotski Bento 4x5 engine (6 empty slots)', () => {
 
   it('supports immutable moveTile and undoMove round-trips', () => {
     const s0 = resetState('free');
-    const s1 = moveTile(s0, 'deck', 'left');
+    const s1 = moveTile(s0, 'deck', 'down');
     expect(s1.moves).toBe(1);
-    expect(s1.tiles.find((t) => t.id === 'deck')?.x).toBe(2);
-    expect(s0.tiles.find((t) => t.id === 'deck')?.x).toBe(3);
+    expect(s1.tiles.find((t) => t.id === 'deck')?.y).toBe(3);
+    expect(s0.tiles.find((t) => t.id === 'deck')?.y).toBe(2);
 
-    const s2 = moveTile(s1, 'search', 'right');
+    const s2 = moveTile(s1, 'toy', 'right');
     expect(s2.moves).toBe(2);
     expect(s2.history.length).toBe(2);
 
@@ -57,12 +63,16 @@ describe('Klotski Bento 4x5 engine (6 empty slots)', () => {
     expect(undoMove(u0)).toBe(u0);
   });
 
-  it('DEFAULT_TILES is machine-verified solvable by bucket-queue A*', () => {
-    const sol = solveMinSteps(DEFAULT_TILES);
-    expect(sol).not.toBeNull();
-    expect((sol ?? []).length).toBeGreaterThanOrEqual(2);
+  it('DEFAULT_TILES and CHALLENGE_BASE are machine-verified solvable to top GOAL_POS', () => {
+    const solDefault = solveMinSteps(DEFAULT_TILES);
+    expect(solDefault).not.toBeNull();
+    expect((solDefault ?? []).length).toBeGreaterThanOrEqual(1);
 
-    let state = resetState('challenge');
+    const sol = solveMinSteps(CHALLENGE_BASE);
+    expect(sol).not.toBeNull();
+    expect((sol ?? []).length).toBeGreaterThanOrEqual(12);
+
+    let state = { ...resetState('challenge'), tiles: CHALLENGE_BASE.map((t) => ({ ...t })) };
     for (const step of sol!) {
       state = moveTile(state, step.tileId, step.dir);
       expect(validateLayout(state.tiles)).toBe(true);
@@ -72,16 +82,17 @@ describe('Klotski Bento 4x5 engine (6 empty slots)', () => {
     expect({ x: profile.x, y: profile.y }).toEqual(GOAL_POS);
   });
 
-  it('generated challenge layouts across multiple seeds are valid and solvable', () => {
+  it('generated challenge layouts start profile at bottom row and climb to top exit', () => {
     const seeds = [1, 42, 1337, 20261225, 99999];
     for (const seed of seeds) {
       const ch = createChallengeState(seed);
       expect(validateLayout(ch.tiles)).toBe(true);
       expect(ch.solved).toBe(false);
       expect(ch.mode).toBe('challenge');
-      const sol = solveMinSteps(ch.tiles, 25000);
+      expect(ch.tiles.find((t) => t.id === 'profile')?.y).toBe(3);
+      const sol = solveMinSteps(ch.tiles);
       expect(sol).not.toBeNull();
-      expect((sol ?? []).length).toBeGreaterThan(0);
+      expect((sol ?? []).length).toBeGreaterThanOrEqual(12);
 
       let cur = ch;
       for (const step of sol!) {

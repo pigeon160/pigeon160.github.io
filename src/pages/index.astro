@@ -1035,6 +1035,7 @@ const klotskiData: KlotskiBlogData = {
           btn.onclick = () => {
             const isLight = document.documentElement.dataset.theme === 'light';
             playChord(isLight);
+            window.dispatchEvent(new CustomEvent('celestial-click', { detail: { isDark: !isLight } }));
             if (pulse) {
               pulse.classList.remove('moon-halo-pulse');
               void /** @type {HTMLElement} */ (pulse).offsetWidth;

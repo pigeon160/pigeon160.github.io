@@ -411,6 +411,7 @@ const emailAddr = SITE.social.email.trim();
           if (!btn || !note) return;
           btn.onclick = () => {
             playChime();
+            window.dispatchEvent(new CustomEvent('helmet-raindrop-chime'));
             note.classList.remove('opacity-0');
             note.classList.add('opacity-100');
             if (timer) clearTimeout(timer);
