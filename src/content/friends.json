@@ -64,5 +64,22 @@
     "url": "https://junjun-blog-7y4.pages.dev/",
     "description": "君君的个人博客 —— 存放技术笔记、学习记录与一些日常随想。",
     "avatar": "https://junjun-blog-7y4.pages.dev/favicon.jpg"
+  }, 
+  {
+    "id": "alloverzyt-blog",
+    "name": "Alloverzyt",
+    "url": "https://www.cnblogs.com/alloverzyt",
+    "description": "爱好儒释道，喜欢思考，喜欢群友的软糯的群主",
+    "avatar": "https://q1.qlogo.cn/g?b=qq&nk=3119313758&s=640",
+    "tags": [
+      "AFO",
+      "哲学",
+      "摄影",
+      "航模",
+      "生命",
+      "河流",
+      "业余无线电"
+    ],
+    "rss": "https://www.cnblogs.com/alloverzyt/rss"
   }
 ]
