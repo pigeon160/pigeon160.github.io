@@ -341,9 +341,16 @@ function getInteractiveBoxClass(opts: {
   hovered: boolean;
   isSum?: boolean;
   isBigProd?: boolean;
+  align?: 'center' | 'start' | 'end';
 }): string {
+  const alignClass =
+    opts.align === 'end'
+      ? 'items-end'
+      : opts.align === 'start'
+        ? 'items-start'
+        : 'items-center';
   const base =
-    'group/node relative inline-flex cursor-pointer items-center rounded-lg border transition-all duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
+    `group/node relative inline-flex cursor-pointer ${alignClass} rounded-lg border transition-all duration-150 motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`;
   const pad = opts.isBigProd
     ? 'px-2.5 py-2 gap-2'
     : opts.isSum
@@ -644,18 +651,13 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
         node.base.expr.kind === 'div'));
 
   const isSimpleExp = isExponentIntExpr(node.exponent);
-  const alignClass = isLargeBase
-    ? 'items-start'
-    : isSimpleExp
-      ? 'items-end'
-      : 'items-center';
   const baseOffsetClass = isLargeBase
     ? isSimpleExp
-      ? ''
-      : 'mt-2'
+      ? 'mt-[0.55em]'
+      : 'mt-[1.45em]'
     : isSimpleExp
       ? 'pb-0.5'
-      : 'mt-3.5';
+      : 'pb-0.5 text-[1.08em]';
 
   return (
     <span
@@ -663,7 +665,12 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
       tabIndex={0}
       aria-pressed={selected}
       data-node-id={node.id}
-      className={`${getInteractiveBoxClass({ selected, secondary, hovered })} px-2 py-1 ${alignClass}`}
+      className={`${getInteractiveBoxClass({
+        selected,
+        secondary,
+        hovered,
+        align: isLargeBase ? 'start' : 'end',
+      })} px-2 py-1.5`}
       title="幂次节点（点击选中底数、右上角指数或外层整棵幂次）"
       {...handlers}
     >
@@ -672,7 +679,7 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
           <span
             className={
               isLargeBase
-                ? 'self-center pr-0.5 text-[1.45em] font-light leading-none text-[var(--text-secondary)] select-none'
+                ? 'self-stretch flex items-center pr-0.5 text-[1.55em] font-light leading-none text-[var(--text-secondary)] select-none'
                 : 'pr-0.5 text-[1.05em] text-[var(--text-secondary)] select-none'
             }
             aria-hidden="true"
@@ -685,7 +692,7 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
           <span
             className={
               isLargeBase
-                ? 'self-center pl-0.5 text-[1.45em] font-light leading-none text-[var(--text-secondary)] select-none'
+                ? 'self-stretch flex items-center pl-0.5 text-[1.55em] font-light leading-none text-[var(--text-secondary)] select-none'
                 : 'pl-0.5 text-[1.05em] text-[var(--text-secondary)] select-none'
             }
             aria-hidden="true"
@@ -697,24 +704,36 @@ function PowView({ node, ctx }: { node: PowNode; ctx: NodeInteractionProps }) {
 
       {isExponentIntExpr(node.exponent) ? (
         <span
-          className={`ml-0.5 inline-flex items-center text-[0.72em] leading-none text-[var(--text-primary)] ${
-            isLargeBase ? 'mt-0.5' : 'mb-[0.65em]'
+          className={`ml-0.5 inline-flex items-center leading-none text-[var(--text-primary)] ${
+            isLargeBase ? 'mt-0.5 text-[0.78em]' : 'mb-[0.85em] text-[0.74em]'
           }`}
         >
           {renderIntExpr(node.exponent, 0)}
         </span>
       ) : (
         <span
-          className={`ml-1 inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-1.5 py-0.5 shadow-xs ${
-            isLargeBase ? 'text-[0.74em]' : 'mb-3.5 text-[0.68em]'
+          className={`ml-1.5 inline-flex flex-col items-start gap-0.5 ${
+            isLargeBase ? 'self-start' : 'mb-[1.35em]'
           }`}
           title="指数子公式（点击内部 ∑ 或因子即可执行莫反战术）"
         >
-          {node.exponent.kind === 'sum' ? (
-            <SumView node={node.exponent} ctx={ctx} />
-          ) : (
-            <ProdView node={node.exponent} ctx={ctx} />
-          )}
+          <span
+            className="inline-flex items-center gap-1 pl-1 font-mono text-[9px] leading-none tracking-wider text-[var(--accent)]/85 select-none"
+            aria-hidden="true"
+          >
+            <span>^ 幂次</span>
+          </span>
+          <span
+            className={`inline-flex items-center rounded-lg border border-[var(--accent)]/35 bg-[var(--bg-surface-elevated)]/75 px-1.5 py-1 shadow-xs ${
+              isLargeBase ? 'text-[0.74em]' : 'text-[0.72em]'
+            }`}
+          >
+            {node.exponent.kind === 'sum' ? (
+              <SumView node={node.exponent} ctx={ctx} />
+            ) : (
+              <ProdView node={node.exponent} ctx={ctx} />
+            )}
+          </span>
         </span>
       )}
     </span>

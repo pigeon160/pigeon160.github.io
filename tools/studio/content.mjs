@@ -15,6 +15,7 @@ const NOTE_CATEGORIES = ['tech', 'paper', 'algorithm'];
 const WRITING_KINDS = ['essay', 'fiction', 'worldbuilding'];
 const MEDIA_TYPES = ['book', 'anime', 'film', 'game'];
 const MEDIA_STATUSES = ['watching', 'completed', 'recommended'];
+const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg']);
 
 export function assertSafeId(id) {
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,80}$/.test(id)) {
@@ -346,6 +347,109 @@ export function deleteEntry(collection, id) {
   if (!found) return false;
   fs.unlinkSync(found.filePath);
   return true;
+}
+
+export function renameEntry(collection, oldId, newId) {
+  assertCollection(collection);
+  assertSafeId(oldId);
+  assertSafeId(newId);
+  if (oldId === newId) {
+    const existing = readEntry(collection, oldId);
+    if (!existing) throw new Error('原文章不存在。');
+    return existing;
+  }
+  const found = findEntryFile(collection, oldId);
+  if (!found) throw new Error('原文章不存在。');
+  if (findEntryFile(collection, newId)) {
+    throw new Error(`目标 slug 已存在：${newId}`);
+  }
+  const dir = safeResolve(CONTENT_DIR, collection);
+  const nextPath = safeResolve(dir, `${newId}${found.ext}`);
+  fs.renameSync(found.filePath, nextPath);
+  return readEntry(collection, newId);
+}
+
+export function listUploadedImages() {
+  if (!fs.existsSync(PUBLIC_IMAGES_DIR)) return [];
+  const results = [];
+
+  function walk(currentDir) {
+    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    for (const dirent of entries) {
+      const fullPath = path.join(currentDir, dirent.name);
+      if (dirent.isDirectory()) {
+        walk(fullPath);
+        continue;
+      }
+      if (!dirent.isFile()) continue;
+      const ext = path.extname(dirent.name).toLowerCase();
+      if (!IMAGE_EXTS.has(ext)) continue;
+      const stat = fs.statSync(fullPath);
+      const relPath = path.relative(PUBLIC_IMAGES_DIR, fullPath).split(path.sep).join('/');
+      const segments = relPath.split('/');
+      const folder = segments.length > 1 ? segments[0] : 'root';
+      results.push({
+        relPath,
+        url: `/images/${relPath}`,
+        name: dirent.name,
+        folder,
+        size: stat.size,
+        mtime: Math.round(stat.mtimeMs),
+        canDelete: relPath.startsWith('uploads/'),
+      });
+    }
+  }
+
+  walk(PUBLIC_IMAGES_DIR);
+  return results.sort((a, b) => b.mtime - a.mtime || a.relPath.localeCompare(b.relPath));
+}
+
+export function deleteUploadedImage(relPath) {
+  const cleanRel = String(relPath || '').trim().replace(/^\/+/, '').replace(/\\/g, '/');
+  if (!cleanRel || !cleanRel.startsWith('uploads/')) {
+    throw new Error('仅允许删除 uploads/ 目录内的已上传图片。');
+  }
+  const subPath = cleanRel.slice('uploads/'.length);
+  if (!subPath) throw new Error('无效的图片路径。');
+  const target = safeResolve(UPLOAD_IMAGES_DIR, subPath);
+  if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+    return false;
+  }
+  fs.unlinkSync(target);
+  return true;
+}
+
+export function parseImportedMarkdown(rawText, filename = '') {
+  const normalized = String(rawText ?? '').replace(/\r\n/g, '\n');
+  const hadFrontmatter = /^---\n[\s\S]*?\n---(?:\n|$)/.test(normalized);
+  const { data, body } = parseFrontmatter(normalized);
+
+  const baseName = filename ? path.basename(filename).replace(/\.(md|mdx)$/i, '').trim() : '';
+  let title = String(data.title || '').trim();
+  if (!title) {
+    const h1 = body.match(/^#\s+(.+)$/m);
+    if (h1) title = h1[1].trim();
+    else if (baseName) title = baseName;
+  }
+
+  const hasMath = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\(.+?\\\)|(?<!\\)\$(?!\s)[^$\n]+?(?<!\s)\$/.test(body);
+  const math = data.math !== undefined ? Boolean(data.math) : hasMath;
+  const fallbackSlug = slugifyId(title, 'import-post');
+  const suggestedSlug = baseName ? slugifyId(baseName, fallbackSlug) : fallbackSlug;
+
+  return {
+    hadFrontmatter,
+    suggestedSlug,
+    meta: {
+      ...data,
+      title,
+      pubDate: normalizeDate(data.pubDate, todayStr()),
+      updatedDate: data.updatedDate ? normalizeDate(data.updatedDate) : '',
+      math,
+      draft: Boolean(data.draft),
+    },
+    body,
+  };
 }
 
 export function readMedia() {

@@ -11,10 +11,15 @@ import {
   COLLECTIONS,
   assertCollection,
   safeResolve,
+  todayStr,
   listEntries,
   readEntry,
   writeEntry,
   deleteEntry,
+  renameEntry,
+  listUploadedImages,
+  deleteUploadedImage,
+  parseImportedMarkdown,
   readMedia,
   writeMedia,
   readFriends,
@@ -200,6 +205,120 @@ async function runCmd(cmd, args, extraEnv = {}) {
   }
 }
 
+function isSensitiveRelPath(relPath) {
+  const norm = String(relPath || '').replace(/\\/g, '/').replace(/^\.\//, '');
+  const parts = norm.split('/');
+  if (parts.includes('.git')) return true;
+  const base = path.basename(norm);
+  if (/^\.env/i.test(base)) return true;
+  if (/\.(pem|key)$/i.test(base)) return true;
+  return false;
+}
+
+function suggestCommitMessage(files) {
+  const date = todayStr();
+  if (!Array.isArray(files) || files.length === 0) {
+    return `chore: update blog content (${date})`;
+  }
+  const paths = files.map((f) => f.path.replace(/^"+|"+$/g, ''));
+  if (paths.every((p) => p === 'src/content/friends.json')) {
+    return 'chore(friends): update friend links';
+  }
+  if (paths.every((p) => p === 'src/content/media.json')) {
+    return 'chore(media): update media log';
+  }
+  const noteMatches = paths.map((p) => p.match(/^src\/content\/notes\/([^/]+)\.(md|mdx)$/));
+  if (paths.length === 1 && noteMatches[0]) {
+    return `docs(notes): update ${noteMatches[0][1]}`;
+  }
+  if (paths.every((p) => p.startsWith('src/content/notes/') || p.startsWith('public/images/'))) {
+    return `docs(notes): update notes and assets (${date})`;
+  }
+  for (const col of ['writing', 'garden', 'projects']) {
+    if (paths.every((p) => p.startsWith(`src/content/${col}/`) || p.startsWith('public/images/'))) {
+      const single = paths.length === 1 ? paths[0].match(new RegExp(`^src/content/${col}/([^/]+)\\.(md|mdx)$`)) : null;
+      return single ? `docs(${col}): update ${single[1]}` : `docs(${col}): update ${col} (${date})`;
+    }
+  }
+  if (paths.every((p) => p.startsWith('tools/studio/'))) {
+    return `feat(studio): update local studio (${date})`;
+  }
+  return `chore: update blog content (${date})`;
+}
+
+async function handleGetGitDiff(rawPath) {
+  const MAX_DIFF_CHARS = 120000;
+  const reqPath = String(rawPath || '').trim();
+
+  if (reqPath) {
+    const cleanRel = reqPath.replace(/^"+|"+$/g, '').replace(/\\/g, '/');
+    if (isSensitiveRelPath(cleanRel)) {
+      const err = new Error('禁止预览敏感文件 Diff。');
+      err.status = 403;
+      throw err;
+    }
+    const target = safeResolve(REPO_ROOT, cleanRel);
+    const statusRes = await runCmd('git', ['status', '--porcelain', '--', cleanRel]);
+    const isUntracked = statusRes.ok && statusRes.output.trim().startsWith('??');
+
+    let diff = '';
+    if (isUntracked) {
+      if (fs.existsSync(target) && fs.statSync(target).isFile()) {
+        const buf = fs.readFileSync(target);
+        if (buf.includes(0)) {
+          diff = `[binary file] ${cleanRel} (${buf.length} bytes)`;
+        } else {
+          const allLines = buf.toString('utf8').replace(/\r\n/g, '\n').split('\n');
+          const shown = allLines.slice(0, 250);
+          diff = [
+            `--- /dev/null`,
+            `+++ b/${cleanRel}`,
+            `@@ -0,0 +1,${shown.length} @@ (untracked${allLines.length > 250 ? `, truncated from ${allLines.length} lines` : ''})`,
+            ...shown.map((l) => `+${l}`),
+          ].join('\n');
+        }
+      } else {
+        diff = `[untracked path] ${cleanRel}`;
+      }
+    } else {
+      let diffRes = await runCmd('git', ['diff', '--', cleanRel]);
+      diff = diffRes.ok ? diffRes.output : '';
+      if (!diff) {
+        diffRes = await runCmd('git', ['diff', '--cached', '--', cleanRel]);
+        diff = diffRes.ok ? diffRes.output : '';
+      }
+    }
+
+    if (diff.length > MAX_DIFF_CHARS) {
+      diff = `${diff.slice(0, MAX_DIFF_CHARS)}\n\n... (diff truncated)`;
+    }
+    return { path: cleanRel, diff: diff || '（无文本差异，可能为二进制文件或仅权限变更）' };
+  }
+
+  const parts = [];
+  let diffRes = await runCmd('git', ['diff']);
+  if (diffRes.ok && diffRes.output) parts.push(diffRes.output);
+  if (parts.length === 0) {
+    const cachedRes = await runCmd('git', ['diff', '--cached']);
+    if (cachedRes.ok && cachedRes.output) parts.push(cachedRes.output);
+  }
+  const stRes = await runCmd('git', ['status', '--porcelain']);
+  if (stRes.ok && stRes.output) {
+    const untracked = stRes.output
+      .split('\n')
+      .filter((l) => l.startsWith('?? '))
+      .map((l) => l.slice(3).trim());
+    if (untracked.length > 0) {
+      parts.push(`=== Untracked files (${untracked.length}) ===\n${untracked.map((f) => `+ ${f}`).join('\n')}`);
+    }
+  }
+  let diff = parts.join('\n\n') || '工作区干净，暂无差异。';
+  if (diff.length > MAX_DIFF_CHARS) {
+    diff = `${diff.slice(0, MAX_DIFF_CHARS)}\n\n... (diff truncated)`;
+  }
+  return { path: '', diff };
+}
+
 async function handleGetGitStatus() {
   const branchRes = await runCmd('git', ['rev-parse', '--abbrev-ref', 'HEAD']);
   const statusRes = await runCmd('git', ['status', '--porcelain']);
@@ -243,6 +362,7 @@ async function handleGetGitStatus() {
     ahead,
     behind,
     hasGithubToken: Boolean(loadEnvLocalToken()),
+    suggestedCommit: suggestCommitMessage(files),
   };
 }
 
@@ -307,6 +427,17 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const renameMatch = pathname.match(/^\/api\/posts\/([a-z]+)\/([a-z0-9-]+)\/rename$/);
+    if (renameMatch && method === 'POST') {
+      const collection = assertCollection(renameMatch[1]);
+      const oldId = renameMatch[2];
+      const body = await readJsonBody(req);
+      const newId = String(body.newId || '').trim().toLowerCase();
+      const entry = renameEntry(collection, oldId, newId);
+      sendJson(res, 200, entry);
+      return;
+    }
+
     const postMatch = pathname.match(/^\/api\/posts\/([a-z]+)\/([a-z0-9-]+)$/);
     if (postMatch) {
       const collection = assertCollection(postMatch[1]);
@@ -333,7 +464,31 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // Image upload
+    // Import markdown parser
+    if (pathname === '/api/import/parse' && method === 'POST') {
+      const body = await readJsonBody(req);
+      sendJson(res, 200, parseImportedMarkdown(body.raw ?? '', body.filename ?? ''));
+      return;
+    }
+
+    // Image library & upload
+    if (pathname === '/api/images') {
+      if (method === 'GET') {
+        sendJson(res, 200, { images: listUploadedImages() });
+        return;
+      }
+      if (method === 'DELETE') {
+        let relPath = reqUrl.searchParams.get('relPath') || '';
+        if (!relPath) {
+          const body = await readJsonBody(req);
+          relPath = body.relPath || '';
+        }
+        const removed = deleteUploadedImage(relPath);
+        sendJson(res, removed ? 200 : 404, removed ? { ok: true } : { error: '图片不存在。' });
+        return;
+      }
+    }
+
     if (pathname === '/api/upload/image' && method === 'POST') {
       const body = await readJsonBody(req);
       sendJson(res, 200, handleUploadImage(body));
@@ -562,18 +717,34 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === '/api/git/diff' && method === 'GET') {
+      const targetPath = reqUrl.searchParams.get('path') || '';
+      sendJson(res, 200, await handleGetGitDiff(targetPath));
+      return;
+    }
+
     if (pathname === '/api/git/check' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const runTests = body.runTests !== false;
       const started = Date.now();
-      const checkRes = await runCmd('npx', ['astro', 'check'], { ASTRO_TELEMETRY_DISABLED: '1' });
-      const buildRes = checkRes.ok
+      const testRes = runTests
+        ? await runCmd('npm', ['run', 'test'])
+        : { ok: true, output: '已跳过 Vitest 单测。' };
+      const checkRes = testRes.ok
+        ? await runCmd('npx', ['astro', 'check'], { ASTRO_TELEMETRY_DISABLED: '1' })
+        : { ok: false, output: '跳过 astro check：请先修复 Vitest 失败用例。' };
+      const buildRes = testRes.ok && checkRes.ok
         ? await runCmd('npm', ['run', 'build'], { ASTRO_TELEMETRY_DISABLED: '1' })
-        : { ok: false, output: '跳过 build：请先修复 astro check 报错。' };
+        : { ok: false, output: '跳过 build：请先修复前面的检查报错。' };
       sendJson(res, 200, {
-        ok: checkRes.ok && buildRes.ok,
+        ok: testRes.ok && checkRes.ok && buildRes.ok,
         durationMs: Date.now() - started,
+        ranTests: runTests,
+        testOk: testRes.ok,
+        testOutput: testRes.output,
         checkOk: checkRes.ok,
-        buildOk: buildRes.ok,
         checkOutput: checkRes.output,
+        buildOk: buildRes.ok,
         buildOutput: buildRes.output,
       });
       return;
