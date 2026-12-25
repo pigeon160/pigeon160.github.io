@@ -17,8 +17,8 @@ export interface SiteConfig {
 export const SITE: SiteConfig = {
   name: 'pigeon的拟态日常',
   author: 'Pigeon',
-  tagline: '算法竞赛 · 数论交互 · 静态数字花园',
-  description: '请输入文本',
+  tagline: '',
+  description: '在你面前一步之遥，有着更宽广的世界',
   avatar: '/avatar.jpg',
   url: 'https://pigeon-blog-4es.pages.dev',
   repoUrl: 'https://github.com/pigeon160/pigeon160.github.io',
