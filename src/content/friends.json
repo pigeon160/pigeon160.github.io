@@ -29,5 +29,22 @@
     "name": "HYW's Schema",
     "url": "https://blog.hyw67.workers.dev",
     "description": "记录生活、学习"
+  }, 
+  {
+    "id": "huasushis-net",
+    "name": "新子文鉴",
+    "url": "https://huasushis.net",
+    "description": "咕咕嘎嘎",
+    "avatar": "https://huasushis.net/imgs/author-avatar.jpg",
+    "tags": [
+      "NSFW",
+      "人外",
+      "萝莉控",
+      "百合",
+      "熟女",
+      "SM",
+      "群交"
+    ],
+    "rss": "https://huasushis.net/feed.xml"
   }
 ]
