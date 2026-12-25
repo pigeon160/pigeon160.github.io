@@ -23,5 +23,11 @@
     "name": "Fucalos Huang's blog",
     "url": "https://blog.fucalos0319.workers.dev/",
     "description": "CTF Web AI"
+  },
+  {
+    "id": "hyw-s-schema",
+    "name": "HYW's Schema",
+    "url": "https://blog.hyw67.workers.dev",
+    "description": "记录生活、学习"
   }
 ]
