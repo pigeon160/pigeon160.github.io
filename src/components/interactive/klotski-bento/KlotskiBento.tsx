@@ -220,6 +220,38 @@ const OMIKUJI_POOL = [
   { rank: '奇妙吉', yi: '翻看旧照片 · 随手推一题', ji: '过度怀疑直觉', key: 'NUKO ♪', note: '也许明天会在某个不起眼的角落，撞见新的彩蛋。' },
 ];
 
+// Lightweight inline subscript/superscript formatter for OMIKUJI lucky keys (zero KaTeX overhead on home)
+function renderLuckyKey(text: string): React.ReactNode {
+  const parts: React.ReactNode[] = [];
+  const pattern = /_\{([^}]+)\}|\^\(([^)]+)\)/g;
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+  let k = 0;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIdx) {
+      parts.push(text.slice(lastIdx, match.index));
+    }
+    if (match[1] !== undefined) {
+      parts.push(
+        <sub key={k++} className="text-[0.82em] leading-none">
+          {match[1]}
+        </sub>
+      );
+    } else if (match[2] !== undefined) {
+      parts.push(
+        <sup key={k++} className="text-[0.82em] leading-none">
+          {match[2]}
+        </sup>
+      );
+    }
+    lastIdx = pattern.lastIndex;
+  }
+  if (lastIdx < text.length) {
+    parts.push(text.slice(lastIdx));
+  }
+  return parts;
+}
+
 // Lightweight zero-dep Web Audio synthesizer for raindrop chimes & ration bites
 let sharedAudioCtx: AudioContext | null = null;
 function getAudioCtx(): AudioContext | null {
@@ -756,7 +788,6 @@ function saveStored(patch: StoredMeta) {
 
 export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
   const [game, setGame] = useState<KlotskiState>(() => resetState('free'));
-  const [slideMode, setSlideMode] = useState<boolean>(false);
   const [mobileKlotskiOpen, setMobileKlotskiOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<TileId | null>(null);
   const [hintMove, setHintMove] = useState<KlotskiMove | null>(null);
@@ -976,8 +1007,9 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     if (!relicsRef.current.includes('berry')) return;
     const sol = solveMinSteps(game.tiles, 40000);
     if (!sol || sol.length === 0) return;
+    setDiaryOpen(false);
+    setFortuneOpen(false);
     setAutoSolving(true);
-    setSlideMode(true);
     let idx = 0;
     const step = () => {
       if (idx >= sol.length) {
@@ -1057,7 +1089,6 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     setHintMove(null);
     setSelectedId(null);
     setRewardedRun(false);
-    setSlideMode(false);
     setGame(resetState('free'));
   }, [stopAutoSolve]);
 
@@ -1067,7 +1098,8 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     setHintMove(null);
     setSelectedId(null);
     setRewardedRun(false);
-    setSlideMode(true);
+    setDiaryOpen(false);
+    setFortuneOpen(false);
     setMobileKlotskiOpen(true);
     setGame(createChallengeState(seedRef.current));
   }, [stopAutoSolve]);
@@ -1506,7 +1538,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     return empties;
   }, [game.tiles, tileById]);
 
-  const isPlayOverlay = slideMode || game.mode === 'challenge';
+  const isPlayOverlay = game.mode === 'challenge';
 
   const renderTileChrome = (
     tileId: TileId,
@@ -1582,7 +1614,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
     const { site, featuredProject, latestNotes, friends, counts } = data;
     const isHintTile = isDesktop && hintMove?.tileId === tileId;
     const isPop = isDesktop && popTileId === tileId;
-    const bodyDim = isDesktop && isPlayOverlay ? 'pointer-events-none opacity-65' : '';
+    const bodyDim = isDesktop && isPlayOverlay ? 'pointer-events-none select-none opacity-65' : '';
     const ring = isHintTile
       ? 'ring-2 ring-[var(--celeste-gold)] ring-offset-2 ring-offset-[var(--bg-canvas)]'
       : '';
@@ -1904,7 +1936,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                 ))}
               </div>
 
-              {diaryOpen && (
+              {diaryOpen && !isPlayOverlay && (
                 <div
                   className={[
                     'z-20 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.38)]',
@@ -1928,7 +1960,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                 </div>
               )}
 
-              {fortuneOpen && relics.includes('rationEmpty') && (
+              {fortuneOpen && !isPlayOverlay && relics.includes('rationEmpty') && (
                 <div
                   className={[
                     'z-20 border-2 border-[var(--celeste-gold)] bg-[var(--bg-surface)] px-3 py-2 shadow-[3px_3px_0_rgba(10,11,18,0.4)]',
@@ -1954,7 +1986,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                     「{OMIKUJI_POOL[fortuneIdx].note}」
                   </p>
                   <div className="mt-1 font-mono text-[10px] text-[var(--accent)]">
-                    LUCKY KEY // {OMIKUJI_POOL[fortuneIdx].key}
+                    LUCKY KEY // {renderLuckyKey(OMIKUJI_POOL[fortuneIdx].key)}
                   </div>
                 </div>
               )}
@@ -2240,7 +2272,7 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
               'border px-2 py-0.5 font-pixel-zh text-xs',
               game.mode === 'challenge'
                 ? 'border-[var(--celeste-berry)] bg-[var(--celeste-berry-soft)] text-[var(--celeste-berry)]'
-                : slideMode || mobileKlotskiOpen
+                : mobileKlotskiOpen
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]',
             ].join(' ')}
@@ -2248,16 +2280,14 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
             <span className="hidden lg:inline">
               {game.mode === 'challenge'
                 ? '挑战中：把个人名片向上护送至顶部最上层出口'
-                : slideMode
-                  ? '滑块模式：直接点方块或拖向空槽'
-                  : '浏览模式：点卡片四侧半透明箭头、空槽或拖动顶栏滑动'}
+                : '浏览模式：点卡片四侧箭头、空槽或拖动顶栏微调'}
             </span>
             <span className="lg:hidden">
               {game.mode === 'challenge'
                 ? '挑战中：把个人名片向上护送至顶部最上层出口'
                 : mobileKlotskiOpen
-                  ? '滑块棋盘：手指拖动方块，或点方块/空槽滑动'
-                  : '浏览模式：点「华容道」或「洗牌挑战」开玩'}
+                  ? '华容道棋盘：手指拖动方块，或点方块/空槽滑动'
+                  : '浏览模式：点「华容道挑战」开玩'}
             </span>
           </span>
 
@@ -2294,27 +2324,14 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
         {/* Mobile / Tablet Klotski Toolbar */}
         <div className="flex w-full flex-wrap items-center gap-1.5 lg:hidden">
           {!mobileKlotskiOpen ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileKlotskiOpen(true);
-                  setSlideMode(true);
-                }}
-                className="pixel-btn cursor-pointer touch-manipulation px-2.5 py-1 font-mono text-[11.5px]"
-              >
-                <Move width={14} height={14} />
-                <span>华容道</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleStartChallenge}
-                className="pixel-btn cursor-pointer touch-manipulation border-[var(--celeste-berry)] bg-[var(--celeste-berry)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#151621]"
-              >
-                <Shuffle width={14} height={14} />
-                <span>洗牌挑战</span>
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={handleStartChallenge}
+              className="pixel-btn cursor-pointer touch-manipulation border-[var(--celeste-berry)] bg-[var(--celeste-berry)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#151621]"
+            >
+              <Shuffle width={14} height={14} />
+              <span>华容道挑战</span>
+            </button>
           ) : (
             <>
               <button
@@ -2323,7 +2340,6 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
                   stopAutoSolve();
                   setSelectedId(null);
                   setHintMove(null);
-                  setSlideMode(false);
                   setMobileKlotskiOpen(false);
                 }}
                 className="pixel-btn cursor-pointer touch-manipulation border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#11121d]"
@@ -2390,19 +2406,6 @@ export default function KlotskiBento({ data }: { data: KlotskiBlogData }) {
         </div>
 
         <div className="hidden flex-wrap items-center gap-1.5 lg:flex">
-          {game.mode === 'free' && (
-            <button
-              type="button"
-              onClick={() => setSlideMode((prev) => !prev)}
-              className={[
-                'pixel-btn cursor-pointer px-2.5 py-1 font-mono text-[11.5px]',
-                slideMode ? 'border-[var(--accent)] bg-[var(--accent)] text-[#11121d] font-semibold' : '',
-              ].join(' ')}
-            >
-              <Move width={14} height={14} />
-              <span>{slideMode ? '退出滑块模式' : '滑块模式'}</span>
-            </button>
-          )}
           {game.mode === 'challenge' && !game.solved && (
             <button
               type="button"
