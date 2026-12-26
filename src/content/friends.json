@@ -64,7 +64,7 @@
     "url": "https://junjun-blog-7y4.pages.dev/",
     "description": "君君的个人博客 —— 存放技术笔记、学习记录与一些日常随想。",
     "avatar": "https://junjun-blog-7y4.pages.dev/favicon.jpg"
-  }, 
+  },
   {
     "id": "alloverzyt-blog",
     "name": "Alloverzyt",
@@ -81,5 +81,12 @@
       "业余无线电"
     ],
     "rss": "https://www.cnblogs.com/alloverzyt/rss"
+  },
+  {
+    "id": "hanye-netlify-app",
+    "name": "寒叶的小站",
+    "url": "https://hanye.netlify.app",
+    "description": "充满好奇心的学生，不懈造梦的人。",
+    "avatar": "https://avatars.githubusercontent.com/u/48580289"
   }
 ]
