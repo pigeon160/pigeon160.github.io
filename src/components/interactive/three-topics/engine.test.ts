@@ -12,6 +12,7 @@ import {
   formatLocalDate,
   getDailyTopics,
   getTopicDate,
+  normalizeStoryParagraphs,
   tokenizeWithTopics,
 } from './engine';
 
@@ -112,11 +113,25 @@ describe('three-topics engine', () => {
     expect(mdx).toContain('series: "每日三题"');
     expect(mdx).toContain('topics:\n  - "旧书签"\n  - "梅雨季"\n  - "未寄出的信"');
     expect(mdx).toContain('draft: false');
+    expect(mdx).toContain('。\n\n第二段。');
     // Description truncated from first paragraph at 60 chars + ellipsis
     const descMatch = mdx.match(/^description: "([^"]+)"$/m);
     expect(descMatch).not.toBeNull();
     expect(descMatch![1].endsWith('…')).toBe(true);
     expect(descMatch![1].length).toBe(61);
+
+    // Single newlines are converted into Markdown blank lines
+    expect(normalizeStoryParagraphs('第一段\n第二段\r\n\r\n\r\n  第三段  ')).toBe(
+      '第一段\n\n第二段\n\n第三段'
+    );
+    const singleBreakMdx = buildMdxExport({
+      title: '测试分段',
+      description: '',
+      dateStr: '2026-12-27',
+      topics: ['地铁', '抽奖', '巧乐兹'],
+      body: '第一行\n第二行\n第三行',
+    });
+    expect(singleBreakMdx).toContain('第一行\n\n第二行\n\n第三行');
 
     const fallbackMdx = buildMdxExport({
       title: '   ',

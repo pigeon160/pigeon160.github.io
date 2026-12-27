@@ -806,7 +806,12 @@ const server = http.createServer(async (req, res) => {
         ? raw.topics
         : String(raw.topics || '').split(/[,，、・/|\n]+/);
       const topics = rawTopics.map((t) => String(t).trim()).filter(Boolean);
-      let storyBody = String(raw.body || '').replace(/\r\n/g, '\n').trim();
+      let storyBody = String(raw.body || '')
+        .replace(/\r\n/g, '\n')
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0)
+        .join('\n\n');
 
       if (!id) throw new Error('文章 slug (id) 不能为空。');
       if (!title) throw new Error('故事标题不能为空。');

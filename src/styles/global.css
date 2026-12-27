@@ -1096,7 +1096,7 @@ html.zen-sky-mode [data-zen-toggle] {
   font-weight: 400;
 }
 
-.prose-writing { font-family: var(--font-serif); color: var(--text-primary); font-size: 1.08rem; line-height: 1.85; letter-spacing: 0.012em; }
+.prose-writing { font-family: var(--font-serif); color: var(--text-primary); font-size: 1.08rem; line-height: 1.95; letter-spacing: 0.02em; }
 .prose-writing[data-font="sans"] { font-family: var(--font-sans); font-size: 1.02rem; line-height: 1.85; }
 .prose-writing > :first-child { margin-top: 0; }
 .prose-writing p { margin-top: 1.35rem; margin-bottom: 1.35rem; color: var(--text-secondary); }

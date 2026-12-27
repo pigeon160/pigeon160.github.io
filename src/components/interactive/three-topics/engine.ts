@@ -379,6 +379,19 @@ function escapeYamlDoubleQuoted(value: string): string {
 }
 
 /**
+ * Normalize single line breaks between paragraphs into Markdown blank lines (`\n\n`)
+ * so exported stories never collapse into a single wall of text.
+ */
+export function normalizeStoryParagraphs(body: string): string {
+  return body
+    .replace(/\r\n/g, '\n')
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .join('\n\n');
+}
+
+/**
  * Build an Astro-compatible MDX file strictly matching the `writing` collection schema.
  */
 export function buildMdxExport(input: MdxExportInput): string {
@@ -391,7 +404,7 @@ export function buildMdxExport(input: MdxExportInput): string {
   const fallbackTitle = `三题故事：${normalizedTopics.filter(Boolean).join('・') || '未命名'}`;
   const title = input.title.trim() || fallbackTitle;
 
-  const trimmedBody = input.body.trim();
+  const trimmedBody = normalizeStoryParagraphs(input.body);
   const firstParagraph =
     trimmedBody
       .split(/\r?\n+/)
