@@ -27,6 +27,7 @@ import {
   writeFriends,
   normalizeFriendEntry,
   parseFriendIssue,
+  parseThreeTopicsIssue,
   readSiteConfig,
   writeSiteConfig,
   saveSiteAvatar,
@@ -733,6 +734,199 @@ const server = http.createServer(async (req, res) => {
       const comment =
         String(body.comment || '').trim() ||
         `审核已通过！**${name}** 已收录至 [pigeon的拟态日常 · 友情链接](https://pigeon-blog-4es.pages.dev/friends/)，欢迎随时回访～`;
+      await githubRequest('POST', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}/comments`, {
+        body: comment,
+      });
+      await githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}`, {
+        state: 'closed',
+      });
+      sendJson(res, 200, { ok: true, issueUrl, message: `已自动回复并关闭 #${issueNumber}。` });
+      return;
+    }
+
+    // Three-Topics (三題噺) submission review API
+    if (pathname === '/api/three-topics/applications' && method === 'GET') {
+      const issues = await githubRequest(
+        'GET',
+        `/repos/${REPO_OWNER}/${REPO_NAME}/issues?state=open&per_page=100`
+      );
+      const existingWriting = listEntries('writing');
+      const existingIds = new Set(existingWriting.map((w) => w.id));
+      const published = existingWriting
+        .filter((w) => Array.isArray(w.meta?.topics) && w.meta.topics.length === 3)
+        .map((w) => ({
+          id: w.id,
+          title: w.meta.title || w.id,
+          pubDate: w.meta.pubDate || '',
+          topics: w.meta.topics,
+          draft: Boolean(w.meta.draft),
+          preview: w.preview || '',
+        }));
+
+      const isThreeTopicsIssue = (it) => {
+        if (!it || it.pull_request) return false;
+        const labels = Array.isArray(it.labels)
+          ? it.labels.map((l) => (typeof l === 'string' ? l : l?.name || ''))
+          : [];
+        if (labels.includes('three-topics')) return true;
+        const title = String(it.title || '');
+        const body = String(it.body || '');
+        if (title.includes('三题投稿')) return true;
+        if (body.includes('### 当日三题') && body.includes('### 故事正文')) return true;
+        return false;
+      };
+
+      const applications = (Array.isArray(issues) ? issues : [])
+        .filter(isThreeTopicsIssue)
+        .map((it) => {
+          const parsed = parseThreeTopicsIssue(it);
+          return {
+            ...parsed,
+            alreadyApproved: existingIds.has(parsed.entry.id),
+          };
+        });
+
+      sendJson(res, 200, {
+        applications,
+        published,
+        hasGithubToken: Boolean(loadEnvLocalToken()),
+        issueQueueUrl: `${REPO_URL}/issues?q=is%3Aissue+is%3Aopen+label%3Athree-topics`,
+      });
+      return;
+    }
+
+    if (pathname === '/api/three-topics/approve' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const raw = body.entry || {};
+      const id = String(raw.id || '').trim().toLowerCase();
+      const title = String(raw.title || '').trim();
+      const pubDate = String(raw.pubDate || todayStr()).trim();
+      const penName = String(raw.penName || '').trim();
+      const rawTopics = Array.isArray(raw.topics)
+        ? raw.topics
+        : String(raw.topics || '').split(/[,，、・/|\n]+/);
+      const topics = rawTopics.map((t) => String(t).trim()).filter(Boolean);
+      let storyBody = String(raw.body || '').replace(/\r\n/g, '\n').trim();
+
+      if (!id) throw new Error('文章 slug (id) 不能为空。');
+      if (!title) throw new Error('故事标题不能为空。');
+      if (topics.length !== 3) throw new Error('当日三题必须正好包含 3 个词。');
+      if (!storyBody) throw new Error('故事正文不能为空。');
+
+      if (penName && !storyBody.includes(`文 / ${penName}`) && !storyBody.endsWith(penName)) {
+        storyBody = `${storyBody}\n\n---\n\n*文 / ${penName}*`;
+      }
+
+      const firstParagraph =
+        storyBody
+          .split(/\r?\n+/)
+          .map((line) => line.trim())
+          .find((line) => line.length > 0) || '';
+      const description =
+        String(raw.description || '').trim() ||
+        (firstParagraph.length > 60 ? `${firstParagraph.slice(0, 60)}…` : firstParagraph) ||
+        title;
+
+      const saved = writeEntry(
+        'writing',
+        id,
+        {
+          title,
+          description,
+          pubDate,
+          kind: 'fiction',
+          series: '每日三题',
+          topics,
+          draft: false,
+        },
+        storyBody,
+        '.mdx'
+      );
+
+      let issueClosed = false;
+      let issueNote = '';
+      const issueNumber = Number(body.issueNumber);
+      const hasToken = Boolean(loadEnvLocalToken());
+      const issueUrl = issueNumber ? `${REPO_URL}/issues/${issueNumber}` : '';
+
+      if (issueNumber && body.closeIssue !== false) {
+        if (hasToken) {
+          const comment =
+            String(body.comment || '').trim() ||
+            `投稿已收录！**《${title}》** 已加入 [pigeon的拟态日常 · 每日三题故事](https://pigeon-blog-4es.pages.dev/writing/${id})，感谢来稿～`;
+          await githubRequest('POST', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}/comments`, {
+            body: comment,
+          });
+          await githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}`, {
+            state: 'closed',
+          });
+          issueClosed = true;
+          issueNote = '已收录至 src/content/writing/ 并自动回复关闭原 GitHub Issue。';
+        } else {
+          issueNote = '已写入 src/content/writing/；未配置 GITHUB_TOKEN，请前往 GitHub 手动关闭原 Issue。';
+        }
+      }
+
+      sendJson(res, 200, {
+        ok: true,
+        entry: saved,
+        issueClosed,
+        issueUrl,
+        issueNote,
+        needTokenForClose: Boolean(issueNumber && !hasToken),
+      });
+      return;
+    }
+
+    if (pathname === '/api/three-topics/reject' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const issueNumber = Number(body.issueNumber);
+      if (!issueNumber) throw new Error('缺少 issueNumber。');
+      const issueUrl = `${REPO_URL}/issues/${issueNumber}`;
+      if (!loadEnvLocalToken()) {
+        sendJson(res, 200, {
+          ok: false,
+          needToken: true,
+          issueUrl,
+          message: '本地未配置 GITHUB_TOKEN，请直接打开 GitHub Issue 手动回复并关闭。',
+        });
+        return;
+      }
+      const reason =
+        String(body.reason || '').trim() ||
+        '感谢投稿！这篇故事暂时未能收录，欢迎下次继续参与每日三题～';
+      await githubRequest('POST', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}/comments`, {
+        body: reason,
+      });
+      await githubRequest('PATCH', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}`, {
+        state: 'closed',
+      });
+      sendJson(res, 200, { ok: true, issueUrl, message: '已回复并关闭该投稿 Issue。' });
+      return;
+    }
+
+    if (pathname === '/api/three-topics/close-approved' && method === 'POST') {
+      const body = await readJsonBody(req);
+      const issueNumber = Number(body.issueNumber);
+      const id = String(body.id || '').trim();
+      const title = String(body.title || '').trim() || '你的三题故事';
+      if (!issueNumber) throw new Error('缺少 issueNumber。');
+      const issueUrl = `${REPO_URL}/issues/${issueNumber}`;
+      if (!loadEnvLocalToken()) {
+        sendJson(res, 200, {
+          ok: false,
+          needToken: true,
+          issueUrl,
+          message: '本地未配置 GITHUB_TOKEN，请先配置 Token 或前往 GitHub 手动关闭。',
+        });
+        return;
+      }
+      const link = id
+        ? `https://pigeon-blog-4es.pages.dev/writing/${id}`
+        : 'https://pigeon-blog-4es.pages.dev/writing/three-topics';
+      const comment =
+        String(body.comment || '').trim() ||
+        `投稿已收录！**《${title}》** 已加入 [pigeon的拟态日常 · 每日三题故事](${link})，感谢来稿～`;
       await githubRequest('POST', `/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issueNumber}/comments`, {
         body: comment,
       });

@@ -167,6 +167,12 @@ export const EMOTION_POOL: readonly string[] = [
 ];
 
 /**
+ * Hour of day (local time, 0-23) when the daily three topics roll over.
+ * Times from 00:00 to 03:59 belong to the previous day's topic set.
+ */
+export const DAILY_RESET_HOUR = 4;
+
+/**
  * Format a Date object into local YYYY-MM-DD.
  */
 export function formatLocalDate(date: Date): string {
@@ -174,6 +180,15 @@ export function formatLocalDate(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+/**
+ * Compute the effective topic date string (YYYY-MM-DD) using a daily rollover hour.
+ * With the default resetHour = 4, 2026-12-28 03:59 still maps to '2026-12-27'.
+ */
+export function getTopicDate(date: Date, resetHour = DAILY_RESET_HOUR): string {
+  const shifted = new Date(date.getTime() - resetHour * 3600 * 1000);
+  return formatLocalDate(shifted);
 }
 
 /**
@@ -409,4 +424,62 @@ export function buildMdxExport(input: MdxExportInput): string {
   ];
 
   return lines.join('\n');
+}
+
+export interface ThreeTopicsIssueInput {
+  title: string;
+  dateStr: string;
+  topics: readonly [string, string, string];
+  author?: string;
+  body: string;
+}
+
+export interface ThreeTopicsIssueUrlResult {
+  url: string;
+  storyTruncated: boolean;
+}
+
+const MAX_ISSUE_STORY_CHARS = 4500;
+
+/**
+ * Build a prefilled GitHub Issue URL matching `.github/ISSUE_TEMPLATE/three-topics.yml`.
+ * If the body is longer than MAX_ISSUE_STORY_CHARS, leaves `story` blank and flags `storyTruncated`
+ * so the caller can copy the text to the clipboard for pasting.
+ */
+export function buildThreeTopicsIssueUrl(
+  issueBaseUrl: string,
+  input: ThreeTopicsIssueInput
+): ThreeTopicsIssueUrlResult {
+  const normalizedTopics: ThreeTopics = [
+    input.topics[0].trim(),
+    input.topics[1].trim(),
+    input.topics[2].trim(),
+  ];
+  const fallbackTitle = `三题故事：${normalizedTopics.filter(Boolean).join('・') || '未命名'}`;
+  const finalTitle = input.title.trim() || fallbackTitle;
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(input.dateStr.trim())
+    ? input.dateStr.trim()
+    : '2026-01-01';
+  const author = (input.author ?? '').trim();
+  const trimmedBody = input.body.trim();
+  const storyTruncated = trimmedBody.length > MAX_ISSUE_STORY_CHARS;
+
+  const params = new URLSearchParams({
+    title: `[三题投稿] ${finalTitle} (${dateStr})`,
+    title_text: finalTitle,
+    date: dateStr,
+    topics: normalizedTopics.filter(Boolean).join(', '),
+  });
+  if (author) {
+    params.set('author', author);
+  }
+  if (!storyTruncated) {
+    params.set('story', trimmedBody);
+  }
+
+  const sep = issueBaseUrl.includes('?') ? '&' : '?';
+  return {
+    url: `${issueBaseUrl}${sep}${params.toString()}`,
+    storyTruncated,
+  };
 }

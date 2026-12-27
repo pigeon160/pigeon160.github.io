@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DAILY_RESET_HOUR,
   EMOTION_POOL,
   OBJECT_POOL,
   SCENE_POOL,
   buildMdxExport,
   buildMdxFilename,
+  buildThreeTopicsIssueUrl,
   countStoryStats,
   detectTopics,
   formatLocalDate,
   getDailyTopics,
+  getTopicDate,
   tokenizeWithTopics,
 } from './engine';
 
@@ -16,6 +19,14 @@ describe('three-topics engine', () => {
   it('formats local dates as YYYY-MM-DD', () => {
     expect(formatLocalDate(new Date(2026, 0, 5))).toBe('2026-01-05');
     expect(formatLocalDate(new Date(2026, 11, 27))).toBe('2026-12-27');
+  });
+
+  it('rolls over daily topic date at 04:00 local time', () => {
+    expect(DAILY_RESET_HOUR).toBe(4);
+    expect(getTopicDate(new Date(2026, 11, 28, 0, 0, 0))).toBe('2026-12-27');
+    expect(getTopicDate(new Date(2026, 11, 28, 3, 59, 59))).toBe('2026-12-27');
+    expect(getTopicDate(new Date(2026, 11, 28, 4, 0, 0))).toBe('2026-12-28');
+    expect(getTopicDate(new Date(2026, 11, 28, 22, 30, 0))).toBe('2026-12-28');
   });
 
   it('returns pinned daily topics for configured dates and deterministic fallback otherwise', () => {
@@ -118,5 +129,38 @@ describe('three-topics engine', () => {
     expect(fallbackMdx).toContain('title: "三题故事：风铃・初雪・秘密"');
     expect(fallbackMdx).toContain('description: "手动简介"');
     expect(fallbackMdx).toContain('draft: true');
+  });
+
+  it('builds prefilled GitHub Issue URLs and flags oversized stories', () => {
+    const base = 'https://github.com/pigeon160/pigeon160.github.io/issues/new?template=three-topics.yml';
+    const normal = buildThreeTopicsIssueUrl(base, {
+      title: '末班车与巧乐兹',
+      dateStr: '2026-12-27',
+      topics: ['地铁', '抽奖', '巧乐兹'],
+      author: '路人甲',
+      body: '我在地铁口抽奖赢了一根巧乐兹。',
+    });
+
+    expect(normal.storyTruncated).toBe(false);
+    const parsed = new URL(normal.url);
+    expect(parsed.searchParams.get('template')).toBe('three-topics.yml');
+    expect(parsed.searchParams.get('title')).toBe('[三题投稿] 末班车与巧乐兹 (2026-12-27)');
+    expect(parsed.searchParams.get('title_text')).toBe('末班车与巧乐兹');
+    expect(parsed.searchParams.get('date')).toBe('2026-12-27');
+    expect(parsed.searchParams.get('topics')).toBe('地铁, 抽奖, 巧乐兹');
+    expect(parsed.searchParams.get('author')).toBe('路人甲');
+    expect(parsed.searchParams.get('story')).toBe('我在地铁口抽奖赢了一根巧乐兹。');
+
+    const fallback = buildThreeTopicsIssueUrl(base, {
+      title: '  ',
+      dateStr: '2026-12-27',
+      topics: ['地铁', '抽奖', '巧乐兹'],
+      body: '长文'.repeat(2500),
+    });
+    expect(fallback.storyTruncated).toBe(true);
+    const parsedFallback = new URL(fallback.url);
+    expect(parsedFallback.searchParams.get('title_text')).toBe('三题故事：地铁・抽奖・巧乐兹');
+    expect(parsedFallback.searchParams.get('author')).toBeNull();
+    expect(parsedFallback.searchParams.get('story')).toBeNull();
   });
 });

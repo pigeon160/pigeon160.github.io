@@ -1107,6 +1107,10 @@
         <span>友链</span>
         <span class="pill-count" id="badge-apps">0</span>
       </button>
+      <button class="tab-btn" data-tab="sandai">
+        <span>三题</span>
+        <span class="pill-count" id="badge-sandai">0</span>
+      </button>
       <button class="tab-btn" data-tab="site">站点设置</button>
       <button class="tab-btn" data-tab="publish">
         <span>发布</span>
@@ -1334,6 +1338,37 @@
       </div>
     </section>
 
+    <!-- TAB 3.5: THREE TOPICS (三題噺) -->
+    <section class="panel" id="tab-sandai">
+      <div class="container">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">01 // REVIEW QUEUE</span>
+              <span>待审核三题投稿（GitHub Issues）</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tag" id="sandai-token-tag">检测 Token 中…</span>
+              <a class="btn btn-sm" id="link-sandai-queue" href="https://github.com/pigeon160/pigeon160.github.io/issues?q=is%3Aissue+is%3Aopen+label%3Athree-topics" target="_blank" rel="noreferrer">GitHub 队列 ↗</a>
+              <button class="btn btn-sm" id="btn-refresh-sandai">刷新投稿</button>
+            </div>
+          </div>
+          <div id="sandai-apps-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="index-tag">02 // PUBLISHED</span>
+              <span>已收录三题故事（src/content/writing/）</span>
+            </div>
+            <button class="btn btn-sm" id="btn-refresh-sandai-pub">刷新列表</button>
+          </div>
+          <div id="sandai-published-list" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: SITE SETTINGS -->
     <section class="panel" id="tab-site">
       <div class="container">
@@ -1522,6 +1557,8 @@
       mediaFilter: 'all',
       friends: [],
       applications: [],
+      sandaiApps: [],
+      sandaiPublished: [],
       hasGithubToken: false,
       site: null,
       siteSaved: null,
@@ -1617,6 +1654,7 @@
       $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tab}`));
       if (tab === 'media') loadMedia();
       if (tab === 'friends') { loadFriends(); loadApplications(); }
+      if (tab === 'sandai') { loadSandaiApplications(); }
       if (tab === 'site') loadSiteConfig();
       if (tab === 'publish') loadGitStatus();
     }
@@ -2576,6 +2614,11 @@
       const tag = $('#token-status-tag');
       tag.textContent = state.hasGithubToken ? 'Token 已配置（可自动关闭 Issue）' : '只读模式（审核后手动关 Issue）';
       tag.className = `tag ${state.hasGithubToken ? 'tag-ok' : 'tag-warn'}`;
+      const sandaiTag = $('#sandai-token-tag');
+      if (sandaiTag) {
+        sandaiTag.textContent = state.hasGithubToken ? 'Token 已配置（可自动关闭 Issue）' : '只读模式（审核后手动关 Issue）';
+        sandaiTag.className = `tag ${state.hasGithubToken ? 'tag-ok' : 'tag-warn'}`;
+      }
       $('#btn-clear-token').style.display = state.hasGithubToken ? 'inline-flex' : 'none';
     }
     async function loadFriends() {
@@ -2699,6 +2742,137 @@
     $('#btn-clear-token').addEventListener('click', async () => { if (!confirm('确定清除本地 Token？')) return; try { const res = await api('/api/settings/token', { method: 'POST', body: JSON.stringify({ token: '' }) }); state.hasGithubToken = false; updateTokenBadge(); renderApplications(); toast(res.message, 'ok'); } catch (err) { toast(err.message, 'err'); } });
     $('#btn-add-friend').addEventListener('click', () => { collectFriends(); state.friends.push({ id: '', name: '', url: 'https://', description: '', tags: [] }); renderFriends(); });
     $('#btn-save-friends').addEventListener('click', async () => { collectFriends(); try { state.friends = (await api('/api/friends', { method: 'PUT', body: JSON.stringify({ friends: state.friends }) })).friends; renderFriends(); toast('friends.json 已保存', 'ok'); loadGitStatus(); } catch (err) { toast(err.message, 'err'); } });
+
+    // --- TAB 3.5: THREE TOPICS (三題噺) ---
+    async function loadSandaiApplications() {
+      const el = $('#sandai-apps-list');
+      const pubEl = $('#sandai-published-list');
+      if (el) el.innerHTML = '<div class="empty">正在拉取 GitHub 三题投稿…</div>';
+      try {
+        const data = await api('/api/three-topics/applications');
+        state.sandaiApps = data.applications || [];
+        state.sandaiPublished = data.published || [];
+        state.hasGithubToken = Boolean(data.hasGithubToken);
+        updateTokenBadge();
+        const cnt = state.sandaiApps.filter((a) => !a.alreadyApproved).length;
+        $('#badge-sandai').textContent = cnt;
+        $('#badge-sandai').className = `pill-count ${cnt > 0 ? 'hot' : ''}`;
+        if (data.issueQueueUrl && $('#link-sandai-queue')) $('#link-sandai-queue').href = data.issueQueueUrl;
+        renderSandaiApplications();
+        renderSandaiPublished();
+      } catch (err) {
+        if (el) el.innerHTML = `<div class="empty" style="color:var(--danger)">拉取失败：${esc(err.message)}</div>`;
+        if (pubEl) pubEl.innerHTML = '';
+      }
+    }
+    function renderSandaiApplications() {
+      const el = $('#sandai-apps-list');
+      if (!el) return;
+      const pending = state.sandaiApps.map((app, idx) => ({ app, idx })).filter(({ app }) => !app.alreadyApproved);
+      const approvedOpen = state.sandaiApps.map((app, idx) => ({ app, idx })).filter(({ app }) => app.alreadyApproved);
+      const pHtml = pending.length
+        ? `<div class="grid-2">${pending.map(({ app, idx }) => {
+            const e = app.entry || {};
+            return `<div class="subcard" data-sandai-idx="${idx}">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div>
+                  <div style="font-weight:650">#${app.issueNumber} · ${esc(e.title)}</div>
+                  <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">@${esc(app.author)}${e.penName ? `（署名：${esc(e.penName)}）` : ''} · ${esc((app.createdAt||'').slice(0,10))}</div>
+                </div>
+                <span class="tag ${app.valid ? 'tag-warn' : ''}">${app.valid ? '待审核' : '字段待补'}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 120px;gap:6px">
+                <input class="input" data-sf="id" value="${esc(e.id)}" placeholder="slug" style="font-family:var(--font-mono)" />
+                <input class="input" data-sf="pubDate" value="${esc(e.pubDate)}" placeholder="YYYY-MM-DD" style="font-family:var(--font-mono)" />
+              </div>
+              <div class="field"><label>TITLE</label><input class="input" data-sf="title" value="${esc(e.title)}" /></div>
+              <div style="display:grid;grid-template-columns:1fr 120px;gap:6px">
+                <input class="input" data-sf="topics" value="${esc((e.topics || []).join(', '))}" placeholder="词1, 词2, 词3" />
+                <input class="input" data-sf="penName" value="${esc(e.penName || '')}" placeholder="署名 (可选)" />
+              </div>
+              <div class="field"><label>STORY</label><textarea class="textarea" rows="6" data-sf="body" style="font-family:inherit;line-height:1.7">${esc(e.body)}</textarea></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <button class="btn btn-success btn-sm" data-sandai-approve="${idx}">通过并收录</button>
+                <button class="btn btn-danger btn-sm" data-sandai-reject="${idx}">拒绝 / 关闭</button>
+                <a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">打开 Issue ↗</a>
+              </div>
+            </div>`;
+          }).join('')}</div>`
+        : '<div class="empty">目前没有待审核的新投稿。</div>';
+      const cHtml = approvedOpen.length
+        ? `<details style="margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-canvas);padding:10px 14px">
+            <summary style="cursor:pointer;font-size:12px;color:var(--text-muted)">已有 <strong style="color:var(--success)">${approvedOpen.length}</strong> 篇已收录三题故事的原 Issue 未关闭</summary>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">${approvedOpen.map(({ app, idx }) => `<div class="status-row"><span><strong style="color:var(--success)">#${app.issueNumber}</strong> · ${esc(app.entry?.title || app.issueTitle)}</span><div style="display:flex;gap:6px">${state.hasGithubToken ? `<button class="btn btn-success btn-sm" data-sandai-close="${idx}">仅回复并关闭 Issue</button>` : ''}<a class="btn btn-sm" href="${esc(app.issueUrl)}" target="_blank" rel="noreferrer">原 Issue ↗</a></div></div>`).join('')}</div>
+          </details>`
+        : '';
+      el.innerHTML = pHtml + cHtml;
+
+      const getSandaiEntry = (idx) => {
+        const card = document.querySelector(`[data-sandai-idx="${idx}"]`);
+        const out = {};
+        card.querySelectorAll('[data-sf]').forEach((inp) => { out[inp.dataset.sf] = inp.value.trim(); });
+        return out;
+      };
+      $$('[data-sandai-approve]').forEach((b) => b.addEventListener('click', async () => {
+        const idx = Number(b.dataset.sandaiApprove), app = state.sandaiApps[idx];
+        b.disabled = true;
+        try {
+          const entry = getSandaiEntry(idx);
+          const res = await api('/api/three-topics/approve', { method: 'POST', body: JSON.stringify({ entry, issueNumber: app.issueNumber, closeIssue: true }) });
+          await loadSandaiApplications();
+          toast(res.issueNote || '已收录至 writing', 'ok');
+          loadGitStatus();
+        } catch (err) { toast(err.message, 'err'); b.disabled = false; }
+      }));
+      $$('[data-sandai-reject]').forEach((b) => b.addEventListener('click', async () => {
+        const app = state.sandaiApps[Number(b.dataset.sandaiReject)];
+        const reason = prompt(`可选：填写给 @${app.author} 的说明`, '感谢投稿！这篇故事暂时未能收录，欢迎下次继续参与每日三题～');
+        if (reason === null) return;
+        try {
+          const res = await api('/api/three-topics/reject', { method: 'POST', body: JSON.stringify({ issueNumber: app.issueNumber, reason }) });
+          if (res.needToken) window.open(res.issueUrl, '_blank', 'noopener,noreferrer'); else await loadSandaiApplications();
+          toast(res.message, 'ok');
+        } catch (err) { toast(err.message, 'err'); }
+      }));
+      $$('[data-sandai-close]').forEach((b) => b.addEventListener('click', async () => {
+        const app = state.sandaiApps[Number(b.dataset.sandaiClose)];
+        b.disabled = true;
+        try {
+          const res = await api('/api/three-topics/close-approved', { method: 'POST', body: JSON.stringify({ issueNumber: app.issueNumber, id: app.entry?.id, title: app.entry?.title }) });
+          if (res.needToken) window.open(res.issueUrl, '_blank', 'noopener,noreferrer'); else await loadSandaiApplications();
+          toast(res.message, 'ok');
+        } catch (err) { toast(err.message, 'err'); b.disabled = false; }
+      }));
+    }
+    function renderSandaiPublished() {
+      const el = $('#sandai-published-list');
+      if (!el) return;
+      if (!state.sandaiPublished.length) {
+        el.innerHTML = '<div class="empty" style="grid-column:1/-1">尚未收录任何三题故事。</div>';
+        return;
+      }
+      el.innerHTML = state.sandaiPublished.map((item) => `<div class="subcard">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+          <div style="min-width:0">
+            <div style="font-weight:650">${esc(item.title)}</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);margin-top:2px">${esc(item.pubDate)} · ${esc(item.id)}</div>
+          </div>
+          <button class="btn btn-sm" data-sandai-edit="${esc(item.id)}">编辑</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${(item.topics || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.5">${esc(item.preview || '')}</div>
+      </div>`).join('');
+      $$('[data-sandai-edit]').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.sandaiEdit;
+        state.collection = 'writing';
+        $$('.col-pill').forEach((c) => c.classList.toggle('active', c.dataset.col === 'writing'));
+        switchTab('content');
+        await loadPosts();
+        await openPost(id);
+      }));
+    }
+    $('#btn-refresh-sandai').addEventListener('click', loadSandaiApplications);
+    $('#btn-refresh-sandai-pub').addEventListener('click', loadSandaiApplications);
 
     // --- TAB 4: SITE SETTINGS ---
     function syncBrandIdentity(site) {
@@ -2891,6 +3065,7 @@
       else startNewPost();
       loadGitStatus();
       loadApplications();
+      loadSandaiApplications();
     })();
   </script>
 </body>

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildMdxExport,
-  buildMdxFilename,
+  buildThreeTopicsIssueUrl,
   countStoryStats,
   detectTopics,
-  formatLocalDate,
   getDailyTopics,
+  getTopicDate,
   tokenizeWithTopics,
   type ThreeTopics,
 } from './engine';
@@ -45,6 +45,7 @@ interface SavedDraft {
   id: string;
   title: string;
   description?: string;
+  author?: string;
   dateStr: string;
   topics: ThreeTopics;
   body: string;
@@ -54,6 +55,7 @@ interface SavedDraft {
 interface CurrentWorkspaceState {
   dateStr: string;
   title: string;
+  author?: string;
   description?: string;
   body: string;
   activeDraftId: string | null;
@@ -61,6 +63,7 @@ interface CurrentWorkspaceState {
 
 export interface ThreeTopicsStudioProps {
   initialDate?: string;
+  issueBaseUrl?: string;
 }
 
 function isThreeTopics(value: unknown): value is ThreeTopics {
@@ -95,13 +98,17 @@ async function copyTextSafe(text: string): Promise<boolean> {
   return false;
 }
 
-export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeTopicsStudioProps) {
+export default function ThreeTopicsStudio({
+  initialDate = '2026-01-01',
+  issueBaseUrl = '',
+}: ThreeTopicsStudioProps) {
   const safeInitialDate = /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : '2026-01-01';
 
   const [todayDate, setTodayDate] = useState<string>(safeInitialDate);
   const [dateStr, setDateStr] = useState<string>(safeInitialDate);
   const [draftTopicsOverride, setDraftTopicsOverride] = useState<ThreeTopics | null>(null);
   const [title, setTitle] = useState<string>('');
+  const [author, setAuthor] = useState<string>('');
   const [body, setBody] = useState<string>('');
   const [viewMode, setViewMode] = useState<'write' | 'preview'>('write');
   const [focusedTopicIndex, setFocusedTopicIndex] = useState<number | null>(null);
@@ -119,9 +126,11 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const latestWorkspaceRef = useRef<CurrentWorkspaceState>({
     dateStr: safeInitialDate,
     title: '',
+    author: '',
     body: '',
     activeDraftId: null,
   });
+  const hasDraftOverrideRef = useRef<boolean>(false);
 
   const isViewingPastDraft = draftTopicsOverride !== null || dateStr !== todayDate;
   const topics = useMemo<ThreeTopics>(
@@ -141,7 +150,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
 
   // Hydrate browser local date & saved workspace/drafts on mount
   useEffect(() => {
-    const localToday = formatLocalDate(new Date());
+    const localToday = getTopicDate(new Date());
     setTodayDate(localToday);
 
     let loadedDrafts: SavedDraft[] = [];
@@ -192,6 +201,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           } else {
             setDateStr(restoredDate);
             setTitle(typeof parsed.title === 'string' ? parsed.title : '');
+            setAuthor(typeof parsed.author === 'string' ? parsed.author : '');
             setBody(typeof parsed.body === 'string' ? parsed.body : '');
             setActiveDraftId(restoredDraftId);
 
@@ -227,15 +237,42 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     };
   }, []);
 
-  // Keep latest workspace ref synced for unload flush
+  // Keep latest workspace ref synced for unload flush & 04:00 rollover check
   useEffect(() => {
     latestWorkspaceRef.current = {
       dateStr,
       title,
+      author,
       body,
       activeDraftId,
     };
-  }, [dateStr, title, body, activeDraftId]);
+  }, [dateStr, title, author, body, activeDraftId]);
+
+  useEffect(() => {
+    hasDraftOverrideRef.current = draftTopicsOverride !== null;
+  }, [draftTopicsOverride]);
+
+  // Lightweight minute check for the 04:00 daily rollover boundary
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setInterval(() => {
+      const nextToday = getTopicDate(new Date());
+      setTodayDate((prevToday) => {
+        if (prevToday === nextToday) return prevToday;
+        const latest = latestWorkspaceRef.current;
+        const isIdleEmpty =
+          !latest.body.trim() &&
+          !latest.title.trim() &&
+          !latest.activeDraftId &&
+          !hasDraftOverrideRef.current;
+        if (isIdleEmpty) {
+          setDateStr(nextToday);
+        }
+        return nextToday;
+      });
+    }, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [hydrated]);
 
   const flushWorkspaceSave = useCallback(() => {
     try {
@@ -266,7 +303,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
         saveTimerRef.current = null;
       }
     };
-  }, [hydrated, dateStr, title, body, activeDraftId, flushWorkspaceSave]);
+  }, [hydrated, dateStr, title, author, body, activeDraftId, flushWorkspaceSave]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -368,19 +405,31 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     showFeedback(ok ? '已复制 MDX 源码到剪贴板' : '复制失败，请手动选中复制');
   };
 
-  const handleDownloadMdx = () => {
-    const content = buildCurrentMdx();
-    const filename = buildMdxFilename(dateStr);
-    const blob = new Blob([content], { type: 'text/mdx;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showFeedback(`已下载 ${filename}`);
+  const handleSubmitIssue = async () => {
+    if (!body.trim()) {
+      showFeedback('先写完故事正文再提交投稿吧');
+      return;
+    }
+    if (!issueBaseUrl) {
+      showFeedback('未配置投稿队列地址，请先使用「复制 MDX」');
+      return;
+    }
+    const { url, storyTruncated } = buildThreeTopicsIssueUrl(issueBaseUrl, {
+      title,
+      dateStr,
+      topics,
+      author,
+      body,
+    });
+    if (storyTruncated) {
+      await copyTextSafe(body.trim());
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+    showFeedback(
+      storyTruncated
+        ? '正文较长，已复制到剪贴板；请在打开的 GitHub 投稿页粘贴正文后 Submit'
+        : '已打开 GitHub 投稿页，点击 Submit 即可进入站长审核队列'
+    );
   };
 
   const handleSaveDraft = () => {
@@ -393,6 +442,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     const entry: SavedDraft = {
       id,
       title: title.trim() || `三题故事：${topics.filter((t) => t.trim()).join('・') || '未命名'}`,
+      author: author.trim() || undefined,
       dateStr,
       topics: [topics[0], topics[1], topics[2]],
       body,
@@ -438,6 +488,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     }
     setConfirmClear(false);
     setTitle('');
+    setAuthor('');
     setBody('');
     setActiveDraftId(null);
     setDraftTopicsOverride(null);
@@ -451,6 +502,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     setDateStr(draft.dateStr);
     setDraftTopicsOverride([draft.topics[0], draft.topics[1], draft.topics[2]]);
     setTitle(draft.title);
+    setAuthor(draft.author ?? '');
     setBody(draft.body);
     setActiveDraftId(draft.id);
     setViewMode('write');
@@ -492,7 +544,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
               THREE TOPICS
             </span>
             <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-              {dateStr} · {isViewingPastDraft ? '往日手稿' : '每日固定三题'}
+              {dateStr} · {isViewingPastDraft ? '往日手稿' : '每日固定三题（04:00 刷新）'}
             </span>
           </div>
 
@@ -589,14 +641,21 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
 
       {/* 2. Manuscript Paper Writing & Highlight Preview */}
       <section className="surface-card overflow-hidden">
-        {/* Optional Title */}
-        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 sm:p-5">
+        {/* Optional Title & Author */}
+        <div className="grid grid-cols-1 gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-[1fr_180px] sm:p-5">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="标题（可选，留空自动按三题命名）"
             className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-serif text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+          />
+          <input
+            type="text"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+            placeholder="署名（可选）"
+            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
         </div>
 
@@ -761,17 +820,17 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
-              onClick={handleCopyMdx}
+              onClick={handleSubmitIssue}
               className="kinetic-btn touch-manipulation cursor-pointer rounded-md bg-[var(--accent)] px-3.5 py-1.5 font-medium text-[var(--bg-canvas)] hover:opacity-90"
             >
-              复制 MDX
+              提交投稿 ↗
             </button>
             <button
               type="button"
-              onClick={handleDownloadMdx}
+              onClick={handleCopyMdx}
               className="kinetic-btn touch-manipulation cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)]"
             >
-              下载 .mdx
+              复制 MDX
             </button>
             <button
               type="button"

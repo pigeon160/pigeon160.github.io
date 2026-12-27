@@ -1,0 +1,61 @@
+name: 三题故事投稿
+description: 向 pigeon的拟态日常 投稿一篇每日三题故事（站长审核后收录至专栏）
+title: "[三题投稿] "
+labels:
+  - three-topics
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎向 **pigeon的拟态日常 · 每日三题故事** 投稿！
+
+        - 本专栏采用**投稿审核制**：提交后进入此审核队列，站长审阅后会通过本地工作台收录至 `src/content/writing/`，由 Cloudflare Pages 自动构建上线。
+        - 请确保作品为原创，且正文自然包含了当日三题。
+
+  - type: input
+    id: title_text
+    attributes:
+      label: 故事标题
+      placeholder: 例如：末班地铁里的巧乐兹
+    validations:
+      required: true
+
+  - type: input
+    id: date
+    attributes:
+      label: 题目日期
+      placeholder: YYYY-MM-DD
+    validations:
+      required: true
+
+  - type: input
+    id: topics
+    attributes:
+      label: 当日三题
+      placeholder: 词1, 词2, 词3
+    validations:
+      required: true
+
+  - type: input
+    id: author
+    attributes:
+      label: 署名（可选）
+      placeholder: 笔名或昵称，留空则匿名收录
+    validations:
+      required: false
+
+  - type: textarea
+    id: story
+    attributes:
+      label: 故事正文
+      placeholder: 在此粘贴或书写完整的三题故事正文……
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 投稿确认
+      options:
+        - label: 我确认这篇故事为本人原创，并知晓需经站长人工审核后收录展示
+          required: true

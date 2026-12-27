@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import { SITE } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ThreeTopicsStudio from '@/components/interactive/three-topics/ThreeTopicsStudio';
-import { formatLocalDate } from '@/components/interactive/three-topics/engine';
+import { getTopicDate } from '@/components/interactive/three-topics/engine';
 
-const todayStr = formatLocalDate(new Date());
+const todayStr = getTopicDate(new Date());
+const issueNewBaseUrl = `${SITE.repoUrl}/issues/new?template=three-topics.yml`;
+const issueQueueUrl = `${SITE.repoUrl}/issues?q=is%3Aissue+is%3Aopen+label%3Athree-topics`;
 
 const archiveEntries = (
   await getCollection(
@@ -29,24 +31,36 @@ const archiveEntries = (
       </a>
     </div>
 
-    <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
-      <div class="mb-2 flex flex-wrap items-center gap-2">
-        <span class="rounded border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 font-pixel text-[11px] uppercase tracking-wider text-[var(--text-primary)]">
-          SAN-DAI // 三題噺
-        </span>
-        <span class="font-mono text-xs text-[var(--text-muted)]">
-          每日三题故事 · 文学部稿纸台
-        </span>
+    <header class="mb-8 flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <span class="rounded border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 font-pixel text-[11px] uppercase tracking-wider text-[var(--text-primary)]">
+            SAN-DAI // 三題噺
+          </span>
+          <span class="font-mono text-xs text-[var(--text-muted)]">
+            每日三题故事 · 文学部稿纸台
+          </span>
+        </div>
+        <h1 class="font-serif text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+          每日三题故事
+        </h1>
+        <p class="mt-2 max-w-[62ch] text-sm leading-relaxed text-[var(--text-muted)]">
+          每天凌晨 04:00 固定刷新一组三题。把它们自然揉进同一段故事里，正文命中后纸片会自动盖章；写完点击「提交投稿 ↗」进入审核队列，通过后即收录到专栏。
+        </p>
       </div>
-      <h1 class="font-serif text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
-        每日三题故事
-      </h1>
-      <p class="mt-2 max-w-[62ch] text-sm leading-relaxed text-[var(--text-muted)]">
-        每天固定发布一组三题。把它们自然揉进同一段故事里，正文命中后纸片会自动盖章；写完可存入本地手稿本，或一键导出为博客可直接发布的 MDX。
-      </p>
+      <div class="flex shrink-0 flex-wrap items-center gap-2 font-mono text-xs">
+        <a
+          href={issueQueueUrl}
+          target="_blank"
+          rel="noreferrer"
+          class="kinetic-btn rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+        >
+          投稿审核队列 ↗
+        </a>
+      </div>
     </header>
 
-    <ThreeTopicsStudio client:load initialDate={todayStr} />
+    <ThreeTopicsStudio client:load initialDate={todayStr} issueBaseUrl={issueNewBaseUrl} />
 
     <!-- Published Three-Topic Story Archive -->
     <section class="mt-12 border-t border-[var(--border-subtle)] pt-8">
@@ -100,11 +114,7 @@ const archiveEntries = (
             专栏里还没有正式发布的三题故事
           </p>
           <p class="mx-auto mt-2 max-w-[52ch] text-xs leading-relaxed text-[var(--text-muted)]">
-            在上方写完后点击「下载 .mdx」，把文件放进仓库的
-            <code class="mx-1 rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--text-secondary)]">
-              src/content/writing/
-            </code>
-            目录并构建发布，文章就会自动出现在这里和写作列表中。
+            在上方写完后点击「提交投稿 ↗」进入 GitHub 审核队列，站长在本地工作台一键通过后就会自动收录到这里和写作列表中。
           </p>
         </div>
       )}

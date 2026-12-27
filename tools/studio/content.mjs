@@ -214,6 +214,7 @@ export function serializeMarkdown(collection, meta = {}, body = '') {
     if (!description) throw new Error('写作简介 (description) 不能为空。');
     const kind = WRITING_KINDS.includes(meta.kind) ? meta.kind : 'essay';
     const relatedLore = normalizeStringArray(meta.relatedLore);
+    const topics = normalizeStringArray(meta.topics);
 
     pushStr(lines, 'title', title);
     pushStr(lines, 'description', description);
@@ -227,6 +228,9 @@ export function serializeMarkdown(collection, meta = {}, body = '') {
     }
     if (relatedLore.length > 0) {
       lines.push(`relatedLore: ${JSON.stringify(relatedLore)}`);
+    }
+    if (topics.length === 3) {
+      lines.push(`topics: ${JSON.stringify(topics)}`);
     }
     lines.push(`draft: ${draft}`);
   } else if (collection === 'garden') {
@@ -624,6 +628,77 @@ export function parseFriendIssue(issue) {
       ...(avatar ? { avatar } : {}),
       ...(tags.length ? { tags } : {}),
       ...(rss ? { rss } : {}),
+    },
+  };
+}
+
+/**
+ * Parse a GitHub Issue created via .github/ISSUE_TEMPLATE/three-topics.yml
+ */
+export function parseThreeTopicsIssue(issue) {
+  const rawBody = String(issue?.body || '');
+  const sections = parseIssueSections(rawBody);
+
+  const issueTitle = String(issue?.title || '');
+  const strippedIssueTitle = issueTitle
+    .replace(/^\[三题投稿\]\s*/, '')
+    .replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, '')
+    .trim();
+
+  const rawDate = pickSection(sections, ['题目日期', '日期', 'Date']).trim();
+  const createdDate = String(issue?.created_at || '').slice(0, 10);
+  const pubDate = normalizeDate(
+    /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : createdDate,
+    todayStr()
+  );
+
+  const rawTopics = pickSection(sections, ['当日三题', '三题', 'Topics']).trim();
+  const topics = rawTopics
+    .split(/[,，、・/|\n]+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+
+  const fallbackTitle = topics.length
+    ? `三题故事：${topics.join('・')}`
+    : strippedIssueTitle || '未命名三题故事';
+  const title =
+    pickSection(sections, ['故事标题', '标题', 'Title']).trim() ||
+    strippedIssueTitle ||
+    fallbackTitle;
+
+  const penName = pickSection(sections, ['署名', '昵称', 'Author']).trim();
+  const storyBody = pickSection(sections, ['故事正文', '正文', 'Story']).trim();
+
+  const firstParagraph =
+    storyBody
+      .split(/\r?\n+/)
+      .map((line) => line.trim())
+      .find((line) => line.length > 0) || '';
+  const description =
+    firstParagraph.length > 60
+      ? `${firstParagraph.slice(0, 60)}…`
+      : firstParagraph || fallbackTitle;
+
+  const issueNo = issue?.number ? String(issue.number) : 'draft';
+  const id = slugifyId(`san-dai-${pubDate}-${issueNo}`, `san-dai-${issueNo}`);
+  const valid = Boolean(title && topics.length === 3 && storyBody);
+
+  return {
+    issueNumber: issue?.number ?? null,
+    issueTitle,
+    issueUrl: String(issue?.html_url || ''),
+    author: String(issue?.user?.login || 'anonymous'),
+    createdAt: String(issue?.created_at || ''),
+    valid,
+    entry: {
+      id,
+      title,
+      description,
+      pubDate,
+      topics,
+      penName,
+      body: storyBody,
     },
   };
 }
