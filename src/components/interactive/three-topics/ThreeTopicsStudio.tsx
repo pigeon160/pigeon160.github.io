@@ -44,7 +44,7 @@ const HIGHLIGHT_STYLES: readonly {
 interface SavedDraft {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   dateStr: string;
   topics: ThreeTopics;
   body: string;
@@ -54,7 +54,7 @@ interface SavedDraft {
 interface CurrentWorkspaceState {
   dateStr: string;
   title: string;
-  description: string;
+  description?: string;
   body: string;
   activeDraftId: string | null;
 }
@@ -101,7 +101,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const [dateStr, setDateStr] = useState<string>(safeInitialDate);
   const [draftTopicsOverride, setDraftTopicsOverride] = useState<ThreeTopics | null>(null);
   const [title, setTitle] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
   const [body, setBody] = useState<string>('');
   const [viewMode, setViewMode] = useState<'write' | 'preview'>('write');
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
@@ -171,8 +170,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
             typeof parsed.activeDraftId === 'string' ? parsed.activeDraftId : null;
           const hasContent = Boolean(
             (parsed.body && parsed.body.trim()) ||
-              (parsed.title && parsed.title.trim()) ||
-              (parsed.description && parsed.description.trim())
+              (parsed.title && parsed.title.trim())
           );
 
           // Always refresh empty workspaces to today's canonical fixed topics
@@ -183,7 +181,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           } else {
             setDateStr(restoredDate);
             setTitle(typeof parsed.title === 'string' ? parsed.title : '');
-            setDescription(typeof parsed.description === 'string' ? parsed.description : '');
             setBody(typeof parsed.body === 'string' ? parsed.body : '');
             setActiveDraftId(restoredDraftId);
 
@@ -225,7 +222,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     const payload: CurrentWorkspaceState = {
       dateStr,
       title,
-      description,
       body,
       activeDraftId,
     };
@@ -238,7 +234,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     } catch {
       // Ignore quota errors
     }
-  }, [hydrated, dateStr, title, description, body, activeDraftId]);
+  }, [hydrated, dateStr, title, body, activeDraftId]);
 
   const detection = useMemo(() => detectTopics(body, topics), [body, topics]);
   const stats = useMemo(() => countStoryStats(body), [body]);
@@ -298,7 +294,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const buildCurrentMdx = () =>
     buildMdxExport({
       title,
-      description,
+      description: '',
       dateStr,
       topics,
       body,
@@ -336,7 +332,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     const entry: SavedDraft = {
       id,
       title: title.trim() || `三题故事：${topics.filter((t) => t.trim()).join('・') || '未命名'}`,
-      description: description.trim(),
       dateStr,
       topics: [topics[0], topics[1], topics[2]],
       body,
@@ -371,7 +366,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     }
     setConfirmClear(false);
     setTitle('');
-    setDescription('');
     setBody('');
     setActiveDraftId(null);
     setDraftTopicsOverride(null);
@@ -384,7 +378,6 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     setDateStr(draft.dateStr);
     setDraftTopicsOverride([draft.topics[0], draft.topics[1], draft.topics[2]]);
     setTitle(draft.title);
-    setDescription(draft.description);
     setBody(draft.body);
     setActiveDraftId(draft.id);
     setViewMode('write');
@@ -394,7 +387,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const handleCopyDraftMdx = async (draft: SavedDraft) => {
     const mdx = buildMdxExport({
       title: draft.title,
-      description: draft.description,
+      description: draft.description ?? '',
       dateStr: draft.dateStr,
       topics: draft.topics,
       body: draft.body,
@@ -495,21 +488,14 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
 
       {/* 2. Manuscript Paper Writing & Highlight Preview */}
       <section className="surface-card overflow-hidden">
-        {/* Optional Title & Summary */}
-        <div className="grid grid-cols-1 gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-2 sm:p-5">
+        {/* Optional Title */}
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 sm:p-5">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="标题（可选，留空自动按三题命名）"
             className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-serif text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
-          />
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="一句话简介（可选，留空自动截取首段）"
-            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
         </div>
 
