@@ -34,6 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: `${origin}/` },
     { loc: `${origin}/notes` },
     { loc: `${origin}/writing` },
+    { loc: `${origin}/writing/three-topics` },
     { loc: `${origin}/garden` },
     { loc: `${origin}/projects` },
     { loc: `${origin}/lab` },

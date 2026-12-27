@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ThreeTopicsStudio from '@/components/interactive/three-topics/ThreeTopicsStudio';
+import { formatLocalDate } from '@/components/interactive/three-topics/engine';
+
+const todayStr = formatLocalDate(new Date());
+
+const archiveEntries = (
+  await getCollection(
+    'writing',
+    ({ data }) => !data.draft && Array.isArray(data.topics) && data.topics.length === 3
+  )
+).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout
+  title={`每日三题故事 · 写作 · ${SITE.name}`}
+  description="文学部风格的每日三题（三題噺）抽题与稿纸写作台：支持三题词实时检测与高亮、本地手稿暂存、一键导出 MDX 归档。"
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
+    <div class="mb-6">
+      <a
+        href="/writing"
+        class="text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+      >
+        ← 返回写作列表
+      </a>
+    </div>
+
+    <header class="mb-8 border-b border-[var(--border-subtle)] pb-6">
+      <div class="mb-2 flex flex-wrap items-center gap-2">
+        <span class="rounded border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 font-pixel text-[11px] uppercase tracking-wider text-[var(--text-primary)]">
+          SAN-DAI // 三題噺
+        </span>
+        <span class="font-mono text-xs text-[var(--text-muted)]">
+          每日三题故事 · 文学部稿纸台
+        </span>
+      </div>
+      <h1 class="font-serif text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+        每日三题故事
+      </h1>
+      <p class="mt-2 max-w-[62ch] text-sm leading-relaxed text-[var(--text-muted)]">
+        每天固定发布一组三题。把它们自然揉进同一段故事里，正文命中后纸片会自动盖章；写完可存入本地手稿本，或一键导出为博客可直接发布的 MDX。
+      </p>
+    </header>
+
+    <ThreeTopicsStudio client:load initialDate={todayStr} />
+
+    <!-- Published Three-Topic Story Archive -->
+    <section class="mt-12 border-t border-[var(--border-subtle)] pt-8">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-serif text-xl font-semibold text-[var(--text-primary)]">
+            已发布的三题故事
+          </h2>
+          <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+            {archiveEntries.length}
+          </span>
+        </div>
+        <span class="font-mono text-[11px] text-[var(--text-muted)]">
+          src/content/writing/
+        </span>
+      </div>
+
+      {archiveEntries.length > 0 ? (
+        <div class="space-y-4">
+          {archiveEntries.map((item) => (
+            <a
+              href={`/writing/${item.id}`}
+              class="surface-card surface-card-interactive group block p-5 sm:p-6"
+            >
+              <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                <span class="font-mono tabular-nums">
+                  {item.data.pubDate.toISOString().slice(0, 10)}
+                </span>
+                {item.data.topics && (
+                  <div class="flex flex-wrap gap-1.5">
+                    {item.data.topics.map((topic) => (
+                      <span class="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <h3 class="mt-2.5 font-serif text-lg font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
+                {item.data.title}
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {item.data.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="surface-card border-dashed border-[var(--border-strong)] px-6 py-10 text-center">
+          <p class="font-serif text-base text-[var(--text-primary)]">
+            专栏里还没有正式发布的三题故事
+          </p>
+          <p class="mx-auto mt-2 max-w-[52ch] text-xs leading-relaxed text-[var(--text-muted)]">
+            在上方写完后点击「下载 .mdx」，把文件放进仓库的
+            <code class="mx-1 rounded bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 font-mono text-[var(--text-secondary)]">
+              src/content/writing/
+            </code>
+            目录并构建发布，文章就会自动出现在这里和写作列表中。
+          </p>
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>

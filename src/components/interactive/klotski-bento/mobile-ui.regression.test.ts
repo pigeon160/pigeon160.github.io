@@ -78,6 +78,7 @@ describe('Mobile UI, Easter egg & architecture regression guards', () => {
       'src/components/interactive/lights-out/engine.ts',
       'src/components/interactive/eightfold-sundial/engine.ts',
       'src/components/interactive/klotski-bento/engine.ts',
+      'src/components/interactive/three-topics/engine.ts',
     ];
     const forbidden = /\b(from\s+['"](?:react|astro)[^'"]*['"]|window\.|document\.|eval\(|new\s+Function)\b/;
     const violations: string[] = [];

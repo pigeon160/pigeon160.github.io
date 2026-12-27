@@ -16,6 +16,7 @@ interface Props {
   kind: string;
   series?: string;
   order?: number;
+  topics?: string[];
   prevEntry?: LinkedEntry;
   nextEntry?: LinkedEntry;
   relatedLore?: LinkedEntry[];
@@ -28,6 +29,7 @@ const {
   kind,
   series,
   order,
+  topics,
   prevEntry,
   nextEntry,
   relatedLore = [],
@@ -75,6 +77,16 @@ const formatDate = (d: Date) => d.toISOString().slice(0, 10);
       <p class="mx-auto mt-4 max-w-[48ch] text-sm leading-relaxed text-[var(--text-muted)]">
         {description}
       </p>
+      {topics && topics.length === 3 && (
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <span class="font-mono text-[11px] text-[var(--text-muted)]">今日三题</span>
+          {topics.map((topic) => (
+            <span class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-serif text-xs text-[var(--text-primary)]">
+              {topic}
+            </span>
+          ))}
+        </div>
+      )}
     </header>
 
     <!-- Calm Single-Column Prose -->

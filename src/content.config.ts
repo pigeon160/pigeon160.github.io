@@ -26,6 +26,7 @@ const writing = defineCollection({
     series: z.string().optional(),
     order: z.number().optional(),
     relatedLore: z.array(reference('writing')).optional(),
+    topics: z.array(z.string()).length(3).optional(),
     draft: z.boolean().optional().default(false),
   }),
 });
