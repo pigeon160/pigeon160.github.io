@@ -9,6 +9,12 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.trd.example
+.dev.vars
+.env.trd.local
+
+# TRD local review workspace (contains private queue drafts)
+.trd-work/
 
 # Logs & caches
 npm-debug.log*

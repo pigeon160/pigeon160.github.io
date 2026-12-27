@@ -1,0 +1,98 @@
+---
+import { codeToHtml } from 'shiki';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TrdDashboard from '@/components/interactive/trd/TrdDashboard';
+import type {
+  TrdApprovedAsset,
+  TrdManifestData,
+} from '@/components/interactive/trd/types';
+import manifestJson from '../../trd/manifest.json';
+
+const manifest = manifestJson as unknown as TrdManifestData;
+
+const templateRawModules = import.meta.glob<string>('../../trd/templates/**/*.cpp', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const appendixRawModules = import.meta.glob<string>('../../trd/appendix/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const rawByRepoPath = new Map<string, string>();
+for (const [globPath, content] of Object.entries(templateRawModules)) {
+  const repoPath = globPath.replace(/^\.\.\/\.\.\//, '');
+  rawByRepoPath.set(repoPath, content);
+}
+for (const [globPath, content] of Object.entries(appendixRawModules)) {
+  const repoPath = globPath.replace(/^\.\.\/\.\.\//, '');
+  rawByRepoPath.set(repoPath, content);
+}
+
+const pdfModules = import.meta.glob<string>('../../public/downloads/icpc-trd.pdf', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+const hasPdf = Object.keys(pdfModules).length > 0;
+
+const approvedAssets: Record<string, TrdApprovedAsset> = {};
+
+for (const entry of manifest.entries) {
+  if (entry.status !== 'approved') continue;
+  const rawCode = rawByRepoPath.get(entry.filePath);
+  if (typeof rawCode !== 'string') continue;
+
+  const lang = entry.kind === 'appendix' ? 'md' : 'cpp';
+  const highlightedHtml = await codeToHtml(rawCode, {
+    lang,
+    themes: {
+      light: 'github-light',
+      dark: 'github-dark',
+    },
+    defaultColor: false,
+  });
+
+  approvedAssets[entry.id] = {
+    rawCode,
+    highlightedHtml,
+  };
+}
+---
+
+<BaseLayout
+  title="ICPC TRD 算法板子看板 · 模板收集与进度"
+  description="ICPC 队伍算法板子收集看板：10 大正文板块（权重 120 分）+ 首尾速查附录，支持在线查阅高亮代码与 KACTL 6 位 MD5 校验。"
+>
+  <TrdDashboard
+    client:load
+    manifest={manifest}
+    approvedAssets={approvedAssets}
+    hasPdf={hasPdf}
+  />
+</BaseLayout>
+
+<style is:global>
+  .trd-shiki pre.shiki {
+    margin: 0;
+    background: transparent !important;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .trd-shiki .shiki,
+  .trd-shiki .shiki span {
+    color: var(--shiki-light);
+    background-color: transparent !important;
+  }
+
+  [data-theme='dark'] .trd-shiki .shiki,
+  [data-theme='dark'] .trd-shiki .shiki span {
+    color: var(--shiki-dark);
+    background-color: transparent !important;
+  }
+</style>

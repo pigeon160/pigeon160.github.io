@@ -71,7 +71,8 @@ function isThreeTopics(value: unknown): value is ThreeTopics {
   );
 }
 
-function formatSavedTime(iso: string): string {
+function formatSavedTime(iso: unknown): string {
+  if (typeof iso !== 'string' || !iso) return '未知时间';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso.slice(0, 16);
   const y = d.getFullYear();
@@ -103,6 +104,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const [title, setTitle] = useState<string>('');
   const [body, setBody] = useState<string>('');
   const [viewMode, setViewMode] = useState<'write' | 'preview'>('write');
+  const [focusedTopicIndex, setFocusedTopicIndex] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState<boolean>(false);
@@ -113,6 +115,13 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const clearTimerRef = useRef<number | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+  const latestWorkspaceRef = useRef<CurrentWorkspaceState>({
+    dateStr: safeInitialDate,
+    title: '',
+    body: '',
+    activeDraftId: null,
+  });
 
   const isViewingPastDraft = draftTopicsOverride !== null || dateStr !== todayDate;
   const topics = useMemo<ThreeTopics>(
@@ -145,8 +154,10 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
             (d): d is SavedDraft =>
               Boolean(d) &&
               typeof d.id === 'string' &&
+              typeof d.title === 'string' &&
               typeof d.dateStr === 'string' &&
               typeof d.body === 'string' &&
+              typeof d.updatedAt === 'string' &&
               isThreeTopics(d.topics)
           );
           setDrafts(loadedDrafts);
@@ -216,33 +227,83 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     };
   }, []);
 
-  // Auto-save current workspace to localStorage after hydration (topics derive from date/draft)
+  // Keep latest workspace ref synced for unload flush
   useEffect(() => {
-    if (!hydrated) return;
-    const payload: CurrentWorkspaceState = {
+    latestWorkspaceRef.current = {
       dateStr,
       title,
       body,
       activeDraftId,
     };
+  }, [dateStr, title, body, activeDraftId]);
+
+  const flushWorkspaceSave = useCallback(() => {
     try {
-      window.localStorage.setItem(CURRENT_STORAGE_KEY, JSON.stringify(payload));
-      const now = new Date();
-      setSaveStamp(
-        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      window.localStorage.setItem(
+        CURRENT_STORAGE_KEY,
+        JSON.stringify(latestWorkspaceRef.current)
       );
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      setSaveStamp((prev) => (prev === stamp ? prev : stamp));
     } catch {
       // Ignore quota errors
     }
-  }, [hydrated, dateStr, title, body, activeDraftId]);
+  }, []);
+
+  // Debounced auto-save to localStorage (500ms) + immediate flush on pagehide/unmount
+  useEffect(() => {
+    if (!hydrated) return;
+    if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      flushWorkspaceSave();
+    }, 500);
+
+    return () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+  }, [hydrated, dateStr, title, body, activeDraftId, flushWorkspaceSave]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const onPageHide = () => {
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      flushWorkspaceSave();
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      onPageHide();
+    };
+  }, [hydrated, flushWorkspaceSave]);
 
   const detection = useMemo(() => detectTopics(body, topics), [body, topics]);
   const stats = useMemo(() => countStoryStats(body), [body]);
 
+  // Only tokenize full text while preview mode is active
   const previewParagraphs = useMemo(() => {
+    if (viewMode !== 'preview') return [];
     const lines = body.split(/\r?\n/);
     return lines.map((line) => tokenizeWithTopics(line, topics));
-  }, [body, topics]);
+  }, [viewMode, body, topics]);
+
+  // Precompute draft metadata so typing doesn't recompute stats/dates for all drafts
+  const draftItems = useMemo(
+    () =>
+      drafts.map((draft) => ({
+        draft,
+        chars: countStoryStats(draft.body).chars,
+        formattedTime: formatSavedTime(draft.updatedAt),
+      })),
+    [drafts]
+  );
 
   const persistDrafts = useCallback((next: SavedDraft[]) => {
     setDrafts(next);
@@ -318,7 +379,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     showFeedback(`已下载 ${filename}`);
   };
 
@@ -349,6 +410,17 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     showFeedback(existingIdx >= 0 ? '已更新本地手稿' : '已存入本地手稿本');
   };
 
+  const handleSwitchMode = (nextMode: 'write' | 'preview') => {
+    setViewMode(nextMode);
+    if (nextMode === 'write') {
+      setFocusedTopicIndex(null);
+    }
+  };
+
+  const handleToggleFocusTopic = (index: number) => {
+    setFocusedTopicIndex((prev) => (prev === index ? null : index));
+  };
+
   const handleClearClick = () => {
     if (!confirmClear) {
       setConfirmClear(true);
@@ -370,6 +442,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
     setActiveDraftId(null);
     setDraftTopicsOverride(null);
     setDateStr(todayDate);
+    setFocusedTopicIndex(null);
     setViewMode('write');
     showFeedback('已清空当前稿纸');
   };
@@ -439,22 +512,43 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           {detection.matches.map((item, idx) => {
             const palette = HIGHLIGHT_STYLES[idx] ?? HIGHLIGHT_STYLES[0];
             const isUsed = item.used;
+            const isFocused = viewMode === 'preview' && focusedTopicIndex === idx;
+            const isDimmed = viewMode === 'preview' && focusedTopicIndex !== null && focusedTopicIndex !== idx;
             const displayWord = item.topic || '（空题）';
 
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => handleInsertTopic(item.topic)}
+                data-topic={String(idx)}
+                onClick={() => {
+                  if (viewMode === 'preview' && isUsed) {
+                    handleToggleFocusTopic(idx);
+                  } else {
+                    handleInsertTopic(item.topic);
+                  }
+                }}
                 disabled={!item.topic}
-                title={item.topic ? `点击将「${item.topic}」插入正文光标处` : '请先填写题目词'}
-                className="group relative flex min-h-[96px] touch-manipulation cursor-pointer flex-col justify-between rounded-lg p-4 text-left transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                title={
+                  !item.topic
+                    ? '请先填写题目词'
+                    : viewMode === 'preview' && isUsed
+                      ? `点击切换「${item.topic}」聚光灯聚焦`
+                      : `点击将「${item.topic}」插入正文光标处`
+                }
+                className={[
+                  'group relative flex min-h-[96px] touch-manipulation cursor-pointer flex-col justify-between rounded-lg p-4 text-left transition-all duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60',
+                  isUsed ? 'san-dai-slip-active' : '',
+                  isFocused ? 'san-dai-slip-focus' : '',
+                  isDimmed ? 'opacity-50' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 style={{
                   borderWidth: '1.5px',
                   borderStyle: isUsed ? 'solid' : 'dashed',
                   borderColor: isUsed ? palette.border : 'var(--border-subtle)',
                   backgroundColor: isUsed ? palette.bg : 'var(--bg-canvas)',
-                  boxShadow: isUsed ? 'var(--shadow-pixel-sm)' : 'none',
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -462,14 +556,19 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
                     0{idx + 1} · {TOPIC_SLOT_LABELS[idx]}
                   </span>
                   <span
-                    className="rounded-sm border px-1.5 py-0.5 font-mono text-[10px] leading-none"
+                    className={[
+                      'rounded-sm border px-1.5 py-0.5 font-mono text-[10px] leading-none',
+                      isUsed ? 'san-dai-stamp' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                     style={{
                       borderColor: isUsed ? palette.badge : 'var(--border-subtle)',
                       color: isUsed ? palette.badge : 'var(--text-muted)',
                       backgroundColor: 'var(--bg-surface)',
                     }}
                   >
-                    {isUsed ? `已入文 ×${item.count}` : '待写入'}
+                    {isUsed ? `✦ 已入文 ×${item.count}` : '待写入'}
                   </span>
                 </div>
 
@@ -482,7 +581,9 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
         </div>
 
         <p className="mt-3.5 text-xs text-[var(--text-muted)]">
-          轻点任意题目纸片，即可把该词插入正文当前光标位置；写进正文后纸片会自动盖章。
+          {viewMode === 'preview'
+            ? '高亮预览中：点击已入文纸片或正文流光词，即可打聚光灯单独聚焦该题。'
+            : '轻点任意题目纸片，即可把该词插入正文当前光标位置；写进正文后纸片会自动盖章。'}
         </p>
       </section>
 
@@ -503,14 +604,25 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2.5 sm:px-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs tabular-nums">
             <span
-              className="rounded border px-2 py-0.5 font-medium"
-              style={{
-                borderColor: detection.allMatched ? 'var(--success)' : 'var(--border-subtle)',
-                backgroundColor: detection.allMatched ? 'var(--success-soft)' : 'var(--bg-surface)',
-                color: detection.allMatched ? 'var(--success)' : 'var(--text-primary)',
-              }}
+              className={[
+                'rounded border px-2 py-0.5 font-medium',
+                detection.allMatched ? 'san-dai-complete-badge' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={
+                detection.allMatched
+                  ? undefined
+                  : {
+                      borderColor: 'var(--border-subtle)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                    }
+              }
             >
-              已入文 {detection.matchedCount}/{detection.totalActive}
+              {detection.allMatched
+                ? `✦ 三题全入文 ${detection.matchedCount}/${detection.totalActive}`
+                : `已入文 ${detection.matchedCount}/${detection.totalActive}`}
             </span>
             <span className="text-[var(--text-muted)]">{stats.chars} 字</span>
             <span className="text-[var(--text-muted)]">{stats.paragraphs} 段</span>
@@ -522,7 +634,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           <div className="flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-xs">
             <button
               type="button"
-              onClick={() => setViewMode('write')}
+              onClick={() => handleSwitchMode('write')}
               className="touch-manipulation cursor-pointer rounded px-2.5 py-1 transition-colors"
               style={{
                 backgroundColor: viewMode === 'write' ? 'var(--bg-surface)' : 'transparent',
@@ -534,7 +646,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('preview')}
+              onClick={() => handleSwitchMode('preview')}
               className="touch-manipulation cursor-pointer rounded px-2.5 py-1 transition-colors"
               style={{
                 backgroundColor: viewMode === 'preview' ? 'var(--bg-surface)' : 'transparent',
@@ -568,32 +680,73 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           ) : (
             <div className="min-h-[280px] font-serif text-[16px] leading-[1.9] text-[var(--text-primary)]">
               {body.trim() ? (
-                previewParagraphs.map((segments, pIdx) => (
-                  <p key={pIdx} className="min-h-[1.9em] break-words whitespace-pre-wrap">
-                    {segments.length === 0 ? (
-                      '\u00a0'
-                    ) : (
-                      segments.map((seg, sIdx) => {
-                        if (seg.topicIndex === null) {
-                          return <span key={sIdx}>{seg.text}</span>;
-                        }
-                        const palette = HIGHLIGHT_STYLES[seg.topicIndex] ?? HIGHLIGHT_STYLES[0];
+                <>
+                  {/* Spotlight Legend Strip */}
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border-subtle)] pb-3 font-sans text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {detection.matches.map((item, idx) => {
+                        const isFocused = focusedTopicIndex === idx;
+                        const isDimmed = focusedTopicIndex !== null && focusedTopicIndex !== idx;
                         return (
-                          <mark
-                            key={sIdx}
-                            className="rounded-sm border-b-2 px-0.5 text-[var(--text-primary)]"
-                            style={{
-                              backgroundColor: palette.bg,
-                              borderBottomColor: palette.border,
-                            }}
+                          <button
+                            key={idx}
+                            type="button"
+                            data-topic={String(idx)}
+                            data-focused={isFocused ? 'true' : 'false'}
+                            data-dimmed={isDimmed ? 'true' : 'false'}
+                            disabled={!item.used}
+                            onClick={() => handleToggleFocusTopic(idx)}
+                            className="san-dai-legend-pill inline-flex touch-manipulation cursor-pointer items-center gap-1 rounded px-2 py-0.5 disabled:cursor-default disabled:opacity-45"
                           >
-                            {seg.text}
-                          </mark>
+                            <span className="san-dai-mark-dot" aria-hidden="true">✦</span>
+                            <span className="font-serif font-medium">{item.topic || '空题'}</span>
+                            <span className="font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+                              ×{item.count}
+                            </span>
+                          </button>
                         );
-                      })
-                    )}
-                  </p>
-                ))
+                      })}
+                    </div>
+                    <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                      {focusedTopicIndex !== null ? '再点一次取消聚光灯' : '点击任意题词可打聚光灯'}
+                    </span>
+                  </div>
+
+                  {previewParagraphs.map((segments, pIdx) => (
+                    <p key={pIdx} className="min-h-[1.9em] break-words whitespace-pre-wrap">
+                      {segments.length === 0 ? (
+                        '\u00a0'
+                      ) : (
+                        segments.map((seg, sIdx) => {
+                          if (seg.topicIndex === null) {
+                            return <span key={sIdx}>{seg.text}</span>;
+                          }
+                          const isFocused = focusedTopicIndex === seg.topicIndex;
+                          const isDimmed =
+                            focusedTopicIndex !== null && focusedTopicIndex !== seg.topicIndex;
+                          return (
+                            <mark
+                              key={sIdx}
+                              data-topic={String(seg.topicIndex)}
+                              title={`点击切换「${seg.text}」聚光灯`}
+                              onClick={() => handleToggleFocusTopic(seg.topicIndex!)}
+                              className={[
+                                'san-dai-mark',
+                                isFocused ? 'san-dai-mark-focus' : '',
+                                isDimmed ? 'san-dai-mark-dim' : '',
+                              ]
+                                .filter(Boolean)
+                                .join(' ')}
+                            >
+                              <span className="san-dai-mark-dot" aria-hidden="true">✦</span>
+                              <span>{seg.text}</span>
+                            </mark>
+                          );
+                        })
+                      )}
+                    </p>
+                  ))}
+                </>
               ) : (
                 <p className="text-sm text-[var(--text-muted)]">
                   稿纸还是空白的，切回「写作模式」写几行字再来看看高亮效果吧。
@@ -673,7 +826,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
           </p>
         ) : (
           <div className="space-y-3">
-            {drafts.map((draft) => {
+            {draftItems.map(({ draft, chars, formattedTime }) => {
               const isCurrent = draft.id === activeDraftId;
               return (
                 <article
@@ -708,7 +861,7 @@ export default function ThreeTopicsStudio({ initialDate = '2026-01-01' }: ThreeT
                         {draft.body.trim() || '（暂无正文）'}
                       </p>
                       <div className="mt-2 font-mono text-[11px] text-[var(--text-muted)]">
-                        更新于 {formatSavedTime(draft.updatedAt)} · {countStoryStats(draft.body).chars} 字
+                        更新于 {formattedTime} · {chars} 字
                       </div>
                     </div>
 

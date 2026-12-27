@@ -10,7 +10,12 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "studio": "node tools/studio/server.mjs"
+    "studio": "node tools/studio/server.mjs",
+    "trd:prepare": "node scripts/trd/prepare-review.ts",
+    "trd:apply-review": "node scripts/trd/apply-review.ts",
+    "trd:approve": "node scripts/trd/approve.ts",
+    "trd:hash": "node scripts/trd/hasher.ts",
+    "trd:build": "node scripts/trd/build-pdf.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.0",

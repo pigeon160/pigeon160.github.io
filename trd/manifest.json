@@ -1,0 +1,5101 @@
+{
+  "schemaVersion": 1,
+  "totalWeight": 120,
+  "priorityWeights": {
+    "P0": 3,
+    "P1": 2,
+    "P2": 1,
+    "APPENDIX": 0
+  },
+  "pdfPath": "/downloads/icpc-trd.pdf",
+  "categories": [
+    {
+      "id": "01-graph",
+      "name": "01. 图论与网络流",
+      "shortName": "图论网络流",
+      "weight": 18,
+      "isAppendix": false
+    },
+    {
+      "id": "02-ds",
+      "name": "02. 数据结构",
+      "shortName": "数据结构",
+      "weight": 16,
+      "isAppendix": false
+    },
+    {
+      "id": "03-tree",
+      "name": "03. 树论",
+      "shortName": "树论",
+      "weight": 14,
+      "isAppendix": false
+    },
+    {
+      "id": "04-math",
+      "name": "04. 数论、组合与概率期望",
+      "shortName": "数论组合",
+      "weight": 14,
+      "isAppendix": false
+    },
+    {
+      "id": "05-dp",
+      "name": "05. 动态规划与高阶优化",
+      "shortName": "动态规划",
+      "weight": 12,
+      "isAppendix": false
+    },
+    {
+      "id": "06-offline-sqrt",
+      "name": "06. 离线分治与根号算法",
+      "shortName": "分治根号",
+      "weight": 10,
+      "isAppendix": false
+    },
+    {
+      "id": "07-string",
+      "name": "07. 字符串",
+      "shortName": "字符串",
+      "weight": 10,
+      "isAppendix": false
+    },
+    {
+      "id": "08-linalg-poly-game",
+      "name": "08. 线性代数、多项式与博弈",
+      "shortName": "线代多项式",
+      "weight": 10,
+      "isAppendix": false
+    },
+    {
+      "id": "09-geometry",
+      "name": "09. 计算几何",
+      "shortName": "计算几何",
+      "weight": 10,
+      "isAppendix": false
+    },
+    {
+      "id": "10-misc",
+      "name": "10. 随机化、搜索与工程杂项",
+      "shortName": "工程杂项",
+      "weight": 6,
+      "isAppendix": false
+    },
+    {
+      "id": "appendix",
+      "name": "附录：TRD 首尾速查小抄",
+      "shortName": "速查附录",
+      "weight": 0,
+      "isAppendix": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "01-graph/dijkstra",
+      "category": "01-graph",
+      "name": "Dijkstra 最短路",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/dijkstra.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/spfa-neg-cycle",
+      "category": "01-graph",
+      "name": "SPFA 判负环",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/spfa-neg-cycle.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/floyd-min-cycle",
+      "category": "01-graph",
+      "name": "Floyd 最小环",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/floyd-min-cycle.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/diff-constraints",
+      "category": "01-graph",
+      "name": "差分约束系统",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/diff-constraints.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/kruskal",
+      "category": "01-graph",
+      "name": "Kruskal 最小生成树",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/kruskal.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/boruvka",
+      "category": "01-graph",
+      "name": "Boruvka 最小生成树",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/boruvka.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/tarjan-scc",
+      "category": "01-graph",
+      "name": "Tarjan SCC 缩点",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/tarjan-scc.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/tarjan-vdcc",
+      "category": "01-graph",
+      "name": "Tarjan 点双 v-DCC",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/tarjan-vdcc.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/tarjan-edcc",
+      "category": "01-graph",
+      "name": "Tarjan 边双 e-DCC",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/tarjan-edcc.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/tarjan-cut-bridge",
+      "category": "01-graph",
+      "name": "Tarjan 割点与桥",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/tarjan-cut-bridge.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/two-sat",
+      "category": "01-graph",
+      "name": "2-SAT",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/two-sat.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/euler-tour",
+      "category": "01-graph",
+      "name": "欧拉回路（Hierholzer 当前弧优化）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/euler-tour.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/dinic",
+      "category": "01-graph",
+      "name": "Dinic 最大流",
+      "priority": "P0",
+      "kind": "code",
+      "status": "approved",
+      "author": "pigeon",
+      "acUrl": "https://www.luogu.com.cn/problem/P3376",
+      "issueNumber": null,
+      "meta": {
+        "time": "O(V^2 E) / 二分图 O(E sqrt(V))",
+        "space": "O(V + E)",
+        "indexing": "0-based",
+        "reset": "构造新实例 Dinic(n)",
+        "notes": "含当前弧优化与残量剪枝；边权与流量使用 int64_t，无 #define int long long。",
+        "guide": "通过 BFS 构建分层图并沿最短增广路多路 DFS 增广，配合当前弧优化（it[u]）跳过已榨干的边与死点剪枝（level[u] = -1）。使用步骤：构造 Dinic(n) → add_edge(u, v, cap)（无向边需加两次）→ 调用 max_flow(s, t)。常用于最大流、最小割、二分图匹配与最大权闭合子图建模。"
+      },
+      "filePath": "trd/templates/01-graph/dinic.cpp",
+      "lineCount": 83,
+      "hash": {
+        "full": "e00364",
+        "chunks": []
+      },
+      "updatedAt": "2026-12-27"
+    },
+    {
+      "id": "01-graph/mcmf-dijkstra",
+      "category": "01-graph",
+      "name": "费用流（Dijkstra + Johnson 势能优化）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/mcmf-dijkstra.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/mcmf-spfa",
+      "category": "01-graph",
+      "name": "费用流（SPFA 版）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/mcmf-spfa.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/flow-modeling",
+      "category": "01-graph",
+      "name": "网络流经典建图模型速查（最小割 / 最大权闭合 / 拆点 / 二分图覆盖与独立集）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/flow-modeling.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/bounded-flow",
+      "category": "01-graph",
+      "name": "上下界网络流（可行流 / 最大流 / 最小流）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/bounded-flow.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/neg-cycle-mcmf",
+      "category": "01-graph",
+      "name": "上下界负圈费用流",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/neg-cycle-mcmf.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/block-cut-tree",
+      "category": "01-graph",
+      "name": "圆方树",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/block-cut-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/hungarian",
+      "category": "01-graph",
+      "name": "二分图匹配（匈牙利算法）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/hungarian.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/km-matching",
+      "category": "01-graph",
+      "name": "二分图带权最大匹配（O(n^3) 迭代版 KM）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/km-matching.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/johnson-apsp",
+      "category": "01-graph",
+      "name": "Johnson 全源最短路",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/johnson-apsp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/bron-kerbosch",
+      "category": "01-graph",
+      "name": "最大团与最大独立集（Bron-Kerbosch + bitset）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/bron-kerbosch.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/mod-shortest-path",
+      "category": "01-graph",
+      "name": "同余最短路（含转圈技巧）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/mod-shortest-path.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/gomory-hu-tree",
+      "category": "01-graph",
+      "name": "最小割树（Gomory-Hu Tree）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/gomory-hu-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/chu-liu-edmonds",
+      "category": "01-graph",
+      "name": "最小树形图（朱刘算法）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/chu-liu-edmonds.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/blossom",
+      "category": "01-graph",
+      "name": "一般图最大匹配（带花树 Blossom）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/blossom.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/dominator-tree",
+      "category": "01-graph",
+      "name": "支配树（Lengauer-Tarjan）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/dominator-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/tournament-landau",
+      "category": "01-graph",
+      "name": "竞赛图性质与兰道定理",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/tournament-landau.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/stoer-wagner",
+      "category": "01-graph",
+      "name": "全局最小割（Stoer-Wagner）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/stoer-wagner.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/matroid-intersection",
+      "category": "01-graph",
+      "name": "拟阵交（Matroid Intersection）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/matroid-intersection.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/k-shortest-path",
+      "category": "01-graph",
+      "name": "K 短路（可持久化左偏树）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/k-shortest-path.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/chordal-mcs",
+      "category": "01-graph",
+      "name": "弦图判定与完美消除序列（MCS）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/chordal-mcs.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "01-graph/kosaraju-bitset",
+      "category": "01-graph",
+      "name": "bitset 优化 Kosaraju",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/01-graph/kosaraju-bitset.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/dsu",
+      "category": "02-ds",
+      "name": "并查集 DSU（路径压缩 + 按大小合并）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "approved",
+      "author": "pigeon",
+      "acUrl": "https://www.luogu.com.cn/problem/P3367",
+      "issueNumber": null,
+      "meta": {
+        "time": "O(alpha(n)) 均摊",
+        "space": "O(n)",
+        "indexing": "0-based（若用 1-based 可构造 DSU(n + 1)）",
+        "reset": "调用 dsu.reset(n) 原地重置",
+        "notes": "内置连通分量计数与路径压缩 + 按大小合并；多测请复用 reset() 避免重复申请内存。",
+        "guide": "维护若干不相交集合的动态合并与连通性查询。内部同时采用路径压缩与按大小合并，单次操作均摊接近 O(1)，并实时维护连通分量数 comp。使用步骤：构造 DSU(n) 或调用 reset(n) 重置 → merge(u, v) 合并并判断是否原本不连通 → find(u) / same(u, v) / size(u) / components() 查询。"
+      },
+      "filePath": "trd/templates/02-ds/dsu.cpp",
+      "lineCount": 48,
+      "hash": {
+        "full": "679d35",
+        "chunks": []
+      },
+      "updatedAt": "2026-12-27"
+    },
+    {
+      "id": "02-ds/weighted-dsu",
+      "category": "02-ds",
+      "name": "带权并查集",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/weighted-dsu.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/rollback-dsu",
+      "category": "02-ds",
+      "name": "按秩合并可撤销并查集",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/rollback-dsu.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/fenwick-bit",
+      "category": "02-ds",
+      "name": "树状数组（BIT 及树状数组上倍增二分）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/fenwick-bit.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/sparse-table",
+      "category": "02-ds",
+      "name": "ST 表",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/sparse-table.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-core",
+      "category": "02-ds",
+      "name": "线段树核心（双 LazyTag / 线段树二分）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-core.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-scanline",
+      "category": "02-ds",
+      "name": "线段树扫描线",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-scanline.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-dynamic",
+      "category": "02-ds",
+      "name": "动态开点线段树",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-dynamic.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/monotone-stack-queue",
+      "category": "02-ds",
+      "name": "单调栈与单调队列进阶",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/monotone-stack-queue.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/odt-chtholly",
+      "category": "02-ds",
+      "name": "颜色段均摊（ODT / std::set 维护区间推平）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/odt-chtholly.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/persistent-segtree",
+      "category": "02-ds",
+      "name": "可持久化线段树（主席树）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/persistent-segtree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-merge-split",
+      "category": "02-ds",
+      "name": "线段树合并与分裂",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-merge-split.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/fhq-treap",
+      "category": "02-ds",
+      "name": "平衡树（FHQ-Treap 区间维护与可持久化）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/fhq-treap.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/li-chao-tree",
+      "category": "02-ds",
+      "name": "李超线段树",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/li-chao-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/cartesian-tree",
+      "category": "02-ds",
+      "name": "笛卡尔树",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/cartesian-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-beats",
+      "category": "02-ds",
+      "name": "吉司机线段树（Segment Tree Beats）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-beats.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/segtree-history-sum",
+      "category": "02-ds",
+      "name": "历史和线段树（矩阵 / 懒标记维护历史版本和）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/segtree-history-sum.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/fenwick-2d",
+      "category": "02-ds",
+      "name": "二维树状数组（区间改查）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/fenwick-2d.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/sparse-table-2d",
+      "category": "02-ds",
+      "name": "二维 ST 表",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/sparse-table-2d.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/leftist-tree",
+      "category": "02-ds",
+      "name": "可并堆（左偏树）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/leftist-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/kd-tree",
+      "category": "02-ds",
+      "name": "K-D Tree",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/kd-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "02-ds/tree-in-tree",
+      "category": "02-ds",
+      "name": "树套树（BIT 套主席树 / 线段树套平衡树）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/02-ds/tree-in-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/dfs-order",
+      "category": "03-tree",
+      "name": "DFS 序子树拍平",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/dfs-order.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/dfn-lca",
+      "category": "03-tree",
+      "name": "DFN 序 ST 表 O(1) LCA",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/dfn-lca.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/diameter-centroid",
+      "category": "03-tree",
+      "name": "树的直径与重心（含合并维护区间直径）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/diameter-centroid.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/tree-diff",
+      "category": "03-tree",
+      "name": "树上点差分与边差分",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/tree-diff.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/tree-hash",
+      "category": "03-tree",
+      "name": "树哈希（有根 / 无根同构防卡）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/tree-hash.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/hld",
+      "category": "03-tree",
+      "name": "重链剖分（HLD）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/hld.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/dsu-on-tree",
+      "category": "03-tree",
+      "name": "DSU on Tree（树上启发式合并）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/dsu-on-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/pseudotree",
+      "category": "03-tree",
+      "name": "基环树（Pseudotree）标准找环与拆环（含自环与二元环特判）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/pseudotree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/virtual-tree",
+      "category": "03-tree",
+      "name": "虚树（排序 + 相邻 LCA 版）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/virtual-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/centroid-decomposition",
+      "category": "03-tree",
+      "name": "点分治与点分树（动态点分治）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/centroid-decomposition.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/long-chain-decomp",
+      "category": "03-tree",
+      "name": "长链剖分（O(1) k 级祖先与深度 DP 优化）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/long-chain-decomp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/kruskal-reconstruction",
+      "category": "03-tree",
+      "name": "Kruskal 重构树",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/kruskal-reconstruction.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/mo-on-tree",
+      "category": "03-tree",
+      "name": "树上莫队（欧拉括号序 + LCA 特判）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/mo-on-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/tree-ddp",
+      "category": "03-tree",
+      "name": "树上动态 DP（DDP，重剖 + 广义矩阵乘）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/tree-ddp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/lct",
+      "category": "03-tree",
+      "name": "Link-Cut Tree（LCT）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/lct.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/edge-decomposition",
+      "category": "03-tree",
+      "name": "边分治（三度化）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/edge-decomposition.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/tree-blocking",
+      "category": "03-tree",
+      "name": "树分块（王室联邦法）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/tree-blocking.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "03-tree/prufer-cayley",
+      "category": "03-tree",
+      "name": "Prüfer 序列与 Cayley 公式",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/03-tree/prufer-cayley.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/qpow-int128",
+      "category": "04-math",
+      "name": "快速幂与 __int128 模乘",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/qpow-int128.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/exgcd",
+      "category": "04-math",
+      "name": "ExGCD 扩展欧几里得",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/exgcd.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/linear-inverse",
+      "category": "04-math",
+      "name": "线性求逆元",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/linear-inverse.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/ex-euler",
+      "category": "04-math",
+      "name": "扩展欧拉定理（降幂公式）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/ex-euler.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/euler-sieve",
+      "category": "04-math",
+      "name": "欧拉筛（同步筛 φ/μ/d 与最小质因子）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/euler-sieve.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/divisor-blocks",
+      "category": "04-math",
+      "name": "整除分块（数论分块）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/divisor-blocks.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/comb-basics",
+      "category": "04-math",
+      "name": "阶乘逆元与基础组合恒等式",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/comb-basics.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/ie-binomial-inversion",
+      "category": "04-math",
+      "name": "容斥原理与二项式反演",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/ie-binomial-inversion.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/expectation-basics",
+      "category": "04-math",
+      "name": "期望线性性与基础概率递推",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/expectation-basics.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/mr-pollard-rho",
+      "category": "04-math",
+      "name": "Miller-Rabin + Pollard-Rho 大数分解",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/mr-pollard-rho.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/crt-excrt",
+      "category": "04-math",
+      "name": "CRT 与 ExCRT",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/crt-excrt.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/bsgs-exbsgs",
+      "category": "04-math",
+      "name": "BSGS 与 ExBSGS",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/bsgs-exbsgs.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/lucas-exlucas",
+      "category": "04-math",
+      "name": "Lucas 与 ExLucas",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/lucas-exlucas.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/primitive-root-cipolla",
+      "category": "04-math",
+      "name": "原根与二次剩余（Cipolla）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/primitive-root-cipolla.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/dirichlet-prefix",
+      "category": "04-math",
+      "name": "狄利克雷前缀和",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/dirichlet-prefix.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/mobius-inversion",
+      "category": "04-math",
+      "name": "莫比乌斯反演与狄利克雷卷积",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/mobius-inversion.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/min-max-ie",
+      "category": "04-math",
+      "name": "Min-Max 容斥",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/min-max-ie.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/stirling-numbers",
+      "category": "04-math",
+      "name": "斯特林数（一 / 二类）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/stirling-numbers.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/catalan-lattice",
+      "category": "04-math",
+      "name": "卡特兰数与格路计数",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/catalan-lattice.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/burnside-polya",
+      "category": "04-math",
+      "name": "Burnside 引理与 Pólya 定理",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/burnside-polya.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/markov-random-walk",
+      "category": "04-math",
+      "name": "马尔可夫链与随机游走",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/markov-random-walk.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/floor-sum",
+      "category": "04-math",
+      "name": "类欧几里得算法（Floor Sum）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/floor-sum.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/dujiao-sieve",
+      "category": "04-math",
+      "name": "杜教筛",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/dujiao-sieve.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/min25-sieve",
+      "category": "04-math",
+      "name": "Min_25 筛",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/min25-sieve.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/stern-brocot",
+      "category": "04-math",
+      "name": "Stern-Brocot 树与连分数",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/stern-brocot.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/bell-partition",
+      "category": "04-math",
+      "name": "Bell 数与整数分拆（五边形数定理）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/bell-partition.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "04-math/gf-basics",
+      "category": "04-math",
+      "name": "生成函数基础（OGF / EGF）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/04-math/gf-basics.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/rerooting-dp",
+      "category": "05-dp",
+      "name": "换根 DP",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/rerooting-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/bitmask-dp",
+      "category": "05-dp",
+      "name": "状压 DP",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/bitmask-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/digit-dp",
+      "category": "05-dp",
+      "name": "数位 DP 通用记忆化框架",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/digit-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/tree-knapsack",
+      "category": "05-dp",
+      "name": "树上背包 O(n^2) 上下界优化",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/tree-knapsack.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/bounded-knapsack-mq",
+      "category": "05-dp",
+      "name": "多重背包单调队列优化",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/bounded-knapsack-mq.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/rollback-knapsack",
+      "category": "05-dp",
+      "name": "回退背包（可撤销计数背包）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/rollback-knapsack.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/ds-opt-dp",
+      "category": "05-dp",
+      "name": "数据结构优化 DP（线段树 / BIT / 单调队列）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/ds-opt-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/cht-slope-opt",
+      "category": "05-dp",
+      "name": "斜率优化（CHT，含李超树平替）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/cht-slope-opt.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/decision-monotonicity",
+      "category": "05-dp",
+      "name": "决策单调性优化（分治版 + 二分队列版）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/decision-monotonicity.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/wqs-binary-search",
+      "category": "05-dp",
+      "name": "WQS 二分（带权二分与共线边界）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/wqs-binary-search.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/sos-subset-conv",
+      "category": "05-dp",
+      "name": "SOS DP（高维前缀和）与子集卷积",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/sos-subset-conv.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/steiner-tree",
+      "category": "05-dp",
+      "name": "最小斯坦纳树（Steiner Tree）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/steiner-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/plug-broken-profile",
+      "category": "05-dp",
+      "name": "插头 DP / 轮廓线 DP",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/plug-broken-profile.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/slope-trick",
+      "category": "05-dp",
+      "name": "Slope Trick",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/slope-trick.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/continuous-segment-dp",
+      "category": "05-dp",
+      "name": "连续段 DP（插入法计数 DP）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/continuous-segment-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "05-dp/dp-of-dp",
+      "category": "05-dp",
+      "name": "DP 套 DP（内层 DFA 状态压缩框架）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/05-dp/dp-of-dp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/segtree-dc",
+      "category": "06-offline-sqrt",
+      "name": "线段树分治（时间轴分治 + 可撤销并查集 / 线性基）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/segtree-dc.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/sqrt-decomposition-degree",
+      "category": "06-offline-sqrt",
+      "name": "根号分治（度数分治 / 三元环与四元环计数 / 步长长度分治）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/sqrt-decomposition-degree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/cdq-dc",
+      "category": "06-offline-sqrt",
+      "name": "CDQ 分治（三维偏序去重 / 动态转静态 / 中序优化 DP）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/cdq-dc.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/parallel-binary-search",
+      "category": "06-offline-sqrt",
+      "name": "整体二分",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/parallel-binary-search.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/cat-tree",
+      "category": "06-offline-sqrt",
+      "name": "离线猫树分治与静态在线猫树（O(n log n) 建表 O(1) 查）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/cat-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/mo-basic",
+      "category": "06-offline-sqrt",
+      "name": "普通莫队（奇偶化排序）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/mo-basic.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/mo-modify",
+      "category": "06-offline-sqrt",
+      "name": "带修莫队（块长 n^(2/3)）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/mo-modify.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/mo-rollback",
+      "category": "06-offline-sqrt",
+      "name": "回滚莫队（只加不减）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/mo-rollback.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/array-blocking",
+      "category": "06-offline-sqrt",
+      "name": "序列分块",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/array-blocking.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/value-blocking",
+      "category": "06-offline-sqrt",
+      "name": "值域分块",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/value-blocking.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/binary-grouping",
+      "category": "06-offline-sqrt",
+      "name": "二进制分组（静态结构动态化）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/binary-grouping.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/mo-secondary-offline",
+      "category": "06-offline-sqrt",
+      "name": "二次离线莫队",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/mo-secondary-offline.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "06-offline-sqrt/sqrt-rebuild",
+      "category": "06-offline-sqrt",
+      "name": "根号重构（定期重建）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/06-offline-sqrt/sqrt-rebuild.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/double-hash",
+      "category": "07-string",
+      "name": "双模哈希（O(1) 区间截取与正反拼接）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/double-hash.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/kmp-border",
+      "category": "07-string",
+      "name": "KMP 与失配树（Border 性质）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/kmp-border.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/z-function",
+      "category": "07-string",
+      "name": "扩展 KMP（Z 函数）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/z-function.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/manacher",
+      "category": "07-string",
+      "name": "Manacher 回文半径",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/manacher.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/trie-binary-trie",
+      "category": "07-string",
+      "name": "Trie 与 0-1 Trie（含可持久化）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/trie-binary-trie.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/ac-automaton",
+      "category": "07-string",
+      "name": "AC 自动机（Trie 图 + fail 树拓扑与 DP）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/ac-automaton.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/suffix-array",
+      "category": "07-string",
+      "name": "后缀数组（SA + height + ST 表查 LCP）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/suffix-array.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/sam-gsam",
+      "category": "07-string",
+      "name": "后缀自动机（SAM 与广义 SAM）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/sam-gsam.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/pam-eertree",
+      "category": "07-string",
+      "name": "回文自动机（PAM / Eertree）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/pam-eertree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/hash-2d",
+      "category": "07-string",
+      "name": "二维哈希（2D Matrix Hash）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/hash-2d.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/bitset-match",
+      "category": "07-string",
+      "name": "bitset 串匹配（支持单点修改）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/bitset-match.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/min-rotation",
+      "category": "07-string",
+      "name": "最小表示法",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/min-rotation.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/lyndon-duval",
+      "category": "07-string",
+      "name": "Lyndon 分解（Duval 算法）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/lyndon-duval.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/runs",
+      "category": "07-string",
+      "name": "Runs 结构",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/runs.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/suffix-balance-tree",
+      "category": "07-string",
+      "name": "后缀平衡树",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/suffix-balance-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "07-string/fft-wildcard-match",
+      "category": "07-string",
+      "name": "FFT 带通配符字符串匹配",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/07-string/fft-wildcard-match.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/matrix-qpow",
+      "category": "08-linalg-poly-game",
+      "name": "矩阵快速幂（及广义矩阵乘）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/matrix-qpow.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/gaussian-elim",
+      "category": "08-linalg-poly-game",
+      "name": "高斯消元（实数 / 模意义 / bitset 异或消元）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/gaussian-elim.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/xor-basis",
+      "category": "08-linalg-poly-game",
+      "name": "线性基（XOR Basis，含前缀 / 合并 / 第 k 小）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/xor-basis.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/game-theory-basics",
+      "category": "08-linalg-poly-game",
+      "name": "博弈论基础速查（SG / Nim / Anti-Nim / 阶梯 / 威佐夫 / Fibonacci）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/game-theory-basics.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/det-matrix-tree",
+      "category": "08-linalg-poly-game",
+      "name": "任意模数行列式（辗转相除消元）与 Matrix-Tree 矩阵树定理",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/det-matrix-tree.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/fft-ntt",
+      "category": "08-linalg-poly-game",
+      "name": "FFT / NTT（迭代版与常用模数原根表）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/fft-ntt.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/fwt",
+      "category": "08-linalg-poly-game",
+      "name": "FWT（OR / AND / XOR 卷积）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/fwt.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/lagrange-interp",
+      "category": "08-linalg-poly-game",
+      "name": "拉格朗日插值（一般点集 O(n^2) 与连续点值 O(n)）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/lagrange-interp.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/lgv-lemma",
+      "category": "08-linalg-poly-game",
+      "name": "LGV 引理",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/lgv-lemma.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/colon-principle",
+      "category": "08-linalg-poly-game",
+      "name": "树上删边博弈（Colon Principle）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/colon-principle.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/poly-suite",
+      "category": "08-linalg-poly-game",
+      "name": "多项式全家桶（求逆 / ln / exp / 开根 / 多点求值）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/poly-suite.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/mtt",
+      "category": "08-linalg-poly-game",
+      "name": "任意模数 MTT",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/mtt.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/berlekamp-massey",
+      "category": "08-linalg-poly-game",
+      "name": "Berlekamp-Massey（最短线性递推）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/berlekamp-massey.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/bostan-mori",
+      "category": "08-linalg-poly-game",
+      "name": "常系数齐次线性递推与 Bostan-Mori 算法",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/bostan-mori.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/matrix-inverse-mod",
+      "category": "08-linalg-poly-game",
+      "name": "模意义矩阵求逆",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/matrix-inverse-mod.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/best-theorem",
+      "category": "08-linalg-poly-game",
+      "name": "BEST 定理（有向欧拉回路计数）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/best-theorem.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/simplex",
+      "category": "08-linalg-poly-game",
+      "name": "单纯形法（Simplex）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/simplex.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "08-linalg-poly-game/adaptive-simpson",
+      "category": "08-linalg-poly-game",
+      "name": "自适应辛普森积分",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/08-linalg-poly-game/adaptive-simpson.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/geom-2d-base",
+      "category": "09-geometry",
+      "name": "2D 基础封装（eps/sgn / 点积叉积 / 旋转 / 极角排序）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/geom-2d-base.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/line-seg-intersect",
+      "category": "09-geometry",
+      "name": "直线与线段相交判定及交点",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/line-seg-intersect.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/point-dist-proj",
+      "category": "09-geometry",
+      "name": "点到直线与线段距离及投影",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/point-dist-proj.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/polygon-area-pip",
+      "category": "09-geometry",
+      "name": "多边形有向面积与点在多边形内判定",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/polygon-area-pip.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/convex-hull-andrew",
+      "category": "09-geometry",
+      "name": "二维凸包（Andrew 算法）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/convex-hull-andrew.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/point-in-convex",
+      "category": "09-geometry",
+      "name": "点在凸包内 O(log n) 二分判定",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/point-in-convex.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/convex-tangent-line",
+      "category": "09-geometry",
+      "name": "凸包切线与直线凸包交（O(log n) 二分）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/convex-tangent-line.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/dynamic-convex-hull",
+      "category": "09-geometry",
+      "name": "动态凸包（std::set 维护）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/dynamic-convex-hull.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/rotating-calipers",
+      "category": "09-geometry",
+      "name": "旋转卡壳（直径 / 最宽窄距离 / 最小矩形覆盖）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/rotating-calipers.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/half-plane-intersect",
+      "category": "09-geometry",
+      "name": "半平面交",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/half-plane-intersect.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/circle-basics",
+      "category": "09-geometry",
+      "name": "圆基础（线圆交 / 圆圆交 / 切线 / 公切线）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/circle-basics.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/min-enclosing-circle",
+      "category": "09-geometry",
+      "name": "随机增量最小圆覆盖",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/min-enclosing-circle.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/closest-pair",
+      "category": "09-geometry",
+      "name": "平面最近点对",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/closest-pair.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/minkowski-sum",
+      "category": "09-geometry",
+      "name": "闵可夫斯基和（两凸包和）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/minkowski-sum.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/circle-polygon-area",
+      "category": "09-geometry",
+      "name": "圆与多边形面积交",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/circle-polygon-area.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/circle-union-area",
+      "category": "09-geometry",
+      "name": "圆的面积并（格林公式 / 辛普森）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/circle-union-area.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/geom-3d-hull",
+      "category": "09-geometry",
+      "name": "三维几何基础与三维凸包",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/geom-3d-hull.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/rodrigues-sphere",
+      "category": "09-geometry",
+      "name": "三维绕任意轴旋转（罗德里格斯公式）与球面距离",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/rodrigues-sphere.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "09-geometry/delaunay",
+      "category": "09-geometry",
+      "name": "Delaunay 三角剖分",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/09-geometry/delaunay.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/engineering-kit",
+      "category": "10-misc",
+      "name": "工程底盘（编译命令 / duipai.sh / mt19937_64 生成器 / mkfifo 交互脚本）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/engineering-kit.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/fast-io-int128",
+      "category": "10-misc",
+      "name": "fread 快读与 __int128 读写",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/fast-io-int128.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/pbds-custom-hash",
+      "category": "10-misc",
+      "name": "PBDS 与防卡 custom_hash",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/pbds-custom-hash.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/xor-sum-hash",
+      "category": "10-misc",
+      "name": "异或哈希与和哈希（Xor-Hashing）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/xor-sum-hash.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/boyer-moore-vote",
+      "category": "10-misc",
+      "name": "Boyer-Moore 摩尔投票（扩展 1/k 绝对众数）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/boyer-moore-vote.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/bitset-advanced",
+      "category": "10-misc",
+      "name": "bitset 进阶（_Find_first/_Find_next 与倍增长度封装）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/bitset-advanced.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/bfs-variants-mitm",
+      "category": "10-misc",
+      "name": "0-1 BFS / 双向 BFS / 折半搜索（Meet-in-the-Middle）",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/bfs-variants-mitm.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/fractional-prog",
+      "category": "10-misc",
+      "name": "0-1 分数规划",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/fractional-prog.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/ternary-search",
+      "category": "10-misc",
+      "name": "整数与实数三分",
+      "priority": "P0",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/ternary-search.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/bigint",
+      "category": "10-misc",
+      "name": "压位高精度 BigInt",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/bigint.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/astar-idastar",
+      "category": "10-misc",
+      "name": "启发式搜索（A* / IDA*）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/astar-idastar.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/randomized-multistart",
+      "category": "10-misc",
+      "name": "随机化算法（卡时多轮采样）",
+      "priority": "P1",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/randomized-multistart.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/simulated-annealing",
+      "category": "10-misc",
+      "name": "模拟退火（SA）与爬山",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/simulated-annealing.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "10-misc/dlx",
+      "category": "10-misc",
+      "name": "Dancing Links（DLX 精确覆盖）",
+      "priority": "P2",
+      "kind": "code",
+      "status": "empty",
+      "author": "",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "",
+        "space": "",
+        "indexing": "",
+        "reset": "",
+        "notes": ""
+      },
+      "filePath": "trd/templates/10-misc/dlx.cpp",
+      "lineCount": 0,
+      "hash": {
+        "full": "",
+        "chunks": []
+      },
+      "updatedAt": ""
+    },
+    {
+      "id": "appendix/front-init",
+      "category": "appendix",
+      "name": "首页小抄（考场 1 分钟终端初始化）",
+      "priority": "APPENDIX",
+      "kind": "appendix",
+      "status": "approved",
+      "author": "pigeon",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "考场开局 1 分钟",
+        "space": "—",
+        "indexing": "—",
+        "reset": "—",
+        "notes": "含极简 10 行 C++20 母模板 t.cpp、一键编译运行 r()/rf()、与 hasher.ts 逐字节一致的 KACTL 校验函数 h()、duipai.sh 与 mkfifo 交互联调。",
+        "guide": "建议赛场热身或开局第一时间写入 init.sh 并 source。敲完较长板子后直接跑 `h file.cpp`，比对输出的 6 位 MD5 是否与 TRD 纸质册子一致，可瞬间定位手抄漏行或符号错误。"
+      },
+      "filePath": "trd/appendix/front-init.md",
+      "lineCount": 68,
+      "hash": {
+        "full": "e4473c",
+        "chunks": []
+      },
+      "updatedAt": "2026-12-27"
+    },
+    {
+      "id": "appendix/back-math-date",
+      "category": "appendix",
+      "name": "末页半页纸救命表（日期与数学结论）",
+      "priority": "APPENDIX",
+      "kind": "appendix",
+      "status": "approved",
+      "author": "pigeon",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "O(1) 查表",
+        "space": "—",
+        "indexing": "—",
+        "reset": "—",
+        "notes": "涵盖儒略日互转精确公式、皮克定理、Border 等差数列性质、组合恒等式、常用反素数与 NTT 模数原根表。",
+        "guide": "考场末页半页纸救命表：遇日期差/星期计算直接套 JDN 整数公式避免手推闰年边界；遇整点多边形套皮克定理；遇 NTT 选模数直接核对最大 2^k 幂次是否大于卷积总长度。"
+      },
+      "filePath": "trd/appendix/back-math-date.md",
+      "lineCount": 57,
+      "hash": {
+        "full": "aa4d50",
+        "chunks": []
+      },
+      "updatedAt": "2026-12-27"
+    },
+    {
+      "id": "appendix/back-cpp-stl",
+      "category": "appendix",
+      "name": "末页半页纸救命表（C++20 / STL 实用接口与高危雷区）",
+      "priority": "APPENDIX",
+      "kind": "appendix",
+      "status": "approved",
+      "author": "pigeon",
+      "acUrl": "",
+      "issueNumber": null,
+      "meta": {
+        "time": "O(1) 查表",
+        "space": "—",
+        "indexing": "—",
+        "reset": "—",
+        "notes": "重点警惕：<bit> 仅接受无符号整数；GCC 下严禁开大数组 std::deque（每实例预分配 512B 导致 MLE）。",
+        "guide": "考场末页 STL 避坑速查：优先使用 C++20 <bit> 取代手写位运算；nth_element 线性求第 k 小；unordered_map 必须防 hack；多测禁用大数组 memset。"
+      },
+      "filePath": "trd/appendix/back-cpp-stl.md",
+      "lineCount": 50,
+      "hash": {
+        "full": "52eed2",
+        "chunks": []
+      },
+      "updatedAt": "2026-12-27"
+    }
+  ],
+  "teamName": "ICPC Team",
+  "maxPages": 25,
+  "pageCount": 0,
+  "pdfUpdatedAt": ""
+}

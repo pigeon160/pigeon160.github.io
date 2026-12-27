@@ -1113,6 +1113,216 @@ html.zen-sky-mode [data-zen-toggle] {
   border-left-color: var(--celeste-berry);
 }
 
+/* Daily Three Topics (三題噺) — Glowing bookmark highlight & spotlight FX */
+@keyframes sanDaiShimmer {
+  0%, 55% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.75;
+  }
+  92% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sanDaiFocusPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px var(--sd-color),
+      0 0 14px color-mix(in srgb, var(--sd-color) 55%, transparent),
+      0 2px 0 color-mix(in srgb, var(--sd-color) 65%, #000);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--sd-color),
+      0 0 22px color-mix(in srgb, var(--sd-color) 75%, transparent),
+      0 3px 0 color-mix(in srgb, var(--sd-color) 75%, #000);
+  }
+}
+
+@keyframes sanDaiBadgeFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.san-dai-mark,
+.san-dai-slip-active,
+.san-dai-legend-pill {
+  --sd-color: var(--accent);
+  --sd-soft: var(--accent-soft);
+}
+
+.san-dai-mark[data-topic="0"],
+.san-dai-slip-active[data-topic="0"],
+.san-dai-legend-pill[data-topic="0"] {
+  --sd-color: var(--accent);
+  --sd-soft: var(--accent-soft);
+}
+
+.san-dai-mark[data-topic="1"],
+.san-dai-slip-active[data-topic="1"],
+.san-dai-legend-pill[data-topic="1"] {
+  --sd-color: var(--celeste-berry);
+  --sd-soft: var(--celeste-berry-soft);
+}
+
+.san-dai-mark[data-topic="2"],
+.san-dai-slip-active[data-topic="2"],
+.san-dai-legend-pill[data-topic="2"] {
+  --sd-color: var(--shimeji-sage);
+  --sd-soft: var(--success-soft);
+}
+
+.san-dai-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  overflow: hidden;
+  vertical-align: baseline;
+  margin: 0 0.12em;
+  padding: 0.04em 0.36em 0.06em 0.28em;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--sd-color) 72%, transparent);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sd-color) 28%, var(--bg-surface)) 0%,
+    color-mix(in srgb, var(--sd-color) 13%, var(--bg-surface)) 100%
+  );
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--sd-color) 55%, rgba(0, 0, 0, 0.25)),
+    0 0 10px color-mix(in srgb, var(--sd-color) 28%, transparent);
+  transition: transform 160ms var(--ease-kinetic), box-shadow 180ms var(--ease-kinetic), opacity 200ms ease, filter 200ms ease;
+}
+
+.san-dai-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: sanDaiShimmer 3.8s ease-in-out infinite;
+}
+
+.san-dai-mark[data-topic="1"]::after {
+  animation-delay: -1.3s;
+}
+
+.san-dai-mark[data-topic="2"]::after {
+  animation-delay: -2.6s;
+}
+
+[data-theme="dark"] .san-dai-mark {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sd-color) 32%, var(--bg-surface)) 0%,
+    color-mix(in srgb, var(--sd-color) 16%, var(--bg-surface)) 100%
+  );
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--sd-color) 62%, #000),
+    0 0 12px color-mix(in srgb, var(--sd-color) 36%, transparent);
+}
+
+.san-dai-mark:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--sd-color) 68%, rgba(0, 0, 0, 0.25)),
+    0 0 16px color-mix(in srgb, var(--sd-color) 48%, transparent);
+}
+
+.san-dai-mark-dot {
+  font-size: 0.7em;
+  line-height: 1;
+  color: var(--sd-color);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--sd-color) 75%, transparent);
+  user-select: none;
+}
+
+.san-dai-mark-focus {
+  transform: scale(1.06) translateY(-1px);
+  z-index: 2;
+  animation: sanDaiFocusPulse 1.5s ease-in-out infinite;
+}
+
+.san-dai-mark-dim {
+  opacity: 0.3;
+  filter: saturate(0.45);
+}
+
+.san-dai-mark-dim::after {
+  animation: none;
+  opacity: 0;
+}
+
+.san-dai-slip-active {
+  box-shadow:
+    var(--shadow-pixel-sm),
+    0 0 18px color-mix(in srgb, var(--sd-color) 28%, transparent);
+}
+
+.san-dai-slip-focus {
+  box-shadow:
+    0 0 0 2px var(--sd-color),
+    0 0 22px color-mix(in srgb, var(--sd-color) 46%, transparent);
+}
+
+.san-dai-stamp {
+  transform: rotate(-3deg);
+  border-style: double !important;
+  border-width: 3px !important;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--sd-color) 25%, transparent);
+}
+
+.san-dai-complete-badge {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 26%, var(--bg-surface)) 0%,
+    color-mix(in srgb, var(--celeste-berry) 28%, var(--bg-surface)) 50%,
+    color-mix(in srgb, var(--shimeji-sage) 28%, var(--bg-surface)) 100%
+  );
+  background-size: 200% 100%;
+  border-color: var(--celeste-berry);
+  color: var(--text-primary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--celeste-berry) 32%, transparent);
+  animation: sanDaiBadgeFlow 4.2s ease-in-out infinite;
+}
+
+.san-dai-legend-pill {
+  border: 1px solid color-mix(in srgb, var(--sd-color) 55%, var(--border-subtle));
+  background: color-mix(in srgb, var(--sd-color) 14%, var(--bg-surface));
+  color: var(--text-primary);
+  transition: transform 150ms var(--ease-kinetic), box-shadow 150ms var(--ease-kinetic), opacity 180ms ease;
+}
+
+.san-dai-legend-pill[data-focused="true"] {
+  border-color: var(--sd-color);
+  background: color-mix(in srgb, var(--sd-color) 26%, var(--bg-surface));
+  box-shadow: 0 0 0 1px var(--sd-color), 0 0 12px color-mix(in srgb, var(--sd-color) 42%, transparent);
+  transform: translateY(-1px);
+}
+
+.san-dai-legend-pill[data-dimmed="true"] {
+  opacity: 0.45;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .pixel-flake,
@@ -1135,7 +1345,10 @@ html.zen-sky-mode [data-zen-toggle] {
   .nuko-moon-glow,
   .tipsy-sway,
   .music-eq-bar,
-  .sun-ray-pulse { animation: none !important; }
+  .sun-ray-pulse,
+  .san-dai-mark::after,
+  .san-dai-mark-focus,
+  .san-dai-complete-badge { animation: none !important; }
   .pixel-flake, .shimeji-sky-fish, .glt-biplane { display: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
