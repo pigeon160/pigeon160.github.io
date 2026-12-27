@@ -1113,43 +1113,22 @@ html.zen-sky-mode [data-zen-toggle] {
   border-left-color: var(--celeste-berry);
 }
 
-/* Daily Three Topics (三題噺) — Glowing bookmark highlight & spotlight FX */
+/* Daily Three Topics (三題噺) — Glowing bookmark highlight & zero-repaint spotlight FX */
 @keyframes sanDaiShimmer {
-  0%, 55% {
+  0% {
     transform: translateX(-140%) skewX(-20deg);
     opacity: 0;
   }
-  65% {
-    opacity: 0.75;
+  20% {
+    opacity: 0.72;
   }
-  92% {
-    opacity: 0.6;
+  80% {
+    opacity: 0.58;
   }
   100% {
     transform: translateX(220%) skewX(-20deg);
     opacity: 0;
   }
-}
-
-@keyframes sanDaiFocusPulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px var(--sd-color),
-      0 0 14px color-mix(in srgb, var(--sd-color) 55%, transparent),
-      0 2px 0 color-mix(in srgb, var(--sd-color) 65%, #000);
-  }
-  50% {
-    box-shadow:
-      0 0 0 3px var(--sd-color),
-      0 0 22px color-mix(in srgb, var(--sd-color) 75%, transparent),
-      0 3px 0 color-mix(in srgb, var(--sd-color) 75%, #000);
-  }
-}
-
-@keyframes sanDaiBadgeFlow {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
 }
 
 .san-dai-mark,
@@ -1201,31 +1180,28 @@ html.zen-sky-mode [data-zen-toggle] {
   );
   box-shadow:
     0 2px 0 color-mix(in srgb, var(--sd-color) 55%, rgba(0, 0, 0, 0.25)),
-    0 0 10px color-mix(in srgb, var(--sd-color) 28%, transparent);
-  transition: transform 160ms var(--ease-kinetic), box-shadow 180ms var(--ease-kinetic), opacity 200ms ease, filter 200ms ease;
+    0 0 6px color-mix(in srgb, var(--sd-color) 24%, transparent);
+  transition: transform 160ms var(--ease-kinetic), opacity 180ms ease;
 }
 
 .san-dai-mark::after {
   content: "";
   position: absolute;
   inset: 0;
-  width: 48%;
+  width: 52%;
   pointer-events: none;
+  opacity: 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.58) 50%,
     transparent 100%
   );
-  animation: sanDaiShimmer 3.8s ease-in-out infinite;
 }
 
-.san-dai-mark[data-topic="1"]::after {
-  animation-delay: -1.3s;
-}
-
-.san-dai-mark[data-topic="2"]::after {
-  animation-delay: -2.6s;
+.san-dai-mark:hover::after,
+.san-dai-mark-focus::after {
+  animation: sanDaiShimmer 720ms ease-out 1;
 }
 
 [data-theme="dark"] .san-dai-mark {
@@ -1236,28 +1212,29 @@ html.zen-sky-mode [data-zen-toggle] {
   );
   box-shadow:
     0 2px 0 color-mix(in srgb, var(--sd-color) 62%, #000),
-    0 0 12px color-mix(in srgb, var(--sd-color) 36%, transparent);
+    0 0 8px color-mix(in srgb, var(--sd-color) 30%, transparent);
 }
 
 .san-dai-mark:hover {
   transform: translateY(-1px);
-  box-shadow:
-    0 3px 0 color-mix(in srgb, var(--sd-color) 68%, rgba(0, 0, 0, 0.25)),
-    0 0 16px color-mix(in srgb, var(--sd-color) 48%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--sd-color) 65%, transparent);
 }
 
 .san-dai-mark-dot {
   font-size: 0.7em;
   line-height: 1;
   color: var(--sd-color);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--sd-color) 75%, transparent);
   user-select: none;
 }
 
 .san-dai-mark-focus {
-  transform: scale(1.06) translateY(-1px);
+  transform: scale(1.05) translateY(-1px);
   z-index: 2;
-  animation: sanDaiFocusPulse 1.5s ease-in-out infinite;
+  outline: 2px solid var(--sd-color);
+  outline-offset: 1px;
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--sd-color) 72%, #000),
+    0 0 10px color-mix(in srgb, var(--sd-color) 42%, transparent);
 }
 
 .san-dai-mark-dim {
@@ -1265,21 +1242,22 @@ html.zen-sky-mode [data-zen-toggle] {
   filter: saturate(0.45);
 }
 
-.san-dai-mark-dim::after {
+.san-dai-mark-dim:hover::after {
   animation: none;
-  opacity: 0;
 }
 
 .san-dai-slip-active {
   box-shadow:
     var(--shadow-pixel-sm),
-    0 0 18px color-mix(in srgb, var(--sd-color) 28%, transparent);
+    0 0 10px color-mix(in srgb, var(--sd-color) 22%, transparent);
 }
 
 .san-dai-slip-focus {
+  outline: 2px solid var(--sd-color);
+  outline-offset: 1px;
   box-shadow:
-    0 0 0 2px var(--sd-color),
-    0 0 22px color-mix(in srgb, var(--sd-color) 46%, transparent);
+    var(--shadow-pixel-sm),
+    0 0 12px color-mix(in srgb, var(--sd-color) 36%, transparent);
 }
 
 .san-dai-stamp {
@@ -1288,7 +1266,6 @@ html.zen-sky-mode [data-zen-toggle] {
   border-width: 3px !important;
   font-weight: 700;
   letter-spacing: 0.03em;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--sd-color) 25%, transparent);
 }
 
 .san-dai-complete-badge {
@@ -1298,24 +1275,23 @@ html.zen-sky-mode [data-zen-toggle] {
     color-mix(in srgb, var(--celeste-berry) 28%, var(--bg-surface)) 50%,
     color-mix(in srgb, var(--shimeji-sage) 28%, var(--bg-surface)) 100%
   );
-  background-size: 200% 100%;
   border-color: var(--celeste-berry);
   color: var(--text-primary);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--celeste-berry) 32%, transparent);
-  animation: sanDaiBadgeFlow 4.2s ease-in-out infinite;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--celeste-berry) 26%, transparent);
 }
 
 .san-dai-legend-pill {
   border: 1px solid color-mix(in srgb, var(--sd-color) 55%, var(--border-subtle));
   background: color-mix(in srgb, var(--sd-color) 14%, var(--bg-surface));
   color: var(--text-primary);
-  transition: transform 150ms var(--ease-kinetic), box-shadow 150ms var(--ease-kinetic), opacity 180ms ease;
+  transition: transform 150ms var(--ease-kinetic), opacity 180ms ease;
 }
 
 .san-dai-legend-pill[data-focused="true"] {
   border-color: var(--sd-color);
+  outline: 1px solid var(--sd-color);
   background: color-mix(in srgb, var(--sd-color) 26%, var(--bg-surface));
-  box-shadow: 0 0 0 1px var(--sd-color), 0 0 12px color-mix(in srgb, var(--sd-color) 42%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--sd-color) 34%, transparent);
   transform: translateY(-1px);
 }
 
@@ -1346,9 +1322,8 @@ html.zen-sky-mode [data-zen-toggle] {
   .tipsy-sway,
   .music-eq-bar,
   .sun-ray-pulse,
-  .san-dai-mark::after,
-  .san-dai-mark-focus,
-  .san-dai-complete-badge { animation: none !important; }
+  .san-dai-mark:hover::after,
+  .san-dai-mark-focus::after { animation: none !important; }
   .pixel-flake, .shimeji-sky-fish, .glt-biplane { display: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
