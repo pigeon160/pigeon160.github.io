@@ -452,12 +452,12 @@ export interface ThreeTopicsIssueUrlResult {
   storyTruncated: boolean;
 }
 
-const MAX_ISSUE_STORY_CHARS = 4500;
+const MAX_ISSUE_URL_LENGTH = 3800;
 
 /**
  * Build a prefilled GitHub Issue URL matching `.github/ISSUE_TEMPLATE/three-topics.yml`.
- * If the body is longer than MAX_ISSUE_STORY_CHARS, leaves `story` blank and flags `storyTruncated`
- * so the caller can copy the text to the clipboard for pasting.
+ * Measures the encoded URL length against MAX_ISSUE_URL_LENGTH so Chinese stories (9 bytes/char
+ * after UTF-8 percent-encoding) and GitHub's `/login?return_to=...` double-encoding never trigger HTTP 414.
  */
 export function buildThreeTopicsIssueUrl(
   issueBaseUrl: string,
@@ -475,8 +475,8 @@ export function buildThreeTopicsIssueUrl(
     : '2026-01-01';
   const author = (input.author ?? '').trim();
   const trimmedBody = input.body.trim();
-  const storyTruncated = trimmedBody.length > MAX_ISSUE_STORY_CHARS;
 
+  const sep = issueBaseUrl.includes('?') ? '&' : '?';
   const params = new URLSearchParams({
     title: `[三题投稿] ${finalTitle} (${dateStr})`,
     title_text: finalTitle,
@@ -486,13 +486,20 @@ export function buildThreeTopicsIssueUrl(
   if (author) {
     params.set('author', author);
   }
-  if (!storyTruncated) {
-    params.set('story', trimmedBody);
+
+  const baseUrl = `${issueBaseUrl}${sep}${params.toString()}`;
+  params.set('story', trimmedBody);
+  const fullUrl = `${issueBaseUrl}${sep}${params.toString()}`;
+
+  if (fullUrl.length <= MAX_ISSUE_URL_LENGTH) {
+    return {
+      url: fullUrl,
+      storyTruncated: false,
+    };
   }
 
-  const sep = issueBaseUrl.includes('?') ? '&' : '?';
   return {
-    url: `${issueBaseUrl}${sep}${params.toString()}`,
-    storyTruncated,
+    url: baseUrl,
+    storyTruncated: true,
   };
 }

@@ -157,6 +157,7 @@ describe('three-topics engine', () => {
     });
 
     expect(normal.storyTruncated).toBe(false);
+    expect(normal.url.length).toBeLessThanOrEqual(3800);
     const parsed = new URL(normal.url);
     expect(parsed.searchParams.get('template')).toBe('three-topics.yml');
     expect(parsed.searchParams.get('title')).toBe('[三题投稿] 末班车与巧乐兹 (2026-12-27)');
@@ -166,13 +167,15 @@ describe('three-topics engine', () => {
     expect(parsed.searchParams.get('author')).toBe('路人甲');
     expect(parsed.searchParams.get('story')).toBe('我在地铁口抽奖赢了一根巧乐兹。');
 
+    // 900 Chinese chars expand to >8000 bytes after UTF-8 percent-encoding (triggers GitHub HTTP 414)
     const fallback = buildThreeTopicsIssueUrl(base, {
       title: '  ',
       dateStr: '2026-12-27',
       topics: ['地铁', '抽奖', '巧乐兹'],
-      body: '长文'.repeat(2500),
+      body: '字'.repeat(900),
     });
     expect(fallback.storyTruncated).toBe(true);
+    expect(fallback.url.length).toBeLessThanOrEqual(3800);
     const parsedFallback = new URL(fallback.url);
     expect(parsedFallback.searchParams.get('title_text')).toBe('三题故事：地铁・抽奖・巧乐兹');
     expect(parsedFallback.searchParams.get('author')).toBeNull();

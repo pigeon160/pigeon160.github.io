@@ -118,6 +118,12 @@ export default function ThreeTopicsStudio({
   const [saveStamp, setSaveStamp] = useState<string>('');
   const [feedback, setFeedback] = useState<string>('');
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [submitNotice, setSubmitNotice] = useState<{
+    url: string;
+    storyTruncated: boolean;
+    popupBlocked: boolean;
+    copied: boolean | null;
+  } | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
@@ -405,7 +411,7 @@ export default function ThreeTopicsStudio({
     showFeedback(ok ? '已复制 MDX 源码到剪贴板' : '复制失败，请手动选中复制');
   };
 
-  const handleSubmitIssue = async () => {
+  const handleSubmitIssue = () => {
     if (!body.trim()) {
       showFeedback('先写完故事正文再提交投稿吧');
       return;
@@ -421,15 +427,41 @@ export default function ThreeTopicsStudio({
       author,
       body,
     });
+
+    // Open synchronously inside the click gesture so Safari/mobile browsers never block the popup
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    const popupBlocked = popup === null;
+
+    setSubmitNotice({
+      url,
+      storyTruncated,
+      popupBlocked,
+      copied: storyTruncated ? null : false,
+    });
+
     if (storyTruncated) {
-      await copyTextSafe(body.trim());
+      void copyTextSafe(body.trim()).then((ok) => {
+        setSubmitNotice((prev) => (prev && prev.url === url ? { ...prev, copied: ok } : prev));
+        showFeedback(
+          ok
+            ? '正文较长已复制到剪贴板，请在 GitHub 投稿页粘贴正文后 Submit'
+            : '正文较长未写入 URL，请点下方「复制正文」后粘贴到 GitHub 投稿页'
+        );
+      });
+      return;
     }
-    window.open(url, '_blank', 'noopener,noreferrer');
+
     showFeedback(
-      storyTruncated
-        ? '正文较长，已复制到剪贴板；请在打开的 GitHub 投稿页粘贴正文后 Submit'
+      popupBlocked
+        ? '浏览器拦截了新窗口，请点击下方「打开 GitHub 投稿页 ↗」'
         : '已打开 GitHub 投稿页，点击 Submit 即可进入站长审核队列'
     );
+  };
+
+  const handleCopyStoryBody = async () => {
+    const ok = await copyTextSafe(body.trim());
+    setSubmitNotice((prev) => (prev ? { ...prev, copied: ok } : prev));
+    showFeedback(ok ? '已复制故事正文，可直接粘贴到 GitHub 投稿页' : '复制失败，请手动全选正文复制');
   };
 
   const handleSaveDraft = () => {
@@ -494,6 +526,7 @@ export default function ThreeTopicsStudio({
     setDraftTopicsOverride(null);
     setDateStr(todayDate);
     setFocusedTopicIndex(null);
+    setSubmitNotice(null);
     setViewMode('write');
     showFeedback('已清空当前稿纸');
   };
@@ -863,6 +896,55 @@ export default function ThreeTopicsStudio({
             </span>
           )}
         </div>
+
+        {/* Submission fallback / long-story helper banner */}
+        {submitNotice && (submitNotice.storyTruncated || submitNotice.popupBlocked) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-3 text-xs sm:px-5">
+            <div className="min-w-0 flex-1 leading-relaxed text-[var(--text-secondary)]">
+              {submitNotice.popupBlocked && (
+                <div className="font-medium text-[var(--text-primary)]">
+                  浏览器拦截了新标签页，请点击右侧直达链接打开投稿页。
+                </div>
+              )}
+              {submitNotice.storyTruncated && (
+                <div>
+                  {submitNotice.copied === true
+                    ? '正文较长，为避免 GitHub 414 报错已自动省略 URL 中的正文并复制到剪贴板，请在投稿页「故事正文」框内粘贴后提交。'
+                    : submitNotice.copied === false
+                      ? '正文较长，为避免 GitHub 414 报错已省略 URL 中的正文，自动复制未成功，请点击「复制正文」后粘贴到投稿页。'
+                      : '正文较长，为避免 GitHub 414 报错已省略 URL 中的正文，正在尝试复制到剪贴板…'}
+                </div>
+              )}
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {submitNotice.storyTruncated && (
+                <button
+                  type="button"
+                  onClick={handleCopyStoryBody}
+                  className="kinetic-btn touch-manipulation cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-medium text-[var(--text-primary)] hover:border-[var(--border-hover)]"
+                >
+                  复制正文
+                </button>
+              )}
+              <a
+                href={submitNotice.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="kinetic-btn rounded-md bg-[var(--accent)] px-3 py-1.5 font-medium text-[var(--bg-canvas)] hover:opacity-90"
+              >
+                打开 GitHub 投稿页 ↗
+              </a>
+              <button
+                type="button"
+                onClick={() => setSubmitNotice(null)}
+                aria-label="关闭提示"
+                className="cursor-pointer rounded px-1.5 py-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 3. Local Drafts Notebook */}
