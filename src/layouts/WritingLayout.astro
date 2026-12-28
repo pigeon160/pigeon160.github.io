@@ -16,6 +16,7 @@ interface Props {
   kind: string;
   series?: string;
   order?: number;
+  author?: string;
   topics?: string[];
   prevEntry?: LinkedEntry;
   nextEntry?: LinkedEntry;
@@ -29,11 +30,14 @@ const {
   kind,
   series,
   order,
+  author,
   topics,
   prevEntry,
   nextEntry,
   relatedLore = [],
 } = Astro.props;
+
+const isThreeTopics = Boolean(topics && topics.length === 3);
 
 const formatDate = (d: Date) => d.toISOString().slice(0, 10);
 ---
@@ -74,11 +78,21 @@ const formatDate = (d: Date) => d.toISOString().slice(0, 10);
       <h1 class="font-serif text-3xl font-semibold leading-snug tracking-[0.02em] text-[var(--text-primary)] sm:text-4xl">
         {title}
       </h1>
-      <p class="mx-auto mt-4 max-w-[38rem] text-sm leading-relaxed text-[var(--text-muted)]">
-        {description}
-      </p>
-      {topics && topics.length === 3 && (
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+      {author && (
+        <div class="mt-4 flex items-center justify-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-3.5 py-1 font-serif text-sm font-semibold tracking-wide text-[var(--accent)]">
+            <span aria-hidden="true" class="text-xs">✦</span>
+            <span>文 / {author}</span>
+          </span>
+        </div>
+      )}
+      {!isThreeTopics && (
+        <p class="mx-auto mt-4 max-w-[38rem] text-sm leading-relaxed text-[var(--text-muted)]">
+          {description}
+        </p>
+      )}
+      {isThreeTopics && topics && (
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
           <span class="font-mono text-[11px] text-[var(--text-muted)]">今日三题</span>
           {topics.map((topic) => (
             <span class="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-serif text-xs text-[var(--text-primary)]">

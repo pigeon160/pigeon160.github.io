@@ -85,7 +85,18 @@ const archiveEntries = (
               href={`/writing/${item.id}`}
               class="surface-card surface-card-interactive group block p-5 sm:p-6"
             >
-              <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <h3 class="font-serif text-lg font-semibold tracking-[0.02em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
+                  {item.data.title}
+                </h3>
+                {item.data.author && (
+                  <span class="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-serif text-xs font-semibold text-[var(--accent)]">
+                    <span aria-hidden="true" class="text-[10px]">✦</span>
+                    <span>文 / {item.data.author}</span>
+                  </span>
+                )}
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                 <span class="font-mono tabular-nums">
                   {item.data.pubDate.toISOString().slice(0, 10)}
                 </span>
@@ -99,12 +110,6 @@ const archiveEntries = (
                   </div>
                 )}
               </div>
-              <h3 class="mt-2.5 font-serif text-lg font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                {item.data.title}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {item.data.description}
-              </p>
             </a>
           ))}
         </div>

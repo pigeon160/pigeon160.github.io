@@ -138,10 +138,12 @@ describe('three-topics engine', () => {
       description: '手动简介',
       dateStr: '2026-12-27',
       topics: ['风铃', '初雪', '秘密'],
+      author: 'pigeon',
       body: '正文内容。',
       draft: true,
     });
-    expect(fallbackMdx).toContain('title: "三题故事：风铃・初雪・秘密"');
+    expect(fallbackMdx).toContain('title: "风铃・初雪・秘密"');
+    expect(fallbackMdx).toContain('author: "pigeon"');
     expect(fallbackMdx).toContain('description: "手动简介"');
     expect(fallbackMdx).toContain('draft: true');
   });
@@ -177,7 +179,7 @@ describe('three-topics engine', () => {
     expect(fallback.storyTruncated).toBe(true);
     expect(fallback.url.length).toBeLessThanOrEqual(3800);
     const parsedFallback = new URL(fallback.url);
-    expect(parsedFallback.searchParams.get('title_text')).toBe('三题故事：地铁・抽奖・巧乐兹');
+    expect(parsedFallback.searchParams.get('title_text')).toBe('地铁・抽奖・巧乐兹');
     expect(parsedFallback.searchParams.get('author')).toBeNull();
     expect(parsedFallback.searchParams.get('story')).toBeNull();
   });

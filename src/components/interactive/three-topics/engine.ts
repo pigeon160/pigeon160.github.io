@@ -33,6 +33,7 @@ export interface MdxExportInput {
   description: string;
   dateStr: string;
   topics: readonly [string, string, string];
+  author?: string;
   body: string;
   series?: string;
   draft?: boolean;
@@ -401,7 +402,7 @@ export function buildMdxExport(input: MdxExportInput): string {
     input.topics[2].trim(),
   ];
 
-  const fallbackTitle = `三题故事：${normalizedTopics.filter(Boolean).join('・') || '未命名'}`;
+  const fallbackTitle = normalizedTopics.filter(Boolean).join('・') || '未命名';
   const title = input.title.trim() || fallbackTitle;
 
   const trimmedBody = normalizeStoryParagraphs(input.body);
@@ -418,6 +419,7 @@ export function buildMdxExport(input: MdxExportInput): string {
     ? input.dateStr.trim()
     : '2026-01-01';
   const series = (input.series ?? '每日三题').trim() || '每日三题';
+  const author = (input.author ?? '').trim();
   const draft = Boolean(input.draft);
 
   const lines = [
@@ -427,6 +429,7 @@ export function buildMdxExport(input: MdxExportInput): string {
     `pubDate: ${pubDate}`,
     'kind: "fiction"',
     `series: "${escapeYamlDoubleQuoted(series)}"`,
+    ...(author ? [`author: "${escapeYamlDoubleQuoted(author)}"`] : []),
     'topics:',
     ...normalizedTopics.map((topic) => `  - "${escapeYamlDoubleQuoted(topic)}"`),
     `draft: ${draft ? 'true' : 'false'}`,
@@ -468,7 +471,7 @@ export function buildThreeTopicsIssueUrl(
     input.topics[1].trim(),
     input.topics[2].trim(),
   ];
-  const fallbackTitle = `三题故事：${normalizedTopics.filter(Boolean).join('・') || '未命名'}`;
+  const fallbackTitle = normalizedTopics.filter(Boolean).join('・') || '未命名';
   const finalTitle = input.title.trim() || fallbackTitle;
   const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(input.dateStr.trim())
     ? input.dateStr.trim()

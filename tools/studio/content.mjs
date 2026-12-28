@@ -229,6 +229,7 @@ export function serializeMarkdown(collection, meta = {}, body = '') {
     if (relatedLore.length > 0) {
       lines.push(`relatedLore: ${JSON.stringify(relatedLore)}`);
     }
+    if (meta.author) pushStr(lines, 'author', meta.author);
     if (topics.length === 3) {
       lines.push(`topics: ${JSON.stringify(topics)}`);
     }
@@ -660,8 +661,8 @@ export function parseThreeTopicsIssue(issue) {
     .slice(0, 3);
 
   const fallbackTitle = topics.length
-    ? `三题故事：${topics.join('・')}`
-    : strippedIssueTitle || '未命名三题故事';
+    ? topics.join('・')
+    : strippedIssueTitle || '未命名';
   const title =
     pickSection(sections, ['故事标题', '标题', 'Title']).trim() ||
     strippedIssueTitle ||

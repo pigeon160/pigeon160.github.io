@@ -401,6 +401,7 @@ export default function ThreeTopicsStudio({
       description: '',
       dateStr,
       topics,
+      author,
       body,
       series: '每日三题',
       draft: false,
@@ -473,7 +474,7 @@ export default function ThreeTopicsStudio({
     const id = activeDraftId ?? `draft-${Date.now()}`;
     const entry: SavedDraft = {
       id,
-      title: title.trim() || `三题故事：${topics.filter((t) => t.trim()).join('・') || '未命名'}`,
+      title: title.trim() || topics.filter((t) => t.trim()).join('・') || '未命名',
       author: author.trim() || undefined,
       dateStr,
       topics: [topics[0], topics[1], topics[2]],
@@ -548,6 +549,7 @@ export default function ThreeTopicsStudio({
       description: draft.description ?? '',
       dateStr: draft.dateStr,
       topics: draft.topics,
+      author: draft.author,
       body: draft.body,
       series: '每日三题',
       draft: false,

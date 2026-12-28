@@ -818,10 +818,6 @@ const server = http.createServer(async (req, res) => {
       if (topics.length !== 3) throw new Error('当日三题必须正好包含 3 个词。');
       if (!storyBody) throw new Error('故事正文不能为空。');
 
-      if (penName && !storyBody.includes(`文 / ${penName}`) && !storyBody.endsWith(penName)) {
-        storyBody = `${storyBody}\n\n---\n\n*文 / ${penName}*`;
-      }
-
       const firstParagraph =
         storyBody
           .split(/\r?\n+/)
@@ -841,6 +837,7 @@ const server = http.createServer(async (req, res) => {
           pubDate,
           kind: 'fiction',
           series: '每日三题',
+          ...(penName ? { author: penName } : {}),
           topics,
           draft: false,
         },
