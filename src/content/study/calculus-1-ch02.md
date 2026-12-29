@@ -56,7 +56,7 @@ draft: false
 | $y=\arccos x$ | $x=\cos y$ | $(0,\pi)$ | $-\sin y < 0$ | $-\dfrac{1}{\sqrt{1-x^2}}$ | $(-1,1)$ |
 | $y=\arctan x$ | $x=\tan y$ | $\left(-\frac{\pi}{2},\frac{\pi}{2}\right)$ | $\sec^2 y = 1+\tan^2 y$ | $\dfrac{1}{1+x^2}$ | $(-\infty,+\infty)$ |
 
-    * **符号与区间匹配细节**：以 $y = \arcsin x$ 为例，因 $y \in (-\frac{\pi}{2}, \frac{\pi}{2})$，故 $\cos y > 0$，开方取正号得 $\sqrt{1-x^2}$；且端点 $x = \pm 1$ 处 $\cos y = 0$ 导数不存在，所以对应开区间为 $(-1, 1)$。同理 $y = \arccos x$ 在 $(0, \pi)$ 内 $-\sin y < 0$，故导数带负号。
+  * **符号与区间匹配细节**：以 $y = \arcsin x$ 为例，因 $y \in (-\frac{\pi}{2}, \frac{\pi}{2})$，故 $\cos y > 0$，开方取正号得 $\sqrt{1-x^2}$；且端点 $x = \pm 1$ 处 $\cos y = 0$ 导数不存在，所以对应开区间为 $(-1, 1)$。同理 $y = \arccos x$ 在 $(0, \pi)$ 内 $-\sin y < 0$，故导数带负号。
   * **2. 考场两大高频题型与三大避坑点**：
     * **题型一（求反函数在某点 $y_0$ 处的导数值，课本 §2.2 例 9）**：已知 $y = f(x) = \frac{1}{4}x^3 + x - 1$，求 $(f^{-1})'(3)$。
       1. **反求对应点 $x_0$**：令 $\frac{1}{4}x_0^3 + x_0 - 1 = 3$，观察得 $x_0 = 2$（因 $f'(x) = \frac{3}{4}x^2 + 1 > 0$ 严格单增，解唯一）；
@@ -209,8 +209,8 @@ draft: false
 
 | 名称 | 公式 | 考场防错记忆锚点 |
 | :--- | :--- | :--- |
-| **直角坐标曲率** | $K = \dfrac{|y''|}{(1+y'^2)^{\frac{3}{2}}}$ | $\mathrm{d}\alpha$ 贡献分母 $1$ 次方，$\mathrm{d}s$ 贡献 $\frac{1}{2}$ 次方 |
-| **参数方程曲率** | $K = \dfrac{|x'y'' - x''y'|}{(x'^2+y'^2)^{\frac{3}{2}}}$ | 联动《线代》外积：$\dfrac{\|\mathbf{v} \times \mathbf{a}\|}{\|\mathbf{v}\|^3}$ |
+| **直角坐标曲率** | $K = \dfrac{\lvert y''\rvert}{(1+y'^2)^{\frac{3}{2}}}$ | $\mathrm{d}\alpha$ 贡献分母 $1$ 次方，$\mathrm{d}s$ 贡献 $\frac{1}{2}$ 次方 |
+| **参数方程曲率** | $K = \dfrac{\lvert x'y'' - x''y'\rvert}{(x'^2+y'^2)^{\frac{3}{2}}}$ | 联动《线代》外积：$\dfrac{\lVert\mathbf{v} \times \mathbf{a}\rVert}{\lVert\mathbf{v}\rVert^3}$ |
 | **曲率半径** | $R = \dfrac{1}{K}$ | 圆越大越不弯，互为倒数 |
 | **曲率中心** | $\beta = y + \dfrac{1+y'^2}{y''}$，$\alpha = x - y'(\beta - y)$ | 用 $y=\frac{1}{2}x^2$ 在 $(1,\frac{1}{2})$ 验符号：圆心在左上方（$\alpha$ 减、$\beta$ 加） |
 
