@@ -30,6 +30,11 @@ interface Props {
   headingRawMap?: Record<string, string>;
   allNotes: SidebarItem[];
   currentId: string;
+  backHref?: string;
+  backLabel?: string;
+  sidebarTitle?: string;
+  baseHref?: string;
+  sectionLabel?: string;
 }
 
 const {
@@ -47,13 +52,18 @@ const {
   headingRawMap,
   allNotes,
   currentId,
+  backHref = '/notes',
+  backLabel = '返回笔记列表',
+  sidebarTitle = '技术笔记目录',
+  baseHref = '/notes',
+  sectionLabel = 'Notes',
 } = Astro.props;
 
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const formatDate = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title={`${title} · Notes · ${SITE.name}`} description={description} math={math}>
+<BaseLayout title={`${title} · ${sectionLabel} · ${SITE.name}`} description={description} math={math}>
   <!-- Top Reading Progress Bar -->
   <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
 
@@ -62,23 +72,23 @@ const formatDate = (d: Date) => d.toISOString().slice(0, 10);
     <aside class="mb-6 lg:mb-0">
       <div class="lg:sticky lg:top-20 space-y-4">
         <a
-          href="/notes"
+          href={backHref}
           class="pixel-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--accent)]"
         >
           <span>←</span>
-          <span>返回笔记列表</span>
+          <span>{backLabel}</span>
         </a>
 
         <div class="rounded-[8px] border-[1.5px] border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-pixel-sm)]">
           <div class="mb-2.5 flex items-center justify-between px-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            <span>技术笔记目录</span>
+            <span>{sidebarTitle}</span>
             <span class="tabular-nums">{allNotes.length}</span>
           </div>
           <ul class="space-y-1 text-sm max-h-56 overflow-y-auto pr-0.5 lg:max-h-[calc(100vh-12rem)]">
             {allNotes.map((note) => (
               <li>
                 <a
-                  href={`/notes/${note.id}`}
+                  href={`${baseHref}/${note.id}`}
                   class:list={[
                     'kinetic-btn block rounded-[5px] border px-2.5 py-2',
                     note.id === currentId
@@ -163,7 +173,7 @@ const formatDate = (d: Date) => d.toISOString().slice(0, 10);
         >
           {prevNote ? (
             <a
-              href={`/notes/${prevNote.id}`}
+              href={`${baseHref}/${prevNote.id}`}
               class="surface-card surface-card-interactive group flex flex-col justify-between p-4"
             >
               <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
@@ -179,7 +189,7 @@ const formatDate = (d: Date) => d.toISOString().slice(0, 10);
 
           {nextNote && (
             <a
-              href={`/notes/${nextNote.id}`}
+              href={`${baseHref}/${nextNote.id}`}
               class="surface-card surface-card-interactive group flex flex-col justify-between p-4 sm:text-right"
             >
               <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-muted)]">

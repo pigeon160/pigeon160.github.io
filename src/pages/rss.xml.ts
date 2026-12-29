@@ -14,8 +14,9 @@ function escapeXml(value: string): string {
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : SITE.url;
 
-  const [notes, writing] = await Promise.all([
+  const [notes, study, writing] = await Promise.all([
     getCollection('notes', ({ data }) => !data.draft),
+    getCollection('study', ({ data }) => !data.draft),
     getCollection('writing', ({ data }) => !data.draft),
   ]);
 
@@ -26,6 +27,13 @@ export const GET: APIRoute = async ({ site }) => {
       pubDate: entry.data.pubDate,
       link: `${origin}/notes/${entry.id}`,
       category: `notes / ${entry.data.category}`,
+    })),
+    ...study.map((entry) => ({
+      title: `${entry.data.course} · ${entry.data.title}`,
+      description: entry.data.description,
+      pubDate: entry.data.pubDate,
+      link: `${origin}/study/${entry.id}`,
+      category: `study / ${entry.data.course}`,
     })),
     ...writing.map((entry) => ({
       title: entry.data.title,

@@ -23,8 +23,9 @@ interface SitemapEntry {
 export const GET: APIRoute = async ({ site }) => {
   const origin = site ? site.toString().replace(/\/$/, '') : SITE.url;
 
-  const [notes, writing, projects, labs] = await Promise.all([
+  const [notes, study, writing, projects, labs] = await Promise.all([
     getCollection('notes', ({ data }) => !data.draft),
+    getCollection('study', ({ data }) => !data.draft),
     getCollection('writing', ({ data }) => !data.draft),
     getCollection('projects', ({ data }) => !data.draft),
     getCollection('lab', ({ data }) => !data.draft),
@@ -33,6 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
   const staticRoutes: SitemapEntry[] = [
     { loc: `${origin}/` },
     { loc: `${origin}/notes` },
+    { loc: `${origin}/study` },
     { loc: `${origin}/writing` },
     { loc: `${origin}/writing/three-topics` },
     { loc: `${origin}/garden` },
@@ -45,6 +47,10 @@ export const GET: APIRoute = async ({ site }) => {
   const dynamicRoutes: SitemapEntry[] = [
     ...notes.map((entry) => ({
       loc: `${origin}/notes/${entry.id}`,
+      lastmod: formatLastmod(entry.data.updatedDate ?? entry.data.pubDate),
+    })),
+    ...study.map((entry) => ({
+      loc: `${origin}/study/${entry.id}`,
       lastmod: formatLastmod(entry.data.updatedDate ?? entry.data.pubDate),
     })),
     ...writing.map((entry) => ({

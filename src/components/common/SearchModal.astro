@@ -70,6 +70,7 @@
   (function () {
     const QUICK_LINKS = [
       { url: '/notes', badge: 'NOTES', title: '技术笔记', excerpt: '算法推导、KaTeX 公式与代码实现' },
+      { url: '/study', badge: 'STUDY', title: '学习笔记', excerpt: '按课程与章节组织的系统化学习笔记' },
       { url: '/lab/mobius-tactics', badge: 'LAB', title: 'Mobius Tactics · 莫反推柿子', excerpt: '28 道 OI 数论推柿子交互推演与 C++20 蓝图' },
       { url: '/lab/lights-out', badge: 'LAB', title: 'Lights Out 熄灯矩阵', excerpt: '进入全视口交互解谜实验室' },
       { url: '/writing', badge: 'WRITING', title: '写作与设定', excerpt: '小说连载、随笔与世界观卷宗' },
@@ -83,6 +84,7 @@
 
     function detectBadge(url) {
       if (url.startsWith('/notes')) return { label: 'NOTES', cls: 'text-[var(--accent)] bg-[var(--accent-soft)]' };
+      if (url.startsWith('/study')) return { label: 'STUDY', cls: 'text-[var(--shimeji-sage)] bg-[var(--success-soft)]' };
       if (url.startsWith('/writing')) return { label: 'WRITING', cls: 'text-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)]' };
       if (url.startsWith('/lab')) return { label: 'LAB', cls: 'text-[var(--signal)] bg-[var(--signal-soft)]' };
       if (url.startsWith('/projects')) return { label: 'PROJECTS', cls: 'text-[var(--success)] bg-[var(--success-soft)]' };

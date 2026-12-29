@@ -86,6 +86,22 @@ const lab = defineCollection({
   }),
 });
 
+const study = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/study' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    course: z.string(),
+    term: z.string().optional(),
+    chapter: z.number().optional(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date().optional(),
+    tags: z.array(z.string()).default([]),
+    math: z.boolean().optional().default(true),
+    draft: z.boolean().optional().default(false),
+  }),
+});
+
 const friends = defineCollection({
   loader: file('./src/content/friends.json'),
   schema: z.object({
@@ -101,6 +117,7 @@ const friends = defineCollection({
 
 export const collections = {
   notes,
+  study,
   writing,
   garden,
   media,
