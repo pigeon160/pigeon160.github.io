@@ -987,12 +987,12 @@ html.zen-sky-mode [data-zen-toggle] {
 .heading-anchor-btn:hover { color: var(--accent); border-color: var(--border-subtle); background-color: var(--bg-surface); }
 .heading-anchor-btn.copied { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); background-color: var(--success-soft); }
 
-.prose-tech p { margin-top: 0.95rem; margin-bottom: 0.95rem; color: var(--text-secondary); }
+.prose-tech p { margin-top: 0.95rem; margin-bottom: 0.95rem; line-height: 1.9; color: var(--text-secondary); }
 .prose-tech strong { color: var(--text-primary); font-weight: 600; }
 .prose-tech ul, .prose-tech ol { margin: 0.95rem 0; padding-left: 1.45rem; color: var(--text-secondary); }
 .prose-tech ul { list-style-type: disc; }
 .prose-tech ol { list-style-type: decimal; }
-.prose-tech li { margin: 0.4rem 0; }
+.prose-tech li { margin: 0.55rem 0; line-height: 1.9; }
 
 .prose-tech blockquote {
   margin: 1.4rem 0;
@@ -1053,39 +1053,49 @@ html.zen-sky-mode [data-zen-toggle] {
 }
 
 .prose-tech thead { background-color: var(--bg-surface-elevated); }
-.prose-tech th, .prose-tech td { padding: 0.65rem 0.9rem; text-align: left; border-bottom: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; }
+.prose-tech th, .prose-tech td { padding: 0.8rem 1rem; line-height: 1.75; text-align: left; border-bottom: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; }
 .prose-tech th { white-space: nowrap; }
 .prose-tech tbody tr:last-child td { border-bottom: none; }
 .prose-tech tbody tr:nth-child(even) { background-color: var(--bg-subtle); }
 
 .prose-tech .katex {
-  font-size: 1.04em;
+  font-size: 1.14em;
+  padding: 0 0.06em;
   color: var(--text-primary);
 }
 
 .prose-tech h2 .katex,
 .prose-tech h3 .katex {
   font-weight: 400;
-  font-size: 0.96em;
+  font-size: 1.04em;
+}
+
+.prose-tech table .katex {
+  font-size: 1.16em;
 }
 
 .prose-tech .katex-display {
-  margin: 1.4rem 0;
-  padding: 1.15rem 1.35rem;
+  margin: 1.1rem 0;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
   overflow-y: hidden;
   text-align: center;
   border-radius: 0;
-  border: 1.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
   background-color: var(--bg-surface);
-  box-shadow: var(--shadow-pixel-sm);
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
+.prose-tech li .katex-display {
+  margin: 0.7rem 0;
+}
+
 .prose-tech .katex-display > .katex {
   display: inline-block;
-  padding: 0.25rem 0;
+  padding: 0.2rem 0.1rem;
+  font-size: 1.18em;
   white-space: nowrap;
 }
 

@@ -19,20 +19,39 @@ draft: false
 ### 1.1 极限的概念与基本性质（⭐⭐）
 
 * **核心结论/公式**：
-  * 充要条件：$\lim_{x \to x_0} f(x) = A \iff \lim_{x \to x_0^-} f(x) = \lim_{x \to x_0^+} f(x) = A$。
+  * **充要条件**：
+
+    $$
+    \lim_{x \to x_0} f(x) = A \iff \lim_{x \to x_0^-} f(x) = \lim_{x \to x_0^+} f(x) = A
+    $$
+
   * **保号性**：若 $\lim_{x \to x_0} f(x) = A > 0$，则存在 $x_0$ 的某去心邻域，使 $f(x) > 0$；反之若 $f(x) \ge 0$ 且极限存在，则 $A \ge 0$（注意严格不等号取极限后要加等号）。
-  * **无穷小与有界量**：$\lim \alpha(x) = 0$ 且 $|f(x)| \le M \implies \lim \alpha(x)f(x) = 0$（如 $\lim_{x \to 0} x \sin \frac{1}{x} = 0$）。
+  * **无穷小与有界量**：若 $\lim \alpha(x) = 0$ 且 $|f(x)| \le M$，则
+
+    $$
+    \lim \alpha(x)f(x) = 0 \qquad \left(\text{如 } \lim_{x \to 0} x \sin \frac{1}{x} = 0\right)
+    $$
+
 * **真题考法与解题套路**：分段函数分段点、含 $|x|$、$\arctan \frac{1}{x}$、$\mathrm{e}^{\frac{1}{x}}$、$[x]$ 的极限 $\to$ 必须分左右极限求。
 * **避坑/易错点**：$x \to \infty$ 时需区分 $x \to +\infty$ 与 $x \to -\infty$（如 $\mathrm{e}^x, \arctan x$）；极限四则运算要求拆分的每一项极限都存在。
 
 ### 1.2 极限存在准则与两个重要极限（⭐⭐⭐）
 
 * **核心结论/公式**：
-  * **夹逼准则**：$g(x) \le f(x) \le h(x)$ 且 $\lim g(x) = \lim h(x) = A \implies \lim f(x) = A$。
+  * **夹逼准则**：若 $g(x) \le f(x) \le h(x)$ 且 $\lim g(x) = \lim h(x) = A$，则 $\lim f(x) = A$。
   * **单调有界准则**：单调递增有上界（或单调递减有下界）的数列必有极限。
-  * **重要极限 I**：$\lim_{x \to 0} \frac{\sin x}{x} = 1$。
-  * **重要极限 II**：$\lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x = \mathrm{e}$；$\lim_{x \to 0} (1+x)^{\frac{1}{x}} = \mathrm{e}$；二级结论：$\lim \left(1 + \frac{k}{x}\right)^x = \mathrm{e}^k$。
-  * $1^\infty$ **型速算公式**：若 $\lim \alpha(x) = 0, \lim \beta(x) = \infty$，则 $\lim [1+\alpha(x)]^{\beta(x)} = \mathrm{e}^{\lim \alpha(x)\beta(x)}$。
+  * **两个重要极限**：
+
+    $$
+    \lim_{x \to 0} \frac{\sin x}{x} = 1, \qquad \lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x = \mathrm{e}, \qquad \lim_{x \to 0} (1 + x)^{\frac{1}{x}} = \mathrm{e}
+    $$
+
+  * **二级结论与 $1^\infty$ 型速算公式**（若 $\lim \alpha(x) = 0,\ \lim \beta(x) = \infty$）：
+
+    $$
+    \lim_{x \to \infty} \left(1 + \frac{k}{x}\right)^x = \mathrm{e}^k, \qquad \lim [1 + \alpha(x)]^{\beta(x)} = \mathrm{e}^{\lim \alpha(x)\beta(x)}
+    $$
+
 * **真题考法与解题套路**：
   1. $n$ 项和极限（如 $\sum \frac{1}{\sqrt{n^2+k}}$）或 $\sqrt[n]{a_1^n + \dots + a_k^n}$ $\to$ 夹逼准则（放缩分母或提最大项）。
   2. 递推数列 $x_{n+1} = f(x_n)$ 求极限 $\to$ ①数学归纳法证有界；②作差/作商或用 $f(x)$ 单调性证单调；③令 $\lim x_n = A$ 代入递推式解方程。
@@ -41,18 +60,31 @@ draft: false
 ### 1.3 无穷小的比较与等价代换（⭐⭐⭐）
 
 * **核心结论/公式**：
-  * 设 $\lim \frac{\alpha}{\beta} = l$：$l=0 \Rightarrow \alpha = o(\beta)$（高阶）；$l=C\neq 0 \Rightarrow$ 同阶；$l=1 \Rightarrow \alpha \sim \beta$（等价）。
+  * 设 $\lim \frac{\alpha}{\beta} = l$：$l = 0 \Rightarrow \alpha = o(\beta)$（高阶）；$l = C \neq 0 \Rightarrow$ 同阶；$l = 1 \Rightarrow \alpha \sim \beta$（等价）。
   * **高频等价无穷小**（当 $x \to 0$ 时）：
-    * $\sin x \sim \tan x \sim \arcsin x \sim \arctan x \sim \ln(1+x) \sim \mathrm{e}^x - 1 \sim \sinh x \sim x$
-    * $a^x - 1 \sim x \ln a$；$(1+x)^\alpha - 1 \sim \alpha x$；$1 - \cos x \sim \cosh x - 1 \sim \frac{1}{2}x^2$
-  * **二级速记**：$x - \sin x \sim \frac{1}{6}x^3$；$\tan x - x \sim \frac{1}{3}x^3$；$\tan x - \sin x \sim \frac{1}{2}x^3$；$x - \ln(1+x) \sim \frac{1}{2}x^2$；$\sinh x - x \sim \frac{1}{6}x^3$。
+
+    $$
+    \begin{aligned} &\sin x \sim \tan x \sim \arcsin x \sim \arctan x \sim \ln(1 + x) \sim \mathrm{e}^x - 1 \sim \sinh x \sim x \\ &a^x - 1 \sim x \ln a, \qquad (1 + x)^\alpha - 1 \sim \alpha x, \qquad 1 - \cos x \sim \cosh x - 1 \sim \frac{1}{2}x^2 \end{aligned}
+    $$
+
+  * **二级速记**（$x \to 0$）：
+
+    $$
+    \begin{aligned} &x - \sin x \sim \frac{1}{6}x^3, \qquad \tan x - x \sim \frac{1}{3}x^3, \qquad \tan x - \sin x \sim \frac{1}{2}x^3 \\ &x - \ln(1 + x) \sim \frac{1}{2}x^2, \qquad \sinh x - x \sim \frac{1}{6}x^3 \end{aligned}
+    $$
+
 * **适用条件**：等价无穷小代换**只能在乘除因子中直接代换**。
 * **避坑/易错点**：加减法中严禁盲目等价代换（若代换后分子/分母抵消为 $0$ 则必错，此时改用泰勒展开或洛必达法则）。
 
 ### 1.4 连续性与间断点分类（⭐⭐⭐）
 
 * **核心结论/公式**：
-  * 连续定义：$\lim_{x \to x_0} f(x) = f(x_0) \iff f(x_0^-) = f(x_0^+) = f(x_0)$。
+  * **连续定义**：
+
+    $$
+    \lim_{x \to x_0} f(x) = f(x_0) \iff f(x_0^-) = f(x_0^+) = f(x_0)
+    $$
+
   * **间断点分类表**：
 
 | 大类 | 类型 | 判定条件 |
@@ -66,11 +98,33 @@ draft: false
 
 * **🔥【重点难点/易错精讲】间断点分类避坑铁律 & 复合型真题示范**：
   * **头号避坑铁律**：看到分母为 $0$ **绝不能**直接判无穷间断点，必须先算极限！
-    * 若分子恰好能与分母抵消成有限极限（如 $\lim_{x \to 0} \dfrac{\sin x}{x} = 1$、课本 §1.6 例 12 中 $\dfrac{x}{\sin x}$ 在 $x = 0$ 处极限为 $1$），则是**可去间断点**。
-    * 含指数分式 $\dfrac{\mathrm{e}^{\frac{1}{x-a}} - 1}{\mathrm{e}^{\frac{1}{x-a}} + 1}$ 在 $x \to a^+$ 时分子分母同除 $\mathrm{e}^{\frac{1}{x-a}}$ 趋于 $1$，在 $x \to a^-$ 时 $\mathrm{e}^{\frac{1}{x-a}} \to 0$ 趋于 $-1$，属于典型的**跳跃间断点**。
-  * **典型例题示范**（判断 $f(x) = \dfrac{\mathrm{e}^{\frac{1}{x-1}} - 1}{\mathrm{e}^{\frac{1}{x-1}} + 1} \cdot \dfrac{\sin x}{x}$ 在 $x = 0$ 与 $x = 1$ 处的间断点类型）：
-    1. **$x = 0$ 处**：$\lim_{x \to 0} \dfrac{\sin x}{x} = 1$，$\lim_{x \to 0} \dfrac{\mathrm{e}^{\frac{1}{x-1}} - 1}{\mathrm{e}^{\frac{1}{x-1}} + 1} = \dfrac{\mathrm{e}^{-1} - 1}{\mathrm{e}^{-1} + 1} = \dfrac{1 - \mathrm{e}}{1 + \mathrm{e}}$；两者极限均有限，乘积极限为 $\dfrac{1 - \mathrm{e}}{1 + \mathrm{e}}$ $\implies$ **可去间断点**（切忌惯性判成无穷间断点）。
-    2. **$x = 1$ 处**：右极限 $f(1^+) = 1 \cdot \sin 1 = \sin 1$，左极限 $f(1^-) = (-1) \cdot \sin 1 = -\sin 1$；左右极限均存在但不相等 $\implies$ **跳跃间断点**。
+  * 若分子恰好能与分母抵消成有限极限（如 $\lim_{x \to 0} \frac{\sin x}{x} = 1$、课本 §1.6 例 12 中 $\frac{x}{\sin x}$ 在 $x = 0$ 处极限为 $1$），则是**可去间断点**。
+  * 含指数分式在 $x \to a^+$ 时分子分母同除 $\mathrm{e}^{\frac{1}{x-a}}$ 趋于 $1$，在 $x \to a^-$ 时 $\mathrm{e}^{\frac{1}{x-a}} \to 0$ 趋于 $-1$，属于典型的**跳跃间断点**：
+
+    $$
+    \frac{\mathrm{e}^{\frac{1}{x-a}} - 1}{\mathrm{e}^{\frac{1}{x-a}} + 1} \;\xrightarrow{x \to a^+}\; 1, \qquad \frac{\mathrm{e}^{\frac{1}{x-a}} - 1}{\mathrm{e}^{\frac{1}{x-a}} + 1} \;\xrightarrow{x \to a^-}\; -1
+    $$
+
+  * **典型例题示范**：判断下面函数在 $x = 0$ 与 $x = 1$ 处的间断点类型：
+
+    $$
+    f(x) = \frac{\mathrm{e}^{\frac{1}{x-1}} - 1}{\mathrm{e}^{\frac{1}{x-1}} + 1} \cdot \frac{\sin x}{x}
+    $$
+
+    1. **$x = 0$ 处**：
+
+       $$
+       \lim_{x \to 0} \frac{\sin x}{x} = 1, \qquad \lim_{x \to 0} \frac{\mathrm{e}^{\frac{1}{x-1}} - 1}{\mathrm{e}^{\frac{1}{x-1}} + 1} = \frac{\mathrm{e}^{-1} - 1}{\mathrm{e}^{-1} + 1} = \frac{1 - \mathrm{e}}{1 + \mathrm{e}}
+       $$
+
+       两者极限均有限，乘积极限为 $\frac{1 - \mathrm{e}}{1 + \mathrm{e}}$ $\implies$ **可去间断点**（切忌惯性判成无穷间断点）。
+    2. **$x = 1$ 处**：
+
+       $$
+       f(1^+) = 1 \cdot \sin 1 = \sin 1, \qquad f(1^-) = (-1) \cdot \sin 1 = -\sin 1
+       $$
+
+       左右极限均存在但不相等 $\implies$ **跳跃间断点**。
 
 ### 1.5 闭区间上连续函数的性质（⭐⭐⭐）
 
