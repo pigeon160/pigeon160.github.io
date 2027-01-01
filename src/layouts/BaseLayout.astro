@@ -374,8 +374,8 @@ const emailAddr = SITE.social.email.trim();
           let height = 0;
           const isHome = isHomeRoute();
           const isNarrow = window.innerWidth < 768;
-          const count = isHome ? (isNarrow ? 16 : 26) : 12;
-          const alphaScale = isHome ? 0.95 : 0.52;
+          const count = isHome ? (isNarrow ? 62 : 125) : 28;
+          const alphaScale = isHome ? 1 : 0.55;
 
           const resize = () => {
             // 0.5x buffer scaled up with image-rendering: pixelated -> 75% lower VRAM & fill cost
@@ -387,20 +387,22 @@ const emailAddr = SITE.social.email.trim();
 
           const makeFlake = (randomY) => {
             const r = Math.random();
-            // 0.5x logical sizes: 1px -> 2px crisp dot, 2px -> 4px square, cross arm 1px -> 3x3 cross (6px visual)
-            const layer = r < 0.48 ? 0 : r < 0.82 ? 1 : 2;
+            // 0.5x logical sizes: 1px -> 2px dot, 2px -> 4px square, cross 3x3 (6px) / crystal 5x5 (10px)
+            const layer = r < 0.34 ? 0 : r < 0.72 ? 1 : 2;
             const size = layer === 0 ? 1 : layer === 1 ? 2 : 1;
+            const big = layer === 2 && Math.random() < 0.35;
             const tint = Math.random() < 0.35 ? 'pink' : 'cyan';
             return {
               x: Math.random() * (width || 720),
               y: randomY ? Math.random() * (height || 450) : -8 - Math.random() * 30,
               layer,
               size,
+              big,
               tint,
-              vy: layer === 0 ? 0.78 + Math.random() * 0.42 : layer === 1 ? 1.25 + Math.random() * 0.65 : 1.7 + Math.random() * 0.75,
+              vy: layer === 0 ? 0.95 + Math.random() * 0.5 : layer === 1 ? 1.45 + Math.random() * 0.75 : 2.0 + Math.random() * 0.9,
               phase: Math.random() * Math.PI * 2,
-              sway: layer === 0 ? 0.25 : layer === 1 ? 0.48 : 0.72,
-              alpha: (layer === 0 ? 0.44 : layer === 1 ? 0.72 : 0.88) * alphaScale,
+              sway: layer === 0 ? 0.35 : layer === 1 ? 0.62 : 0.9,
+              alpha: (layer === 0 ? 0.52 : layer === 1 ? 0.82 : 0.96) * alphaScale,
             };
           };
 
@@ -434,9 +436,31 @@ const emailAddr = SITE.social.email.trim();
             cachedColors = readColors();
           };
 
-          const drawCross = (x, y, px, fill, stroke, isLight, tint) => {
+          const drawCross = (x, y, px, fill, stroke, isLight, tint, big) => {
             const rx = Math.round(x);
             const ry = Math.round(y);
+            if (big) {
+              if (isLight) {
+                ctx.fillStyle = stroke;
+                ctx.fillRect(rx, ry - px * 2, px, px * 5);
+                ctx.fillRect(rx - px * 2, ry, px * 5, px);
+                ctx.fillRect(rx - px, ry - px, px, px);
+                ctx.fillRect(rx + px, ry - px, px, px);
+                ctx.fillRect(rx - px, ry + px, px, px);
+                ctx.fillRect(rx + px, ry + px, px, px);
+              } else if (tint === 'pink') {
+                ctx.fillStyle = 'rgba(232, 139, 156, 0.32)';
+                ctx.fillRect(rx - px * 2, ry - px * 2, px * 5, px * 5);
+              }
+              ctx.fillStyle = fill;
+              ctx.fillRect(rx, ry - px * 2, px, px * 5);
+              ctx.fillRect(rx - px * 2, ry, px * 5, px);
+              ctx.fillRect(rx - px, ry - px, px, px);
+              ctx.fillRect(rx + px, ry - px, px, px);
+              ctx.fillRect(rx - px, ry + px, px, px);
+              ctx.fillRect(rx + px, ry + px, px, px);
+              return;
+            }
             if (isLight) {
               ctx.fillStyle = stroke;
               ctx.fillRect(rx, ry - px, px, px * 3);
@@ -478,28 +502,97 @@ const emailAddr = SITE.social.email.trim();
                 const col = sporeColors[f.layer === 2 ? 0 : (f.tint === 'pink' ? 3 : f.layer + 1)];
                 const rx = Math.round(f.x);
                 const ry = Math.round(f.y);
-                const s = f.layer === 2 ? 2 : 1;
-                ctx.globalAlpha = f.alpha * (0.65 + 0.35 * Math.sin(f.phase * 1.5));
-                ctx.fillStyle = col;
-                ctx.fillRect(rx, ry, s + 1, s + 1);
-                ctx.globalAlpha = f.alpha;
-                ctx.fillStyle = '#fff9e6';
-                ctx.fillRect(rx, ry, s, s);
+                const pulse = 0.62 + 0.38 * Math.sin(f.phase * 1.5);
+                if (f.layer === 2 && f.big) {
+                  // 5x5 soft cross halo + 3x3 glow body + 1x1 bright core
+                  ctx.globalAlpha = f.alpha * pulse * 0.48;
+                  ctx.fillStyle = col;
+                  ctx.fillRect(rx - 1, ry - 2, 3, 5);
+                  ctx.fillRect(rx - 2, ry - 1, 5, 3);
+                  ctx.globalAlpha = f.alpha * pulse;
+                  ctx.fillRect(rx - 1, ry - 1, 3, 3);
+                  ctx.globalAlpha = f.alpha;
+                  ctx.fillStyle = '#fff9e6';
+                  ctx.fillRect(rx, ry, 1, 1);
+                } else if (f.layer === 2) {
+                  // 4x4 halo + 2x2 warm core
+                  ctx.globalAlpha = f.alpha * pulse * 0.72;
+                  ctx.fillStyle = col;
+                  ctx.fillRect(rx - 1, ry - 1, 4, 4);
+                  ctx.globalAlpha = f.alpha;
+                  ctx.fillStyle = '#fff9e6';
+                  ctx.fillRect(rx, ry, 2, 2);
+                } else if (f.layer === 1) {
+                  // 3x3 halo + 2x2 warm core
+                  ctx.globalAlpha = f.alpha * pulse * 0.78;
+                  ctx.fillStyle = col;
+                  ctx.fillRect(rx - 1, ry - 1, 3, 3);
+                  ctx.globalAlpha = f.alpha;
+                  ctx.fillStyle = '#fff9e6';
+                  ctx.fillRect(rx, ry, 2, 2);
+                } else {
+                  // 2x2 halo + 1x1 bright dot
+                  ctx.globalAlpha = f.alpha * pulse;
+                  ctx.fillStyle = col;
+                  ctx.fillRect(rx, ry, 2, 2);
+                  ctx.globalAlpha = f.alpha;
+                  ctx.fillStyle = '#fff9e6';
+                  ctx.fillRect(rx, ry, 1, 1);
+                }
               } else if (weatherMode === 'petals') {
                 const petalColors = ['#f4a7b9', '#e88b9c', '#fadadd'];
                 const col = petalColors[f.layer % petalColors.length];
+                const hi = f.layer === 2 ? '#fff0f3' : '#fde2e8';
                 const rx = Math.round(f.x);
                 const ry = Math.round(f.y);
+                const flip = Math.sin(f.phase * 1.4) >= 0;
                 ctx.fillStyle = col;
-                if (f.layer === 2) {
-                  ctx.fillRect(rx, ry, 3, 1);
-                  ctx.fillRect(rx + 1, ry - 1, 1, 3);
-                } else {
+                if (f.layer === 2 && f.big) {
+                  // 5x4 sakura petal silhouette with center highlight
+                  if (flip) {
+                    ctx.fillRect(rx - 1, ry - 1, 3, 1);
+                    ctx.fillRect(rx - 2, ry, 5, 2);
+                    ctx.fillRect(rx - 1, ry + 2, 3, 1);
+                  } else {
+                    ctx.fillRect(rx - 1, ry - 1, 4, 1);
+                    ctx.fillRect(rx - 1, ry, 4, 2);
+                    ctx.fillRect(rx, ry + 2, 2, 1);
+                  }
+                  ctx.fillStyle = hi;
                   ctx.fillRect(rx, ry, 2, 1);
-                  ctx.fillRect(rx + 1, ry + 1, 1, 1);
+                } else if (f.layer === 2) {
+                  // 4x3 two-tone drifting petal
+                  if (flip) {
+                    ctx.fillRect(rx, ry - 1, 3, 1);
+                    ctx.fillRect(rx - 1, ry, 4, 1);
+                    ctx.fillRect(rx, ry + 1, 2, 1);
+                  } else {
+                    ctx.fillRect(rx - 1, ry - 1, 3, 1);
+                    ctx.fillRect(rx - 1, ry, 4, 1);
+                    ctx.fillRect(rx + 1, ry + 1, 2, 1);
+                  }
+                  ctx.fillStyle = hi;
+                  ctx.fillRect(rx, ry, 1, 1);
+                } else if (f.layer === 1) {
+                  // 3x2 tilted petal with 1px light edge
+                  if (flip) {
+                    ctx.fillRect(rx, ry, 3, 1);
+                    ctx.fillRect(rx + 1, ry + 1, 2, 1);
+                  } else {
+                    ctx.fillRect(rx + 1, ry, 2, 1);
+                    ctx.fillRect(rx, ry + 1, 3, 1);
+                  }
+                  ctx.fillStyle = hi;
+                  ctx.fillRect(rx + 1, ry, 1, 1);
+                } else {
+                  // 2x2 diagonal pixel petal
+                  ctx.fillRect(rx, ry, 1, 1);
+                  ctx.fillRect(rx + 1, ry + (flip ? 1 : -1), 1, 1);
+                  ctx.fillStyle = hi;
+                  ctx.fillRect(rx + 1, ry, 1, 1);
                 }
               } else if (f.layer === 2) {
-                drawCross(f.x, f.y, f.size, fill, stroke, isLight, f.tint);
+                drawCross(f.x, f.y, f.size, fill, stroke, isLight, f.tint, f.big);
               } else {
                 const rx = Math.round(f.x);
                 const ry = Math.round(f.y);
