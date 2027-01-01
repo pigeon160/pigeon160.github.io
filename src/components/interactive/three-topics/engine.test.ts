@@ -148,6 +148,16 @@ describe('three-topics engine', () => {
     expect(fallbackMdx).toContain('draft: true');
   });
 
+  it('keeps all topic pools crisp, unique, and free of "的" phrases', () => {
+    const allWords = [...OBJECT_POOL, ...SCENE_POOL, ...EMOTION_POOL];
+    expect(new Set(allWords).size).toBe(allWords.length);
+    for (const word of allWords) {
+      expect(word).not.toContain('的');
+      expect(word.length).toBeGreaterThanOrEqual(2);
+      expect(word.length).toBeLessThanOrEqual(4);
+    }
+  });
+
   it('builds prefilled GitHub Issue URLs and flags oversized stories', () => {
     const base = 'https://github.com/pigeon160/pigeon160.github.io/issues/new?template=three-topics.yml';
     const normal = buildThreeTopicsIssueUrl(base, {
