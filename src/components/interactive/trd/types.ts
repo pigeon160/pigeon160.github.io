@@ -6,6 +6,8 @@ export interface TrdHashChunk {
   label?: string;
   startLine: number;
   endLine: number;
+  codeStartLine?: number;
+  codeEndLine?: number;
   hash: string;
 }
 

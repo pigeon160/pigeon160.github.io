@@ -109,7 +109,45 @@ describe('trd phase3 — long template chunk hashes', () => {
     expect(report.chunks[1].label).toBe('query');
     expect(report.chunks[1].startLine).toBe(header.length + part1.length + 1);
     expect(report.chunks[1].endLine).toBe(header.length + part1.length + part2.length);
+    expect(report.chunks[1].codeStartLine).toBe(part1.length + 1);
+    expect(report.chunks[1].codeEndLine).toBe(part1.length + part2.length);
     expect(report.chunks[1].hash).toBe(runShellKactlPipeline(`${part2.join('\n')}\n`));
+  });
+
+  it('auto-splits templates >= 35 effective lines without // --- markers and aligns PDF code lines', () => {
+    const header = [
+      '// @name AutoChunk',
+      '// @author alice',
+      '// @complexity O(n)',
+      '// @indexing 1-based',
+      '// @notes auto chunk test',
+      '',
+    ];
+    const bodyLines: string[] = ['struct AutoDemo {'];
+    for (let i = 0; i < 20; i += 1) {
+      bodyLines.push(`  int f${i}() { return ${i}; }`);
+    }
+    bodyLines.push('}');
+    for (let i = 20; i < 42; i += 1) {
+      bodyLines.push(`int g${i}(int x) { return x + ${i}; }`);
+    }
+    const fullSrc = [...header, ...bodyLines, ''].join('\n');
+    const report = computeTemplateHashReport(fullSrc);
+
+    expect(report.effectiveLineCount).toBe(bodyLines.length);
+    expect(report.full).toBe(runShellKactlPipeline(fullSrc));
+    expect(report.chunks.length).toBeGreaterThanOrEqual(2);
+    expect(report.chunks[0].label).toBe('P1');
+    expect(report.chunks[0].codeStartLine).toBe(1);
+    expect(report.chunks[report.chunks.length - 1].codeEndLine).toBe(bodyLines.length);
+
+    let prevCodeEnd = 0;
+    for (const c of report.chunks) {
+      expect(c.codeStartLine).toBe(prevCodeEnd + 1);
+      prevCodeEnd = c.codeEndLine as number;
+      const seg = bodyLines.slice((c.codeStartLine as number) - 1, c.codeEndLine).join('\n') + '\n';
+      expect(c.hash).toBe(runShellKactlPipeline(seg));
+    }
   });
 });
 

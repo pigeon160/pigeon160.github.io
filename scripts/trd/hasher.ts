@@ -4,6 +4,8 @@ export interface TrdHashChunk {
   label?: string;
   startLine: number;
   endLine: number;
+  codeStartLine?: number;
+  codeEndLine?: number;
   hash: string;
 }
 
@@ -113,8 +115,12 @@ function computePlainTextHash(source: string): string {
 
 /**
  * Computes the full KACTL hash and optional per-section chunk hashes when
- * effective code (excluding standard 5-line header) exceeds 60 lines and
- * contains `// ---` section markers.
+ * effective code (excluding standard 5-line header) meets `chunkThreshold` (default 35):
+ * 1) Explicit `// --- <label>` markers take priority.
+ * 2) Otherwise, long templates are automatically split into ~18–25 line chunks (`P1`, `P2`, ...)
+ *    snapping cuts to nearby closing braces or blank lines.
+ * Each chunk records both absolute file lines (`startLine`/`endLine`) and stripped code lines
+ * (`codeStartLine`/`codeEndLine`) matching the line numbers printed in the PDF.
  */
 export function computeTemplateHashReport(
   source: string,
@@ -124,14 +130,32 @@ export function computeTemplateHashReport(
   const lineCount = countLines(normalized);
   const { body, headerLineCount } = stripStandardHeader(normalized);
   const effectiveLineCount = countLines(body);
-  const threshold = options.chunkThreshold ?? 60;
+  const threshold = options.chunkThreshold ?? 35;
   const full = computeKactlHash(normalized, options);
 
   const chunks: TrdHashChunk[] = [];
-  if (effectiveLineCount > threshold) {
+  if (effectiveLineCount >= threshold) {
     const bodyLines = body.endsWith('\n') ? body.slice(0, -1).split('\n') : body.split('\n');
-    const markers: Array<{ bodyIdx: number; label: string }> = [];
+    while (bodyLines.length > 0 && bodyLines[bodyLines.length - 1].trim() === '') {
+      bodyLines.pop();
+    }
 
+    const pushChunk = (label: string, fromIdx: number, toIdxExclusive: number) => {
+      if (toIdxExclusive <= fromIdx) return;
+      const segLines = bodyLines.slice(fromIdx, toIdxExclusive);
+      if (!segLines.some((l) => l.trim().length > 0)) return;
+      const text = `${segLines.join('\n')}\n`;
+      chunks.push({
+        label,
+        startLine: headerLineCount + fromIdx + 1,
+        endLine: headerLineCount + toIdxExclusive,
+        codeStartLine: fromIdx + 1,
+        codeEndLine: toIdxExclusive,
+        hash: computeKactlHash(text, options),
+      });
+    };
+
+    const markers: Array<{ bodyIdx: number; label: string }> = [];
     for (let i = 0; i < bodyLines.length; i += 1) {
       const m = SECTION_MARKER_RE.exec(bodyLines[i]);
       if (m) {
@@ -143,34 +167,50 @@ export function computeTemplateHashReport(
     }
 
     if (markers.length > 0) {
-      // Optional leading segment before the first marker if it contains non-blank lines.
       if (markers[0].bodyIdx > 0) {
-        const leadingSlice = bodyLines.slice(0, markers[0].bodyIdx);
-        if (leadingSlice.some((l) => l.trim().length > 0)) {
-          const text = `${leadingSlice.join('\n')}\n`;
-          chunks.push({
-            label: 'init',
-            startLine: headerLineCount + 1,
-            endLine: headerLineCount + markers[0].bodyIdx,
-            hash: computeKactlHash(text, options),
-          });
-        }
+        pushChunk('init', 0, markers[0].bodyIdx);
       }
-
       for (let mIdx = 0; mIdx < markers.length; mIdx += 1) {
         const cur = markers[mIdx];
         const nextIdx = mIdx + 1 < markers.length ? markers[mIdx + 1].bodyIdx : bodyLines.length;
-        const segLines = bodyLines.slice(cur.bodyIdx, nextIdx);
-        const startLine = headerLineCount + cur.bodyIdx + 1;
-        const endLine = headerLineCount + nextIdx;
-        const text = `${segLines.join('\n')}\n`;
-        chunks.push({
-          label: cur.label,
-          startLine,
-          endLine,
-          hash: computeKactlHash(text, options),
-        });
+        pushChunk(cur.label, cur.bodyIdx, nextIdx);
       }
+    } else if (bodyLines.length >= threshold) {
+      const total = bodyLines.length;
+      const chunkCount = Math.ceil(total / 25);
+      const cuts: number[] = [];
+      let prev = 0;
+
+      for (let k = 1; k < chunkCount; k += 1) {
+        const target = Math.round((k * total) / chunkCount);
+        const minCut = prev + 8;
+        const maxCut = total - (chunkCount - k) * 8;
+        let chosen = Math.min(Math.max(target, minCut), maxCut);
+        let found = false;
+
+        for (let d = 0; d <= 4 && !found; d += 1) {
+          const candidates = d === 0 ? [target] : [target + d, target - d];
+          for (const cand of candidates) {
+            if (cand < minCut || cand > maxCut) continue;
+            const prevLine = bodyLines[cand - 1].trim();
+            if (prevLine === '' || prevLine.endsWith('}')) {
+              chosen = cand;
+              found = true;
+              break;
+            }
+          }
+        }
+
+        cuts.push(chosen);
+        prev = chosen;
+      }
+
+      let startIdx = 0;
+      for (let i = 0; i < cuts.length; i += 1) {
+        pushChunk(`P${i + 1}`, startIdx, cuts[i]);
+        startIdx = cuts[i];
+      }
+      pushChunk(`P${cuts.length + 1}`, startIdx, total);
     }
   }
 

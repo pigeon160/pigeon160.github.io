@@ -200,12 +200,12 @@
               #if time != "" [T: #time]
               #if time != "" and idx != "" and idx != "—" [ · ]
               #if idx != "" and idx != "—" [#idx]
-              #if chunks.len() > 0 [ · #text(font: mono-fonts, size: 5.3pt)[分段: #chunks.map(c => c.at("label", default: "") + "(" + str(c.startLine) + "-" + str(c.endLine) + ") " + c.hash).join(" / ")]]
+              #if chunks.len() > 0 [ · #text(font: mono-fonts, size: 5.3pt)[分段: #chunks.map(c => c.at("label", default: "") + "(" + str(c.at("codeStartLine", default: c.startLine)) + "-" + str(c.at("codeEndLine", default: c.endLine)) + ") " + c.hash).join(" / ")]]
             ])
             v(1.6pt)
           } else if chunks.len() > 0 {
             par(leading: 0.56em, spacing: 0pt, text(font: mono-fonts, size: 5.3pt, fill: luma(85))[
-              分段: #chunks.map(c => c.at("label", default: "") + "(" + str(c.startLine) + "-" + str(c.endLine) + ") " + c.hash).join(" / ")
+              分段: #chunks.map(c => c.at("label", default: "") + "(" + str(c.at("codeStartLine", default: c.startLine)) + "-" + str(c.at("codeEndLine", default: c.endLine)) + ") " + c.hash).join(" / ")
             ])
             v(1.6pt)
           }

@@ -422,7 +422,24 @@
       "lineCount": 48,
       "hash": {
         "full": "bed566",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "06b682"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 48,
+            "codeStartLine": 22,
+            "codeEndLine": 42,
+            "hash": "4b1ddf"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -448,7 +465,24 @@
       "lineCount": 43,
       "hash": {
         "full": "5cfcc3",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 25,
+            "codeStartLine": 1,
+            "codeEndLine": 19,
+            "hash": "25b263"
+          },
+          {
+            "label": "P2",
+            "startLine": 26,
+            "endLine": 43,
+            "codeStartLine": 20,
+            "codeEndLine": 37,
+            "hash": "d9c49a"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -474,7 +508,24 @@
       "lineCount": 43,
       "hash": {
         "full": "f3dcb7",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 25,
+            "codeStartLine": 1,
+            "codeEndLine": 19,
+            "hash": "f83ca4"
+          },
+          {
+            "label": "P2",
+            "startLine": 26,
+            "endLine": 43,
+            "codeStartLine": 20,
+            "codeEndLine": 37,
+            "hash": "9980c4"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -526,7 +577,24 @@
       "lineCount": 48,
       "hash": {
         "full": "8603e4",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 28,
+            "codeStartLine": 1,
+            "codeEndLine": 22,
+            "hash": "11b9c3"
+          },
+          {
+            "label": "P2",
+            "startLine": 29,
+            "endLine": 48,
+            "codeStartLine": 23,
+            "codeEndLine": 42,
+            "hash": "05d6e6"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -552,7 +620,32 @@
       "lineCount": 58,
       "hash": {
         "full": "405fa3",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 22,
+            "codeStartLine": 1,
+            "codeEndLine": 16,
+            "hash": "725775"
+          },
+          {
+            "label": "P2",
+            "startLine": 23,
+            "endLine": 43,
+            "codeStartLine": 17,
+            "codeEndLine": 37,
+            "hash": "41fdc6"
+          },
+          {
+            "label": "P3",
+            "startLine": 44,
+            "endLine": 58,
+            "codeStartLine": 38,
+            "codeEndLine": 52,
+            "hash": "ec4281"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -786,7 +879,24 @@
       "lineCount": 56,
       "hash": {
         "full": "757813",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "815e9a"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 56,
+            "codeStartLine": 22,
+            "codeEndLine": 50,
+            "hash": "0f0803"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -812,7 +922,24 @@
       "lineCount": 47,
       "hash": {
         "full": "e4f0d0",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "9b66ff"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 47,
+            "codeStartLine": 22,
+            "codeEndLine": 41,
+            "hash": "b2d9c0"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -994,7 +1121,24 @@
       "lineCount": 48,
       "hash": {
         "full": "12e157",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 26,
+            "codeStartLine": 1,
+            "codeEndLine": 20,
+            "hash": "8f1154"
+          },
+          {
+            "label": "P2",
+            "startLine": 27,
+            "endLine": 48,
+            "codeStartLine": 21,
+            "codeEndLine": 42,
+            "hash": "6d7d86"
+          }
+        ]
       },
       "updatedAt": "2026-12-27"
     },
@@ -1124,7 +1268,24 @@
       "lineCount": 55,
       "hash": {
         "full": "5eaf84",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 32,
+            "codeStartLine": 1,
+            "codeEndLine": 26,
+            "hash": "db6804"
+          },
+          {
+            "label": "P2",
+            "startLine": 33,
+            "endLine": 55,
+            "codeStartLine": 27,
+            "codeEndLine": 49,
+            "hash": "01c024"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -1410,7 +1571,24 @@
       "lineCount": 42,
       "hash": {
         "full": "729ac1",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 24,
+            "codeStartLine": 1,
+            "codeEndLine": 18,
+            "hash": "c99c5c"
+          },
+          {
+            "label": "P2",
+            "startLine": 25,
+            "endLine": 42,
+            "codeStartLine": 19,
+            "codeEndLine": 36,
+            "hash": "5c29ee"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -1540,7 +1718,24 @@
       "lineCount": 46,
       "hash": {
         "full": "4527df",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 23,
+            "codeStartLine": 1,
+            "codeEndLine": 17,
+            "hash": "70c956"
+          },
+          {
+            "label": "P2",
+            "startLine": 24,
+            "endLine": 46,
+            "codeStartLine": 18,
+            "codeEndLine": 40,
+            "hash": "aff429"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -1696,7 +1891,24 @@
       "lineCount": 42,
       "hash": {
         "full": "a1ee88",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "724eb6"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 42,
+            "codeStartLine": 22,
+            "codeEndLine": 36,
+            "hash": "e17bf8"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -1826,7 +2038,24 @@
       "lineCount": 41,
       "hash": {
         "full": "7af69a",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "3f2e1e"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 41,
+            "codeStartLine": 22,
+            "codeEndLine": 35,
+            "hash": "16d8c7"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -1930,7 +2159,24 @@
       "lineCount": 53,
       "hash": {
         "full": "3ae2df",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 27,
+            "codeStartLine": 1,
+            "codeEndLine": 21,
+            "hash": "b03664"
+          },
+          {
+            "label": "P2",
+            "startLine": 28,
+            "endLine": 53,
+            "codeStartLine": 22,
+            "codeEndLine": 47,
+            "hash": "700cd8"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -2346,7 +2592,24 @@
       "lineCount": 51,
       "hash": {
         "full": "c1833c",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 29,
+            "codeStartLine": 1,
+            "codeEndLine": 23,
+            "hash": "9905ab"
+          },
+          {
+            "label": "P2",
+            "startLine": 30,
+            "endLine": 51,
+            "codeStartLine": 24,
+            "codeEndLine": 45,
+            "hash": "0c33b7"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -3646,7 +3909,24 @@
       "lineCount": 43,
       "hash": {
         "full": "5ed04e",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 25,
+            "codeStartLine": 1,
+            "codeEndLine": 19,
+            "hash": "37b9ee"
+          },
+          {
+            "label": "P2",
+            "startLine": 26,
+            "endLine": 43,
+            "codeStartLine": 20,
+            "codeEndLine": 37,
+            "hash": "5db37c"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -3854,7 +4134,24 @@
       "lineCount": 45,
       "hash": {
         "full": "624287",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 28,
+            "codeStartLine": 1,
+            "codeEndLine": 22,
+            "hash": "477b78"
+          },
+          {
+            "label": "P2",
+            "startLine": 29,
+            "endLine": 45,
+            "codeStartLine": 23,
+            "codeEndLine": 39,
+            "hash": "684084"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -3958,7 +4255,24 @@
       "lineCount": 42,
       "hash": {
         "full": "d9acbc",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 26,
+            "codeStartLine": 1,
+            "codeEndLine": 20,
+            "hash": "afc310"
+          },
+          {
+            "label": "P2",
+            "startLine": 27,
+            "endLine": 42,
+            "codeStartLine": 21,
+            "codeEndLine": 36,
+            "hash": "df01fb"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -4041,12 +4355,16 @@
             "label": "fft-ntt",
             "startLine": 7,
             "endLine": 50,
+            "codeStartLine": 1,
+            "codeEndLine": 44,
             "hash": "ce3f10"
           },
           {
             "label": "poly-ops",
             "startLine": 51,
             "endLine": 94,
+            "codeStartLine": 45,
+            "codeEndLine": 88,
             "hash": "4c050d"
           }
         ]
@@ -4179,7 +4497,24 @@
       "lineCount": 49,
       "hash": {
         "full": "43dcea",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 25,
+            "codeStartLine": 1,
+            "codeEndLine": 19,
+            "hash": "e2cd5d"
+          },
+          {
+            "label": "P2",
+            "startLine": 26,
+            "endLine": 49,
+            "codeStartLine": 20,
+            "codeEndLine": 43,
+            "hash": "89b333"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -4309,7 +4644,32 @@
       "lineCount": 60,
       "hash": {
         "full": "166af4",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 26,
+            "codeStartLine": 1,
+            "codeEndLine": 20,
+            "hash": "011600"
+          },
+          {
+            "label": "P2",
+            "startLine": 27,
+            "endLine": 43,
+            "codeStartLine": 21,
+            "codeEndLine": 37,
+            "hash": "d520d1"
+          },
+          {
+            "label": "P3",
+            "startLine": 44,
+            "endLine": 60,
+            "codeStartLine": 38,
+            "codeEndLine": 54,
+            "hash": "022c75"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -4366,12 +4726,16 @@
             "label": "base",
             "startLine": 7,
             "endLine": 34,
+            "codeStartLine": 1,
+            "codeEndLine": 28,
             "hash": "18d85d"
           },
           {
             "label": "line-poly-hull",
             "startLine": 35,
             "endLine": 87,
+            "codeStartLine": 29,
+            "codeEndLine": 81,
             "hash": "f68c7c"
           }
         ]
@@ -4405,12 +4769,16 @@
             "label": "convex-ops",
             "startLine": 7,
             "endLine": 55,
+            "codeStartLine": 1,
+            "codeEndLine": 49,
             "hash": "a129c9"
           },
           {
             "label": "hpi-minkowski",
             "startLine": 56,
             "endLine": 90,
+            "codeStartLine": 50,
+            "codeEndLine": 84,
             "hash": "f2bbd6"
           }
         ]
@@ -4444,12 +4812,16 @@
             "label": "circle-basic-mec",
             "startLine": 7,
             "endLine": 57,
+            "codeStartLine": 1,
+            "codeEndLine": 51,
             "hash": "978154"
           },
           {
             "label": "circle-area",
             "startLine": 58,
             "endLine": 100,
+            "codeStartLine": 52,
+            "codeEndLine": 94,
             "hash": "18e1f5"
           }
         ]
@@ -4478,7 +4850,24 @@
       "lineCount": 50,
       "hash": {
         "full": "5a6419",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 24,
+            "codeStartLine": 1,
+            "codeEndLine": 18,
+            "hash": "5b5a1d"
+          },
+          {
+            "label": "P2",
+            "startLine": 25,
+            "endLine": 50,
+            "codeStartLine": 19,
+            "codeEndLine": 44,
+            "hash": "9dfeaa"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -4556,7 +4945,24 @@
       "lineCount": 42,
       "hash": {
         "full": "3cda7f",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 28,
+            "codeStartLine": 1,
+            "codeEndLine": 22,
+            "hash": "6b0fd0"
+          },
+          {
+            "label": "P2",
+            "startLine": 29,
+            "endLine": 42,
+            "codeStartLine": 23,
+            "codeEndLine": 36,
+            "hash": "7203a2"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },
@@ -4821,12 +5227,16 @@
             "label": "core-add-sub",
             "startLine": 7,
             "endLine": 65,
+            "codeStartLine": 1,
+            "codeEndLine": 59,
             "hash": "ffa283"
           },
           {
             "label": "mul-div",
             "startLine": 66,
             "endLine": 110,
+            "codeStartLine": 60,
+            "codeEndLine": 104,
             "hash": "31a85a"
           }
         ]
@@ -4933,7 +5343,24 @@
       "lineCount": 50,
       "hash": {
         "full": "9774e0",
-        "chunks": []
+        "chunks": [
+          {
+            "label": "P1",
+            "startLine": 7,
+            "endLine": 29,
+            "codeStartLine": 1,
+            "codeEndLine": 23,
+            "hash": "40563e"
+          },
+          {
+            "label": "P2",
+            "startLine": 30,
+            "endLine": 50,
+            "codeStartLine": 24,
+            "codeEndLine": 44,
+            "hash": "22601d"
+          }
+        ]
       },
       "updatedAt": "2027-01-01"
     },

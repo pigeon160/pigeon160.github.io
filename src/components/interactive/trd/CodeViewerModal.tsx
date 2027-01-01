@@ -237,18 +237,22 @@ export default function CodeViewerModal({
           {entry.hash.chunks.length > 0 && (
             <div className="space-y-1.5 border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5">
               <div className="font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
-                长板子分段 MD5（超过 60 行按 // --- 切分）
+                长板子分段 MD5（≥35 有效行自动分段或按 // --- 切分 · 行号对应 PDF 印刷代码行）
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                {entry.hash.chunks.map((c) => (
-                  <span
-                    key={`${c.startLine}-${c.endLine}-${c.hash}`}
-                    className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
-                  >
-                    {c.label ? `${c.label} · ` : ''}L{c.startLine}-{c.endLine}:{' '}
-                    <strong className="text-[var(--accent)]">#{c.hash}</strong>
-                  </span>
-                ))}
+                {entry.hash.chunks.map((c) => {
+                  const sLine = c.codeStartLine ?? c.startLine;
+                  const eLine = c.codeEndLine ?? c.endLine;
+                  return (
+                    <span
+                      key={`${c.startLine}-${c.endLine}-${c.hash}`}
+                      className="border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
+                    >
+                      {c.label ? `${c.label} · ` : ''}L{sLine}-{eLine}:{' '}
+                      <strong className="text-[var(--accent)]">#{c.hash}</strong>
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
