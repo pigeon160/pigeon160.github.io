@@ -28,8 +28,22 @@ interface SubmitModalProps {
   category?: TrdCategory;
   passcode: string;
   defaultAuthor?: string;
+  initialCode?: string;
+  hasLiveRevision?: boolean;
   onClose: () => void;
   onSubmitted: (payload: SubmitSuccessPayload) => void;
+}
+
+function stripStdHeader(source: string): string {
+  const lines = source.replace(/\r\n/g, '\n').split('\n');
+  let i = 0;
+  while (i < lines.length && /^\/\/\s*@[a-zA-Z]+/.test(lines[i])) {
+    i += 1;
+  }
+  if (i > 0 && i < lines.length && lines[i].trim() === '') {
+    i += 1;
+  }
+  return lines.slice(i).join('\n');
 }
 
 const EMPTY_META: TrdMeta = {
@@ -46,6 +60,8 @@ export default function SubmitModal({
   category,
   passcode,
   defaultAuthor = '',
+  initialCode = '',
+  hasLiveRevision = false,
   onClose,
   onSubmitted,
 }: SubmitModalProps) {
@@ -67,10 +83,11 @@ export default function SubmitModal({
 
   useEffect(() => {
     if (!entry) return;
+    const isRevision = entry.status === 'approved';
     setError('');
     setLoadNotice('');
     setReviewComment(null);
-    setAuthor(entry.author || defaultAuthor || '');
+    setAuthor(isRevision ? defaultAuthor || entry.author || '' : entry.author || defaultAuthor || '');
     setAcUrl(entry.acUrl || '');
     setMeta({
       time: entry.meta.time || '',
@@ -80,7 +97,13 @@ export default function SubmitModal({
       notes: entry.meta.notes || '',
       guide: entry.meta.guide || '',
     });
-    setCode('');
+    setCode(
+      isRevision && initialCode
+        ? entry.kind === 'code'
+          ? stripStdHeader(initialCode)
+          : initialCode
+        : '',
+    );
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -90,6 +113,7 @@ export default function SubmitModal({
     window.addEventListener('keydown', onKeyDown);
 
     const needsFetch =
+      hasLiveRevision ||
       entry.status === 'pending' ||
       entry.status === 'ai-passed' ||
       entry.status === 'needs-fix';
@@ -149,14 +173,23 @@ export default function SubmitModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [entry, passcode, defaultAuthor, onClose]);
+  }, [entry, passcode, defaultAuthor, initialCode, hasLiveRevision, onClose]);
 
   if (!entry || typeof document === 'undefined') return null;
 
+  const isRevision = entry.status === 'approved';
   const isUpdate =
+    hasLiveRevision ||
     entry.status === 'pending' ||
     entry.status === 'ai-passed' ||
     entry.status === 'needs-fix';
+  const modalActionLabel = isRevision
+    ? hasLiveRevision
+      ? '修订重交'
+      : '提交修订'
+    : isUpdate
+      ? '修改重交'
+      : '提交板子';
 
   const handleTextareaKeyDown = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Tab') {
@@ -245,7 +278,7 @@ export default function SubmitModal({
       style={{ backgroundColor: 'var(--dialog-backdrop)' }}
       role="dialog"
       aria-modal="true"
-      aria-label={`${isUpdate ? '修改重交' : '提交板子'}：${entry.name}`}
+      aria-label={`${modalActionLabel}：${entry.name}`}
       onClick={(e) => {
         if (e.target === e.currentTarget && !submitting) onClose();
       }}
@@ -260,7 +293,7 @@ export default function SubmitModal({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent)]">
-                {isUpdate ? '修改重交' : '提交板子'}
+                {modalActionLabel}
               </span>
               <span className="pixel-tag text-[10px]">{PRIORITY_LABEL[entry.priority]}</span>
               <span className="pixel-tag text-[10px]">{STATUS_LABEL[entry.status]}</span>
@@ -491,7 +524,7 @@ export default function SubmitModal({
               disabled={submitting}
               className="pixel-btn cursor-pointer border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-1.5 font-mono text-xs font-semibold text-[var(--accent)] disabled:opacity-60"
             >
-              {submitting ? '提交中...' : isUpdate ? '确认修改重交' : '提交至审阅队列'}
+              {submitting ? '提交中...' : isRevision ? (hasLiveRevision ? '确认修订重交' : '提交修订至队列') : isUpdate ? '确认修改重交' : '提交至审阅队列'}
             </button>
           </div>
         </div>

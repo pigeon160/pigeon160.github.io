@@ -755,7 +755,7 @@ export default function TrdDashboard({
           </span>
           <span>
             {isTeamMode
-              ? `队友模式已解锁${nickname ? `（当前昵称：${nickname}）` : ''}：未入库项可提交或原地重交。`
+              ? `队友模式已解锁${nickname ? `（当前昵称：${nickname}）` : ''}：可提交新板子或对已入库板子提交修订。`
               : '游客只读模式：仅展示已入库代码与公开状态。'}
           </span>
         </div>
@@ -800,6 +800,7 @@ export default function TrdDashboard({
                   <div className="divide-y divide-[var(--border-subtle)]">
                     {items.map((entry) => {
                       const isApproved = entry.status === 'approved';
+                      const liveRevision = isApproved ? liveMap[entry.id] : undefined;
                       const isEditable = isTeamMode && !isApproved;
                       const weight = entryWeights.get(entry.id) ?? 0;
 
@@ -821,6 +822,13 @@ export default function TrdDashboard({
                               >
                                 {STATUS_LABEL[entry.status]}
                               </span>
+                              {liveRevision && (
+                                <span
+                                  className={`inline-flex shrink-0 border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${STATUS_BADGE_CLASS[liveRevision.status]}`}
+                                >
+                                  修订·{STATUS_LABEL[liveRevision.status]}
+                                </span>
+                              )}
                               <span className="text-sm font-medium leading-snug text-[var(--text-primary)]">
                                 {entry.name}
                               </span>
@@ -868,7 +876,7 @@ export default function TrdDashboard({
                           </div>
 
                           {/* Right aligned MD5 + action */}
-                          <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+                          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
                             {isApproved && entry.hash.full && (
                               <span
                                 className="border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-1 font-mono text-[11px] font-semibold text-[var(--accent)]"
@@ -877,7 +885,7 @@ export default function TrdDashboard({
                                 #{entry.hash.full}
                               </span>
                             )}
-                            {isApproved ? (
+                            {isApproved && (
                               <button
                                 type="button"
                                 onClick={() => setViewerEntryId(entry.id)}
@@ -885,7 +893,17 @@ export default function TrdDashboard({
                               >
                                 查阅源码
                               </button>
-                            ) : isEditable ? (
+                            )}
+                            {isApproved && isTeamMode && (
+                              <button
+                                type="button"
+                                onClick={() => setSubmitEntryId(entry.id)}
+                                className="pixel-btn min-w-[84px] cursor-pointer border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 font-mono text-xs font-semibold text-[var(--accent)]"
+                              >
+                                {liveRevision ? '修订重交' : '提交修订'}
+                              </button>
+                            )}
+                            {!isApproved && isEditable && (
                               <button
                                 type="button"
                                 onClick={() => setSubmitEntryId(entry.id)}
@@ -893,7 +911,8 @@ export default function TrdDashboard({
                               >
                                 {entry.status === 'empty' ? '提交此板子' : '修改重交'}
                               </button>
-                            ) : (
+                            )}
+                            {!isApproved && !isEditable && (
                               <span className="min-w-[64px] text-left font-mono text-[11px] text-[var(--text-muted)] sm:text-right">
                                 {STATUS_LABEL[entry.status]}
                               </span>
@@ -1066,6 +1085,8 @@ export default function TrdDashboard({
           category={submitEntry ? categoryMap.get(submitEntry.category) : undefined}
           passcode={passcode}
           defaultAuthor={nickname}
+          initialCode={submitEntry ? approvedAssets[submitEntry.id]?.rawCode ?? '' : ''}
+          hasLiveRevision={submitEntry ? Boolean(liveMap[submitEntry.id]) : false}
           onClose={() => setSubmitEntryId(null)}
           onSubmitted={(payload) => {
             if (payload.author) {

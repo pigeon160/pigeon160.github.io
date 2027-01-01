@@ -75,6 +75,7 @@ export const onRequestPost: PagesFunction<TrdEnv> = async ({ request, env }) => 
     indexing: strField(rawMeta, 'indexing').trim(),
     reset: strField(rawMeta, 'reset').trim(),
     notes: strField(rawMeta, 'notes').trim(),
+    guide: strField(rawMeta, 'guide').trim(),
   };
 
   const title = buildIssueTitle(id, name, author);
