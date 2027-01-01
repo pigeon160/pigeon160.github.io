@@ -127,33 +127,43 @@ interface ManifestForPdf {
   [key: string]: unknown;
 }
 
-interface TypstQueryMarker {
-  value?: { id?: string; name?: string } | string;
-  location?: () => unknown;
+interface TypstStatsPayload {
+  total?: number;
+  categories?: Array<{ id?: string; name?: string; startPage?: number }>;
 }
 
-function queryPageNumber(
+function queryDocumentStats(
   rootDir: string,
   typPath: string,
-  selector: string,
   fontArgs: string[],
-): Array<{ value: unknown; page: number }> {
-  // Typst query returns JSON nodes; inspect location.page when available via eval wrapper
+): { total: number | null; categories: Array<{ id: string; name: string; startPage: number }> } {
   const res = spawnSync(
     'typst',
-    ['query', '--root', rootDir, ...fontArgs, typPath, selector, '--field', 'value'],
+    ['query', '--root', rootDir, ...fontArgs, typPath, '<trd-stats>', '--field', 'value'],
     {
       encoding: 'utf8',
       timeout: 30000,
       stdio: 'pipe',
     },
   );
-  if (res.error || res.status !== 0) return [];
+  if (res.error || res.status !== 0) return { total: null, categories: [] };
   try {
-    const parsed = JSON.parse(res.stdout || '[]') as TypstQueryMarker[];
-    return parsed.map((v) => ({ value: v, page: 0 }));
+    const parsed = JSON.parse(res.stdout || '[]') as TypstStatsPayload[];
+    const first = parsed[0];
+    if (!first) return { total: null, categories: [] };
+    const categories = (first.categories ?? [])
+      .filter((c) => typeof c.startPage === 'number' && c.startPage > 0)
+      .map((c) => ({
+        id: c.id ?? 'unknown',
+        name: c.name ?? '未知板块',
+        startPage: c.startPage as number,
+      }));
+    return {
+      total: typeof first.total === 'number' && first.total > 0 ? first.total : null,
+      categories,
+    };
   } catch {
-    return [];
+    return { total: null, categories: [] };
   }
 }
 
@@ -218,18 +228,19 @@ export function runBuildPdf(options: BuildPdfOptions = {}): PageBudgetReport {
     );
   }
 
-  // 5. Extract exact page count and markers.
+  // 5. Extract exact page count and per-category page spans.
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as ManifestForPdf;
   const maxPages = typeof manifest.maxPages === 'number' && manifest.maxPages > 0 ? manifest.maxPages : 25;
-  const markers = queryPageNumber(rootDir, typPath, '<trd-cat-marker>', fontArgs);
-  const pageCount = queryPdfPageCount(outPdfPath) ?? countPagesFromPdfBytes(outPdfPath);
+  const stats = queryDocumentStats(rootDir, typPath, fontArgs);
+  const pageCount = stats.total ?? queryPdfPageCount(outPdfPath) ?? countPagesFromPdfBytes(outPdfPath);
 
-  const categoryPages: CategoryPageUsage[] = markers.map((m) => {
-    const val = m.value as { id?: string; name?: string } | undefined;
+  const categoryPages: CategoryPageUsage[] = stats.categories.map((cat, idx) => {
+    const nextStart = stats.categories[idx + 1]?.startPage ?? pageCount + 1;
+    const pages = Math.max(1, nextStart - cat.startPage);
     return {
-      id: val?.id ?? 'unknown',
-      name: val?.name ?? '未知板块',
-      pages: m.page > 0 ? m.page : 1,
+      id: cat.id,
+      name: `${cat.name} (p.${cat.startPage}${pages > 1 ? `–${cat.startPage + pages - 1}` : ''})`,
+      pages,
     };
   });
 

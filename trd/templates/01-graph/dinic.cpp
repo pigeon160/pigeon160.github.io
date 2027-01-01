@@ -1,83 +1,48 @@
-// @name Dinic 最大流
-// @time O(V^2 E) / 二分图 O(E sqrt(V))
-// @space O(V + E)
-// @indexing 0-based
-// @notes 含当前弧优化与残量剪枝；边权与流量使用 int64_t，无 #define int long long。
-
-#include <algorithm>
-#include <cstdint>
-#include <limits>
-#include <queue>
-#include <vector>
+// @name Dinic 最大流 (01-graph)
+// @author pigeon | AC: https://www.luogu.com.cn/problem/P3376
+// @complexity Time: O(V^2 E) / 二分图 O(E sqrt(V)) | Space: O(V + E)
+// @indexing 1-based | Reset: 构造新实例 Dinic(n)
+// @notes 含当前弧优化与残量剪枝；统一 1-based + ll 流量，无 #define int long long。
 
 struct Dinic {
-  struct Edge {
-    int to;
-    int rev;
-    std::int64_t cap;
-  };
-
+  static constexpr ll INF = 4e18;
+  struct E { int to, rev; ll cap; };
   int n;
-  std::vector<std::vector<Edge>> adj;
-  std::vector<int> level;
-  std::vector<std::size_t> it;
-
-  explicit Dinic(int n) : n(n), adj(n), level(n), it(n) {}
-
-  void add_edge(int u, int v, std::int64_t cap) {
-    Edge fwd{v, static_cast<int>(adj[v].size()), cap};
-    Edge bwd{u, static_cast<int>(adj[u].size()), 0};
-    adj[u].push_back(fwd);
-    adj[v].push_back(bwd);
+  vector<vector<E>> g;
+  vector<int> lv, it;
+  Dinic(int n_) : n(n_), g(n_ + 1), lv(n_ + 1), it(n_ + 1) {}
+  void add(int u, int v, ll cap) {
+    g[u].push_back({v, (int)g[v].size(), cap});
+    g[v].push_back({u, (int)g[u].size() - 1, 0});
   }
-
   bool bfs(int s, int t) {
-    std::fill(level.begin(), level.end(), -1);
-    std::queue<int> q;
-    level[s] = 0;
-    q.push(s);
+    lv.assign(n + 1, -1); queue<int> q; lv[s] = 0; q.push(s);
     while (!q.empty()) {
-      int u = q.front();
-      q.pop();
-      for (const auto& e : adj[u]) {
-        if (e.cap > 0 && level[e.to] < 0) {
-          level[e.to] = level[u] + 1;
-          if (e.to == t) return true;
-          q.push(e.to);
-        }
+      int u = q.front(); q.pop();
+      for (auto& e : g[u]) if (e.cap > 0 && lv[e.to] < 0) {
+        lv[e.to] = lv[u] + 1;
+        if (e.to == t) return true;
+        q.push(e.to);
       }
     }
-    return level[t] >= 0;
+    return lv[t] >= 0;
   }
-
-  std::int64_t dfs(int u, int t, std::int64_t pushed) {
-    if (u == t || pushed == 0) return pushed;
-    std::int64_t total = 0;
-    for (std::size_t& i = it[u]; i < adj[u].size(); ++i) {
-      auto& e = adj[u][i];
-      if (e.cap > 0 && level[e.to] == level[u] + 1) {
-        std::int64_t flow = dfs(e.to, t, std::min(pushed - total, e.cap));
-        if (flow > 0) {
-          e.cap -= flow;
-          adj[e.to][e.rev].cap += flow;
-          total += flow;
-          if (total == pushed) return total;
-        }
+  ll dfs(int u, int t, ll f) {
+    if (u == t || !f) return f;
+    ll res = 0;
+    for (int& i = it[u]; i < (int)g[u].size(); ++i) {
+      auto& e = g[u][i];
+      if (e.cap > 0 && lv[e.to] == lv[u] + 1) {
+        ll d = dfs(e.to, t, min(f - res, e.cap));
+        if (d) { e.cap -= d, g[e.to][e.rev].cap += d, res += d; if (res == f) return res; }
       }
     }
-    if (total == 0) level[u] = -1;
-    return total;
+    if (!res) lv[u] = -1;
+    return res;
   }
-
-  std::int64_t max_flow(int s, int t) {
-    std::int64_t flow = 0;
-    const std::int64_t inf = std::numeric_limits<std::int64_t>::max() / 4;
-    while (bfs(s, t)) {
-      std::fill(it.begin(), it.end(), 0);
-      while (std::int64_t pushed = dfs(s, t, inf)) {
-        flow += pushed;
-      }
-    }
+  ll max_flow(int s, int t) {
+    ll flow = 0;
+    while (bfs(s, t)) it.assign(n + 1, 0), flow += dfs(s, t, INF);
     return flow;
   }
 };

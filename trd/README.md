@@ -8,6 +8,17 @@
 - `trd/templates/<category>/<slug>.cpp`：已入库（`approved`）的规范 C++20 板子源码（顶部含 5 行标准 `// @...` 元信息头，严禁 `#define int long long`）。
 - `trd/appendix/<slug>.md`：TRD 首页/末页速查小抄 Markdown 文件。
 
+## 队内代码实现规范（Code Style Contract）
+
+所有新增与审校板子统一遵守以下约定：
+
+- **类型与下标**：64 位整数统一用 `ll`（母模板 `using ll = long long;`），严禁 `#define int long long`；下标统一尽量 **`1-based`**（图论顶点 `1..n`、数据结构 `1..n`、树论 `1..n` 均开 `n + 1`）。
+- **存图与取模**：存图统一 `vector<vector<...>>`；取模直接用 `ll` + 简短内联函数（不依赖外部 `Mint`）。
+- **计算几何**：能用整数的（凸包 / 极角排序 / 旋转卡壳）优先 `ll`；必须浮点的（圆 / 半平面交 / 交点）用 `double` + `eps = 1e-9`。
+- **接受的语法**：极简 KACTL / jiangly 风格（省略 `#include`、`struct` 封装或纯函数）；递归 lambda（`auto dfs = [&](auto& self, int u) -> void`）；结构化绑定 `auto [v, w]`；单句 `if` 可单行（多句换行加 `{}`）；逗号表达式连写；C++20 `<bit>`、`__builtin_*` / `__lg`、`__int128`。
+- **禁止的语法**：**不写 `explicit`**；**严禁 `mutable`**（ODT 改用 `map<int, ll>`）；**严禁 `template <class Op = decltype([](...){})>`** 模板默认 lambda；常规板子不依赖 `std::ranges`、`std::optional` 或 PBDS / rope（对应专门坑位除外）。
+- **注释与讲解**：顶部保留标准 5 行 `// @...` 头；源码内仅留 1–2 处关键短注，详细中文讲解统一写入 `trd/manifest.json` 的 `meta.guide`。
+
 ## `manifest.json` 字段约定
 
 顶层字段：

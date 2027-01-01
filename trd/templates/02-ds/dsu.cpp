@@ -14,7 +14,7 @@ struct DSU {
   std::vector<int> parent;
   std::vector<int> sz;
 
-  explicit DSU(int n = 0) { reset(n); }
+  DSU(int n = 0) { reset(n); }
 
   void reset(int new_n) {
     n = new_n;
